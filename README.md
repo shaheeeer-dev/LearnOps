@@ -31,3 +31,36 @@ LearnOps/
 ├── .env.example
 └── README.md
 ```
+
+## Quick Start (Docker Compose)
+
+Run the full stack locally with Docker Compose (requires Docker):
+
+```bash
+docker-compose up --build
+```
+
+This starts the backend API on `http://localhost:3000` and the frontend on `http://localhost:3001`.
+
+## Local Development
+
+Backend (in a separate terminal):
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+Frontend (in a separate terminal):
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+## Lessons & Challenges
+
+Lesson content and labs live under `backend/lessons/`. Each lesson includes `content.md`, `lab-setup.sh`, and `validation.sh`.
+Challenge labs are provided as `challenge-setup.sh` and `challenge-validation.sh` in each lesson folder.
