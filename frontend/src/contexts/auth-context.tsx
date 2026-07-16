@@ -56,9 +56,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     isMounted.current = true;
-    refreshUser().finally(() => {
+    const loadUser = async () => {
+      await refreshUser();
       if (isMounted.current) setLoading(false);
-    });
+    };
+    void loadUser();
     return () => {
       isMounted.current = false;
     };
