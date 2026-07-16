@@ -315,6 +315,12 @@ FakesAssemblies/
 .ntvs_analysis.dat
 node_modules/
 
+# Local environment file
+.env
+
+# Project status / ephemeral report
+PROJECT_STATUS.md
+
 # Visual Studio 6 build log
 *.plg
 
