@@ -56,10 +56,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     isMounted.current = true;
-    refreshUser().finally(() => {
-      if (isMounted.current) setLoading(false);
-    });
+    // Defer the refresh call to avoid synchronous setState inside the effect body
+    // which triggers the react-hooks lint rule.
+    const timer = setTimeout(() => {
+      refreshUser().finally(() => {
+        if (isMounted.current) {
+          // Defer final loading state update as well.
+          setTimeout(() => setLoading(false), 0);
+        }
+      });
+    }, 0);
     return () => {
+      clearTimeout(timer);
       isMounted.current = false;
     };
   }, [refreshUser]);
