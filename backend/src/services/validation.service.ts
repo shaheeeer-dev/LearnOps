@@ -52,10 +52,14 @@ export const validationService = {
       });
     });
 
+    // Sanitize output to remove NUL bytes and other control characters
+    // Remove NUL (0x00) and control chars except tab(0x09), LF(0x0A), CR(0x0D)
+    const safeOutput = output.replace(/\x00/g, '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+
     // Parse validation output — scripts print structured lines:
     // TASK:id:description:PASS|FAIL:message
     const tasks: ValidationTask[] = [];
-    const taskLines = output.split('\n').filter((l) => l.startsWith('TASK:'));
+    const taskLines = safeOutput.split('\n').filter((l) => l.startsWith('TASK:'));
 
     for (const line of taskLines) {
       const [, id, description, status, ...rest] = line.split(':');
@@ -85,6 +89,6 @@ export const validationService = {
 
     logger.info({ containerId, passed, score }, 'Validation complete');
 
-    return { passed, score, output, tasks };
+    return { passed, score, output: safeOutput, tasks };
   },
 };

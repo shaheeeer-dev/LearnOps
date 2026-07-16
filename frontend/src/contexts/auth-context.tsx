@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import {
@@ -35,6 +36,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const isMounted = useRef(true);
+
   const refreshUser = useCallback(async () => {
     const token = getStoredToken();
     if (!token) {
@@ -44,15 +47,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAuthToken(token);
     try {
       const me = await fetchMe();
-      setUser(me);
+      if (isMounted.current) setUser(me);
     } catch {
       clearToken();
-      setUser(null);
+      if (isMounted.current) setUser(null);
     }
   }, []);
 
   useEffect(() => {
-    refreshUser().finally(() => setLoading(false));
+    isMounted.current = true;
+    refreshUser().finally(() => {
+      if (isMounted.current) setLoading(false);
+    });
+    return () => {
+      isMounted.current = false;
+    };
   }, [refreshUser]);
 
   const login = useCallback(async (email: string, password: string) => {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { AuthGuard } from '@/components/AuthGuard';
@@ -34,7 +34,10 @@ export default function LessonPage() {
   const [startingLab, setStartingLab] = useState(false);
   const [labError, setLabError] = useState('');
 
+  const isMounted = useRef(true);
+
   const loadLesson = useCallback(async () => {
+    if (!isMounted.current) return;
     setLoading(true);
     setError('');
     try {
@@ -42,18 +45,25 @@ export default function LessonPage() {
         fetchLesson(slug),
         checkPrerequisites(slug),
       ]);
+      if (!isMounted.current) return;
       setLesson(lessonData);
       setLocked(!prereqData.canAccess);
       setMissingPrereqs(prereqData.missingPrerequisites);
     } catch {
-      setError('Failed to load lesson');
+      if (isMounted.current) setError('Failed to load lesson');
     } finally {
-      setLoading(false);
+      if (isMounted.current) setLoading(false);
     }
   }, [slug]);
 
   useEffect(() => {
-    loadLesson();
+    isMounted.current = true;
+    (async () => {
+      await loadLesson();
+    })();
+    return () => {
+      isMounted.current = false;
+    };
   }, [loadLesson]);
 
   const handleStartLab = async () => {
@@ -68,8 +78,8 @@ export default function LessonPage() {
       const msg =
         err && typeof err === 'object' && 'response' in err
           ? (err as { response?: { data?: { error?: string; message?: string } } }).response?.data
-              ?.error ||
-            (err as { response?: { data?: { message?: string } } }).response?.data?.message
+            ?.error ||
+          (err as { response?: { data?: { message?: string } } }).response?.data?.message
           : null;
       setLabError(msg || 'Failed to start lab. Is Docker running and the lab image built?');
     } finally {
@@ -130,11 +140,10 @@ export default function LessonPage() {
                   key={t.id}
                   onClick={() => setTab(t.id)}
                   disabled={t.id !== 'learn' && locked}
-                  className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-                    tab === t.id
-                      ? 'bg-emerald-600 text-white'
-                      : 'text-zinc-400 hover:bg-zinc-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-40'
-                  }`}
+                  className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${tab === t.id
+                    ? 'bg-emerald-600 text-white'
+                    : 'text-zinc-400 hover:bg-zinc-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-40'
+                    }`}
                 >
                   {t.label}
                 </button>
