@@ -1,0 +1,59 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "What does chmod 755 mean in terms of rwx permissions?",
+      "options": [
+        "Owner: rwx, Group: r-x, Others: r-x",
+        "Owner: rwx, Group: rwx, Others: r-x",
+        "Owner: rw-, Group: r-x, Others: r-x",
+        "Owner: rwx, Group: r--, Others: r--"
+      ],
+      "answer": "Owner: rwx, Group: r-x, Others: r-x",
+      "explanation": "7 = 4+2+1 = rwx. 5 = 4+1 = r-x. So 755 = rwxr-xr-x.",
+      "points": 20
+    },
+    {
+      "id": "q2",
+      "question": "You have a password file. Which permission is most appropriate?",
+      "options": ["777", "755", "644", "600"],
+      "answer": "600",
+      "explanation": "600 = rw-------. Only the owner can read and write. Group and others have zero access. Perfect for secrets.",
+      "points": 20
+    },
+    {
+      "id": "q3",
+      "question": "What is the difference between chmod and chown?",
+      "options": [
+        "chmod changes group, chown changes owner",
+        "chmod changes permissions (what you can do), chown changes ownership (who owns it)",
+        "They do the same thing",
+        "chmod works on files, chown works on directories"
+      ],
+      "answer": "chmod changes permissions (what you can do), chown changes ownership (who owns it)",
+      "explanation": "chmod = change mode (permissions: rwx). chown = change owner (who the file belongs to).",
+      "points": 20
+    },
+    {
+      "id": "q4",
+      "question": "Why is chmod 777 considered dangerous in production?",
+      "options": [
+        "It makes the file invisible",
+        "It gives every user on the system full read, write, and execute access",
+        "It deletes the file",
+        "It can only be used by root"
+      ],
+      "answer": "It gives every user on the system full read, write, and execute access",
+      "explanation": "777 = rwxrwxrwx. Any user can modify or execute the file. This is a security risk — attackers, other users, or compromised processes could modify critical files.",
+      "points": 20
+    },
+    {
+      "id": "q5",
+      "question": "Which command recursively changes permissions on a directory and all its contents?",
+      "options": ["chmod 755 mydir", "chmod -r 755 mydir", "chmod -R 755 mydir", "chmod --all 755 mydir"],
+      "answer": "chmod -R 755 mydir",
+      "explanation": "-R (capital R) applies chmod recursively to the directory and everything inside it. Note: lowercase -r doesn't work with chmod.",
+      "points": 20
+    }
+  ]
+}

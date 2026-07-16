@@ -1,0 +1,44 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "What command shows you the absolute path of your current directory?",
+      "options": ["ls", "pwd", "cd", "find"],
+      "answer": "pwd",
+      "explanation": "pwd (Print Working Directory) shows the full absolute path of your current location.",
+      "points": 20
+    },
+    {
+      "id": "q2",
+      "question": "Which command would you use to create nested directories like ~/projects/web/src in one command?",
+      "options": ["mkdir ~/projects/web/src", "mkdir -p ~/projects/web/src", "mkdir -r ~/projects/web/src", "touch -p ~/projects/web/src"],
+      "answer": "mkdir -p ~/projects/web/src",
+      "explanation": "The -p flag creates parent directories as needed. Without it, mkdir fails if intermediate directories don't exist.",
+      "points": 20
+    },
+    {
+      "id": "q3",
+      "question": "You need to watch a log file update in real time. Which command do you use?",
+      "options": ["cat /var/log/app.log", "less /var/log/app.log", "tail -f /var/log/app.log", "head -f /var/log/app.log"],
+      "answer": "tail -f /var/log/app.log",
+      "explanation": "tail -f (follow) streams new lines as they are written to the file — essential for real-time debugging.",
+      "points": 20
+    },
+    {
+      "id": "q4",
+      "question": "What does the -r flag do with both cp and rm?",
+      "options": ["Asks for confirmation before each action", "Makes the command run as root", "Applies the command recursively to directories and their contents", "Restores from backup"],
+      "answer": "Applies the command recursively to directories and their contents",
+      "explanation": "Without -r, cp and rm only work on files. -r (recursive) makes them descend into directories.",
+      "points": 20
+    },
+    {
+      "id": "q5",
+      "question": "Which directory should you check first when an application is producing errors?",
+      "options": ["/etc", "/usr/bin", "/var/log", "/tmp"],
+      "answer": "/var/log",
+      "explanation": "/var/log is the standard location for log files. Most applications and system services write logs here.",
+      "points": 20
+    }
+  ]
+}

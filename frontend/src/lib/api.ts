@@ -1,0 +1,125 @@
+import axios from 'axios';
+import type {
+  LabStartResponse,
+  Lesson,
+  ProgressItem,
+  ProgressSummary,
+  QuizResult,
+  User,
+  ValidationResponse,
+} from './types';
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
+
+export const api = axios.create({
+  baseURL: API_URL,
+  headers: { 'Content-Type': 'application/json' },
+});
+
+export function setAuthToken(token: string | null) {
+  if (token) {
+    api.defaults.headers.common.Authorization = `Bearer ${token}`;
+  } else {
+    delete api.defaults.headers.common.Authorization;
+  }
+}
+
+export function getStoredToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  return localStorage.getItem('learnops_token');
+}
+
+export function storeToken(token: string) {
+  localStorage.setItem('learnops_token', token);
+  setAuthToken(token);
+}
+
+export function clearToken() {
+  localStorage.removeItem('learnops_token');
+  setAuthToken(null);
+}
+
+export async function login(email: string, password: string) {
+  const { data } = await api.post<{ success: boolean; token: string; user: User }>(
+    '/auth/login',
+    { email, password }
+  );
+  return data;
+}
+
+export async function register(email: string, password: string, displayName?: string) {
+  const { data } = await api.post<{ success: boolean; token: string; user: User }>(
+    '/auth/register',
+    { email, password, displayName }
+  );
+  return data;
+}
+
+export async function fetchMe() {
+  const { data } = await api.get<{ success: boolean; user: User }>('/auth/me');
+  return data.user;
+}
+
+export async function logout() {
+  try {
+    await api.post('/auth/logout');
+  } catch {
+    /* ignore */
+  }
+  clearToken();
+}
+
+export async function fetchLessons() {
+  const { data } = await api.get<{ success: boolean; lessons: Lesson[] }>('/lessons');
+  return data.lessons;
+}
+
+export async function fetchLesson(slug: string) {
+  const { data } = await api.get<{ success: boolean; lesson: Lesson }>(`/lessons/${slug}`);
+  return data.lesson;
+}
+
+export async function checkPrerequisites(slug: string) {
+  const { data } = await api.get<{
+    success: boolean;
+    canAccess: boolean;
+    missingPrerequisites: string[];
+  }>(`/lessons/${slug}/check-prerequisites`);
+  return data;
+}
+
+export async function fetchProgress() {
+  const { data } = await api.get<{
+    success: boolean;
+    summary: ProgressSummary;
+    progress: ProgressItem[];
+  }>('/progress');
+  return data;
+}
+
+export async function startLab(lessonSlug: string) {
+  const { data } = await api.post<LabStartResponse>('/labs/start', { lessonSlug });
+  return data;
+}
+
+export async function validateLab(sessionId: string) {
+  const { data } = await api.post<ValidationResponse>('/labs/validate', { sessionId });
+  return data;
+}
+
+export async function stopLab(sessionId: string) {
+  const { data } = await api.post<{ success: boolean; message: string }>('/labs/stop', {
+    sessionId,
+  });
+  return data;
+}
+
+export async function submitQuiz(slug: string, answers: Record<string, string>) {
+  const { data } = await api.post<QuizResult>(`/progress/${slug}/quiz`, { answers });
+  return data;
+}
+
+export function getGitHubLoginUrl() {
+  const base = API_URL.replace(/\/api$/, '');
+  return `${base}/api/auth/github`;
+}

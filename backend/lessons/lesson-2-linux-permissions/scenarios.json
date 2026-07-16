@@ -1,0 +1,87 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "Explain the rwx permission model. How does numeric notation (e.g. 755) work?",
+      "keyPoints": [
+        "Three groups: owner (user), group, others",
+        "r=4, w=2, x=1 — add them for each group",
+        "755 = 7(rwx) + 5(r-x) + 5(r-x) = rwxr-xr-x",
+        "Common patterns: 644 (files), 755 (executables/dirs), 600 (secrets)"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "Why would you use 755 for scripts but 644 for config files?",
+      "keyPoints": [
+        "Scripts need execute (x) bit to run — 755 gives owner full access, others read+execute",
+        "Config files don't need to be executed — 644 gives owner read+write, others just read",
+        "Principle of least privilege: grant only the permissions needed, nothing more",
+        "Config files with passwords should be 600 (only owner) or 640 (owner+group)"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "Nginx is failing with 'Permission denied' reading /etc/nginx/nginx.conf. How do you debug and fix it?",
+      "keyPoints": [
+        "Check what user nginx runs as: ps aux | grep nginx or cat /etc/nginx/nginx.conf | grep user",
+        "Check current permissions: ls -la /etc/nginx/nginx.conf",
+        "Common fix: sudo chmod 644 /etc/nginx/nginx.conf",
+        "Or: sudo chown root:nginx /etc/nginx/nginx.conf && chmod 640 /etc/nginx/nginx.conf",
+        "Understand: nginx process must be able to read the file"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "What is the sticky bit and when would you use it?",
+      "keyPoints": [
+        "Sticky bit on a directory: only the file owner (or root) can delete/rename their own files",
+        "Even if directory is world-writable (1777), users can't delete each other's files",
+        "/tmp is a classic example: chmod 1777 /tmp",
+        "Prevents accidental or malicious deletion in shared directories"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "A deployment script fails because it can't write to /var/www/html. Walk me through diagnosing and fixing this.",
+      "keyPoints": [
+        "Check who's running the script: whoami, ps aux",
+        "Check directory permissions: ls -la /var/www/html",
+        "Check directory ownership: stat /var/www/html",
+        "Fix: chown -R www-data:www-data /var/www/html (match the web server user)",
+        "Or: chmod g+w /var/www/html and add deploy user to www-data group",
+        "Avoid chmod 777 — it's a security hole"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "Nginx Permission Denied — Fix It",
+    "description": "Your team deployed Nginx but it keeps failing with 'Permission denied' reading config files.",
+    "errorMessage": "nginx: [error] open() \"/etc/nginx/nginx.conf\" failed (13: Permission denied)",
+    "investigation": [
+      "ls -la /etc/nginx/nginx.conf — check permissions",
+      "ps aux | grep nginx — what user does nginx run as?",
+      "stat /etc/nginx/nginx.conf — full detail"
+    ],
+    "solution": "sudo chown root:root /etc/nginx/nginx.conf && sudo chmod 644 /etc/nginx/nginx.conf",
+    "lesson": "Always check: which user runs the service? Can that user read/execute the required files?"
+  },
+  "challengeLab": {
+    "title": "Secure the Python Application",
+    "description": "You are deploying a Python app. Set correct permissions and ownership for the app directory.",
+    "structure": {
+      "/app/app.py": "Executable Python script",
+      "/app/config.txt": "Configuration — www-data should read, not modify",
+      "/app/secrets.env": "Password file — only appuser should read",
+      "/app/logs/": "Log directory — both appuser and www-data must write"
+    },
+    "requirements": [
+      "Only appuser can read secrets.env",
+      "www-data can read config.txt but cannot modify it",
+      "Both appuser and www-data can write to logs/",
+      "No other users have any access to /app/",
+      "app.py is executable by appuser"
+    ],
+    "noHints": true
+  }
+}

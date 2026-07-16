@@ -1,0 +1,23 @@
+{
+  "id": "lesson-1-linux-basics",
+  "slug": "lesson-1-linux-basics",
+  "title": "Linux Basics",
+  "topic": "Linux Fundamentals",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 90,
+  "prerequisites": [],
+  "learningObjectives": [
+    "Understand the Linux filesystem hierarchy and why it exists",
+    "Navigate directories confidently using pwd, cd, and ls",
+    "Create, copy, move, and delete files and directories",
+    "Find files using find and locate",
+    "View and search file contents using cat, head, tail, and grep"
+  ],
+  "labTasks": [
+    "Navigate to /var/log and list its contents",
+    "Create a directory structure: ~/workspace/project/src and ~/workspace/project/docs",
+    "Create a file, write content to it, and copy it to another location",
+    "Find all .log files in /var/log",
+    "Search for the word 'error' in /var/log/syslog (case-insensitive)"
+  ]
+}

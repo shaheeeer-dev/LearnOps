@@ -1,0 +1,53 @@
+# LearnOps Lab Container
+# Ubuntu 24.04 — isolated per-learner environment
+
+FROM ubuntu:24.04
+
+# Prevent interactive prompts during install
+ENV DEBIAN_FRONTEND=noninteractive
+ENV TERM=xterm-256color
+
+# Install essential tools
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    bash \
+    coreutils \
+    findutils \
+    grep \
+    sed \
+    gawk \
+    curl \
+    wget \
+    vim \
+    nano \
+    less \
+    tree \
+    file \
+    sudo \
+    passwd \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create non-root learner user with passwordless sudo for lab tasks
+RUN useradd -m -s /bin/bash -u 1001 learner \
+    && echo "learner:learner" | chpasswd \
+    && mkdir -p /home/learner/workspace \
+    && chown -R learner:learner /home/learner \
+    && echo "learner ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/learner \
+    && chmod 440 /etc/sudoers.d/learner
+
+# Create lesson directory (mounted read-only by docker service)
+RUN mkdir -p /lesson
+
+# Set nice default shell config for learner
+RUN echo 'export PS1="\[\033[01;32m\]learner\[\033[00m\]@\[\033[01;34m\]lab\[\033[00m\]:\[\033[01;33m\]\w\[\033[00m\]\$ "' >> /home/learner/.bashrc \
+    && echo 'alias ll="ls -la"' >> /home/learner/.bashrc \
+    && echo 'alias la="ls -A"' >> /home/learner/.bashrc \
+    && echo 'cd /home/learner/workspace' >> /home/learner/.bashrc
+
+# Working directory
+WORKDIR /home/learner/workspace
+
+# Start as learner (lab-setup.sh temporarily runs as root via exec --user root)
+USER learner
+
+# Default command: interactive bash session
+CMD ["/bin/bash"]

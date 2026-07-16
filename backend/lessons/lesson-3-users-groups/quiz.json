@@ -1,0 +1,59 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Which file contains user account information (username, UID, home directory, shell)?",
+      "options": ["/etc/shadow", "/etc/passwd", "/etc/group", "/etc/sudoers"],
+      "answer": "/etc/passwd",
+      "explanation": "/etc/passwd lists all user accounts. /etc/shadow stores encrypted passwords and is readable only by root.",
+      "points": 20
+    },
+    {
+      "id": "q2",
+      "question": "Which command creates a user with a home directory?",
+      "options": ["useradd deploy", "useradd -m deploy", "adduser --no-home deploy", "usermod -m deploy"],
+      "answer": "useradd -m deploy",
+      "explanation": "The -m flag tells useradd to create the home directory (/home/deploy).",
+      "points": 20
+    },
+    {
+      "id": "q3",
+      "question": "How do you add an existing user to a group without removing their other groups?",
+      "options": [
+        "usermod -G webteam deploy",
+        "usermod -aG webteam deploy",
+        "groupadd webteam deploy",
+        "chgrp webteam deploy"
+      ],
+      "answer": "usermod -aG webteam deploy",
+      "explanation": "-aG appends the group. Using -G alone replaces the user's supplementary groups.",
+      "points": 20
+    },
+    {
+      "id": "q4",
+      "question": "What is the difference between `su deploy` and `su - deploy`?",
+      "options": [
+        "There is no difference",
+        "su - loads a login shell and the user's environment (like a fresh login)",
+        "su - requires sudo",
+        "su deploy only works for root"
+      ],
+      "answer": "su - loads a login shell and the user's environment (like a fresh login)",
+      "explanation": "su - (or su -l) simulates a full login: changes to home directory, loads .profile/.bashrc.",
+      "points": 20
+    },
+    {
+      "id": "q5",
+      "question": "Why use sudo instead of logging in directly as root?",
+      "options": [
+        "sudo is faster",
+        "sudo provides an audit trail and limits privilege to specific commands",
+        "root login is disabled on all Linux systems",
+        "sudo doesn't require a password"
+      ],
+      "answer": "sudo provides an audit trail and limits privilege to specific commands",
+      "explanation": "sudo logs who ran what as root. You can grant specific commands instead of full root access.",
+      "points": 20
+    }
+  ]
+}

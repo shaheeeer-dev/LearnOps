@@ -1,0 +1,25 @@
+{
+  "id": "lesson-2-linux-permissions",
+  "slug": "lesson-2-linux-permissions",
+  "title": "Linux Permissions",
+  "topic": "Linux Fundamentals",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 75,
+  "prerequisites": ["lesson-1-linux-basics"],
+  "learningObjectives": [
+    "Explain the Linux permission model: owner, group, others",
+    "Read and interpret rwx permission notation",
+    "Convert between numeric (755) and symbolic (rwxr-xr-x) permissions",
+    "Use chmod to change file permissions (both numeric and symbolic)",
+    "Use chown and chgrp to change file ownership",
+    "Apply recursive permissions safely with -R",
+    "Explain special permissions: setuid, setgid, sticky bit"
+  ],
+  "labTasks": [
+    "Make script.sh executable by the owner",
+    "Set report.txt to be readable by owner and group, not others (640)",
+    "Change ownership of report.txt to learner:developers",
+    "Secure a secrets.env file so only the owner can read it (600)",
+    "Apply correct permissions to a web root directory (755)"
+  ]
+}

@@ -1,0 +1,122 @@
+export interface User {
+  id: string;
+  email: string | null;
+  github_id?: string | null;
+  github_username?: string | null;
+  github_avatar?: string | null;
+  display_name?: string | null;
+  created_at?: string;
+}
+
+export interface LessonProgress {
+  status: 'not_started' | 'in_progress' | 'completed';
+  score: number | null;
+}
+
+export interface Lesson {
+  id: string;
+  slug: string;
+  title: string;
+  topic: string;
+  difficulty: string;
+  estimated_time_minutes: number;
+  description?: string;
+  prerequisites: string[];
+  progress: LessonProgress | null;
+  content?: string;
+  quiz?: Quiz;
+  scenarios?: Scenarios;
+  learningObjectives?: string[];
+  labTasks?: string[];
+}
+
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  answer: string;
+  explanation: string;
+  points: number;
+}
+
+export interface Quiz {
+  questions: QuizQuestion[];
+}
+
+export interface Scenarios {
+  interviewQuestions: Array<{
+    id: string;
+    question: string;
+    keyPoints: string[];
+    answer?: string;
+  }>;
+  realWorldScenario: {
+    title: string;
+    description: string;
+    setup?: string;
+    steps?: string[];
+    investigation?: string[];
+    solution?: string;
+    errorMessage?: string;
+    lesson: string;
+  };
+  challengeLab: {
+    title: string;
+    description: string;
+    tasks?: string[];
+    requirements?: string[];
+    structure?: Record<string, string>;
+    noHints?: boolean;
+  };
+}
+
+export interface ProgressSummary {
+  totalLessons: number;
+  completed: number;
+  inProgress: number;
+  completionPercentage: number;
+}
+
+export interface ProgressItem {
+  id: string;
+  lesson_id: string;
+  slug: string;
+  title: string;
+  difficulty: string;
+  estimated_time_minutes: number;
+  status: string;
+  score: number | null;
+  started_at: string | null;
+  completed_at: string | null;
+  time_spent_minutes: number | null;
+}
+
+export interface ValidationTask {
+  id: string;
+  description: string;
+  passed: boolean;
+  message: string;
+}
+
+export interface LabStartResponse {
+  success: boolean;
+  sessionId: string;
+  containerId: string;
+  message: string;
+}
+
+export interface ValidationResponse {
+  success: boolean;
+  passed: boolean;
+  score: number;
+  output: string;
+  tasks: ValidationTask[];
+}
+
+export interface QuizResult {
+  success: boolean;
+  score: number;
+  correct: number;
+  total: number;
+  results: Array<{ questionId: string; correct: boolean; points: number }>;
+}

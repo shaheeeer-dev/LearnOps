@@ -1,0 +1,82 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "Explain the difference between an absolute path and a relative path. Give an example of each.",
+      "keyPoints": [
+        "Absolute path starts with / (root) and is the same regardless of current directory",
+        "Relative path is relative to the current directory",
+        "Example absolute: /var/log/nginx/error.log",
+        "Example relative: logs/nginx/error.log (only works if you're in the right directory)"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "What does /var/log contain and why is it important in DevOps?",
+      "keyPoints": [
+        "/var/log contains log files for the operating system and applications",
+        "Critical for debugging — most errors appear in logs first",
+        "Common subdirectories: nginx/, mysql/, apache2/, syslog",
+        "Tools to read: tail -f (live), grep (search), less (paginate)"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "A junior dev deleted a file with rm. They ask if they can recover it. What do you say?",
+      "keyPoints": [
+        "rm permanently deletes files — there is no trash/recycle bin on Linux by default",
+        "Recovery is only possible if: a backup exists, or filesystem recovery tools (extundelete) can find it",
+        "Prevention: use rm -i for confirmation, backup critical files, use git",
+        "This is why backups and infrastructure-as-code matter"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "How would you find all log files modified in the last 24 hours on a Linux server?",
+      "answer": "find /var/log -name '*.log' -mtime -1",
+      "keyPoints": [
+        "find /var/log -name '*.log' -mtime -1",
+        "-mtime -1 means modified less than 1 day ago",
+        "Can combine with -type f to ensure only files",
+        "Can pipe to xargs for further processing"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "Describe the Linux filesystem hierarchy. What lives in /etc vs /var vs /usr?",
+      "keyPoints": [
+        "/etc: system-wide configuration files (nginx.conf, ssh/sshd_config, hosts)",
+        "/var: variable data that changes at runtime (logs, databases, caches, mail)",
+        "/usr: user programs and read-only data (binaries in /usr/bin, libraries in /usr/lib)",
+        "/home: user home directories (/home/username)",
+        "/tmp: temporary files, cleared on reboot"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "App is Down — Find the Error",
+    "description": "You're on-call. At 3am you get an alert: the web application is returning 500 errors. You SSH into the server. Use only Linux Basics commands to diagnose.",
+    "setup": "The app logs are in /var/log/webapp/. The app also writes to /var/log/syslog.",
+    "steps": [
+      "pwd — confirm where you are",
+      "ls /var/log/webapp/ — what log files exist",
+      "tail -n 100 /var/log/webapp/app.log — see recent logs",
+      "grep -i 'error\\|fatal\\|exception' /var/log/webapp/app.log — find errors",
+      "tail -f /var/log/webapp/app.log — watch live while app restarts"
+    ],
+    "expectedFinding": "Database connection pool exhausted — app can't connect to DB",
+    "lesson": "Knowing exactly where to look and which commands to run under pressure is what separates junior from senior engineers."
+  },
+  "challengeLab": {
+    "title": "The Mystery Server",
+    "description": "You've been given SSH access to a new server. You know nothing about it. Using only Linux Basics commands, find out: what applications are installed, what's in the logs, and what config files exist.",
+    "tasks": [
+      "Find all configuration files in /etc that were modified in the last 30 days",
+      "Find the 3 largest files in /var/log",
+      "Find all files named 'config.yaml' or 'config.json' on the entire filesystem",
+      "Count how many lines contain the word 'error' (case-insensitive) across ALL files in /var/log",
+      "Create a summary file at ~/workspace/server-audit.txt with your findings"
+    ],
+    "noHints": true
+  }
+}

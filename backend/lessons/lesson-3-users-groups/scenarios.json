@@ -1,0 +1,80 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "Explain the difference between /etc/passwd and /etc/shadow.",
+      "keyPoints": [
+        "/etc/passwd: public user info (username, UID, GID, home, shell)",
+        "/etc/shadow: encrypted passwords, password aging — root readable only",
+        "Modern systems use shadow passwords for security",
+        "getent passwd username works with LDAP/NIS too"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "How would you create a service account for a web application?",
+      "keyPoints": [
+        "useradd -r -s /usr/sbin/nologin appuser",
+        "-r creates a system account (UID < 1000)",
+        "nologin shell prevents interactive login",
+        "Set ownership of app files to appuser:appgroup"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "A former employee's account is still active. What do you do?",
+      "keyPoints": [
+        "Lock account immediately: usermod -L username or passwd -l",
+        "Revoke SSH keys from ~/.ssh/authorized_keys",
+        "Remove from sudo/sensitive groups",
+        "Archive data, then userdel -r after retention period"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "What is the principle of least privilege and how does it apply to sudo?",
+      "keyPoints": [
+        "Users get only the minimum permissions needed for their job",
+        "Use sudoers.d for command-specific access, not ALL=(ALL) ALL",
+        "Example: deploy can restart nginx but not edit /etc/shadow",
+        "Reduces blast radius if account is compromised"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "What's the difference between primary group and supplementary groups?",
+      "keyPoints": [
+        "Primary group: set in /etc/passwd (4th field), new files inherit this GID",
+        "Supplementary groups: listed in /etc/group, grant additional access",
+        "id username shows all groups",
+        "usermod -aG adds supplementary groups"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "New Developer Onboarding",
+    "description": "A new developer joins your team. They need SSH access, membership in the 'developers' group, and ability to restart the staging app — but NOT production.",
+    "setup": "Server has groups: developers, deployers. Staging app runs as appuser.",
+    "steps": [
+      "useradd -m -s /bin/bash newdev",
+      "usermod -aG developers newdev",
+      "Create /etc/sudoers.d/newdev with: newdev ALL=(appuser) NOPASSWD: /opt/staging/restart.sh",
+      "Add their SSH public key to /home/newdev/.ssh/authorized_keys",
+      "Verify: sudo -u appuser /opt/staging/restart.sh works, production commands fail"
+    ],
+    "expectedFinding": "Developer can deploy to staging only, following least privilege",
+    "lesson": "Real onboarding is about granting exactly what's needed — not blanket sudo access."
+  },
+  "challengeLab": {
+    "title": "Multi-User App Server",
+    "description": "Set up three users for a shared application server with different access levels.",
+    "tasks": [
+      "Create 'admin' user with full sudo",
+      "Create 'deploy' user in group 'webteam' with sudo only for systemctl restart nginx",
+      "Create 'appuser' system account with no login shell, owner of /opt/myapp",
+      "Ensure only deploy and appuser can write to /opt/myapp/logs",
+      "Verify admin can do everything, deploy can restart nginx only, appuser cannot login"
+    ],
+    "noHints": true
+  }
+}

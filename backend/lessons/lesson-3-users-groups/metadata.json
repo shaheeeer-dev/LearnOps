@@ -1,0 +1,26 @@
+{
+  "id": "lesson-3-users-groups",
+  "slug": "lesson-3-users-groups",
+  "title": "Users & Groups",
+  "topic": "Linux Fundamentals",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 80,
+  "prerequisites": ["lesson-2-linux-permissions"],
+  "learningObjectives": [
+    "Explain how Linux manages users and groups",
+    "Read and interpret /etc/passwd and /etc/group",
+    "Create users with useradd and adduser",
+    "Create and manage groups with groupadd and groupmod",
+    "Modify users with usermod (add to groups, change shell, etc.)",
+    "Delete users with userdel",
+    "Configure and use sudo safely",
+    "Switch users with su and su -"
+  ],
+  "labTasks": [
+    "Create a new user 'deploy' with a home directory",
+    "Create a group 'webteam' and add 'deploy' to it",
+    "Give 'deploy' sudo access for a specific command only",
+    "Create another user 'appuser' with no login shell",
+    "Lock and unlock a user account"
+  ]
+}
