@@ -53,7 +53,11 @@ export default function LessonPage() {
   }, [slug]);
 
   useEffect(() => {
-    loadLesson();
+    const timer = setTimeout(() => {
+      void loadLesson();
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, [loadLesson]);
 
   const handleStartLab = async () => {

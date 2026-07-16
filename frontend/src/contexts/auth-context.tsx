@@ -52,7 +52,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    refreshUser().finally(() => setLoading(false));
+    const timer = setTimeout(() => {
+      refreshUser().finally(() => setLoading(false));
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, [refreshUser]);
 
   const login = useCallback(async (email: string, password: string) => {
