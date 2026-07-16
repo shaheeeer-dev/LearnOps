@@ -1,6 +1,8 @@
 FROM node:20-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
+# Install build dependencies needed for native modules (node-gyp)
+RUN apk add --no-cache python3 make g++ gcc libc-dev linux-headers
 RUN npm ci
 COPY . .
 RUN npm run build
@@ -10,8 +12,8 @@ WORKDIR /app
 ENV NODE_ENV=production
 
 COPY package*.json ./
-RUN npm ci --only=production && npm cache clean --force
-
+# Reuse node_modules from the builder stage to avoid rebuilding native modules
+COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY lessons ./lessons
 

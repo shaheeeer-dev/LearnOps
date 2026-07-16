@@ -13,7 +13,7 @@ const router = Router();
  */
 router.get('/', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const progress = await query(
+    const progress = (await query(
       `SELECT
          lp.id,
          lp.lesson_id,
@@ -31,20 +31,20 @@ router.get('/', requireAuth, async (req: Request, res: Response, next: NextFunct
        WHERE lp.user_id = $1
        ORDER BY lp.started_at ASC`,
       [req.user!.userId]
-    );
+    )) as any[];
 
     const totalLessons = await queryOne<{ count: string }>(
       'SELECT COUNT(*) as count FROM lessons'
     );
 
-    const completed = progress.filter((p: { status: string }) => p.status === 'completed').length;
+    const completed = progress.filter((p: any) => p.status === 'completed').length;
 
     res.json({
       success: true,
       summary: {
         totalLessons: Number(totalLessons?.count || 0),
         completed,
-        inProgress: progress.filter((p: { status: string }) => p.status === 'in_progress').length,
+        inProgress: progress.filter((p: any) => p.status === 'in_progress').length,
         completionPercentage:
           totalLessons && Number(totalLessons.count) > 0
             ? Math.round((completed / Number(totalLessons.count)) * 100)

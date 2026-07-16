@@ -1,4 +1,34 @@
 #!/bin/bash
+set -e
+# Lesson 2 Challenge: Permission Cleanup — environment setup
+
+echo "Setting up Permissions Challenge environment..."
+
+BASE="/home/learner/workspace/permissions-challenge"
+mkdir -p "${BASE}"
+
+# Create files with insecure permissions/ownership
+cat > "${BASE}/script.sh" <<'EOF'
+#!/bin/bash
+echo "hello"
+EOF
+chmod 644 "${BASE}/script.sh"
+
+echo "sensitive=TOPSECRET" > "${BASE}/secrets.env"
+chmod 644 "${BASE}/secrets.env"
+
+echo "Report content" > "${BASE}/report.txt"
+chmod 666 "${BASE}/report.txt"
+chown root:root "${BASE}/report.txt"
+
+mkdir -p "${BASE}/webroot"
+chmod 777 "${BASE}/webroot"
+
+chown -R learner:learner /home/learner/workspace/permissions-challenge || true
+
+echo "Challenge: Fix permissions in ${BASE} as described in the lesson." 
+echo "Tasks: make script executable, secure secrets.env (600), set report.txt to 640 and owner learner:developers, fix webroot to 755." 
+#!/bin/bash
 # Lesson 2 Challenge: Secure the Python Application — setup
 
 set -e

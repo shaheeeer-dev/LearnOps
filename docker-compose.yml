@@ -4,6 +4,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+    platform: "linux/amd64"
     container_name: learnops-backend
     restart: unless-stopped
     ports:
@@ -15,7 +16,7 @@ services:
       REDIS_URL: redis://redis:6379
       JWT_SECRET: ${JWT_SECRET:-change_this_in_production_minimum_32_chars}
       JWT_EXPIRES_IN: 24h
-      FRONTEND_URL: http://localhost:3001
+      FRONTEND_URL: http://localhost:3002
       GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-your_github_client_id}
       GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-your_github_client_secret}
       GITHUB_CALLBACK_URL: http://localhost:3000/api/auth/callback
@@ -40,10 +41,11 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+    platform: "linux/amd64"
     container_name: learnops-frontend
     restart: unless-stopped
     ports:
-      - "3001:3001"
+      - "3002:3001"
     environment:
       NODE_ENV: development
       PORT: 3001

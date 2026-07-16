@@ -1047,6 +1047,11 @@ lessons/
     └── scenarios.json        # Interview questions + real-world scenarios
 ```
 
+### Lesson Validation & CI
+
+Each lesson must include a `metadata.json`, `content.md`, `lab-setup.sh`, and `validation.sh` (plus optional `quiz.json`, `scenarios.json`). The repository includes a lightweight validation script (`backend/scripts/validate_lessons.sh`) which the CI runs to report missing files. When adding a new lesson, follow the existing folder layout and ensure your `validation.sh` prints the standardized `TASK:id:description:PASS|FAIL:message` lines and exits with non-zero on failure so automated checks can detect incomplete labs.
+
+
 ### Example: Linux Permissions Lesson (Simplified)
 
 **metadata.json:**
