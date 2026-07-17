@@ -20,8 +20,6 @@ services:
       FRONTEND_URL: http://localhost:3002
       LAB_IMAGE: learnops-lab:latest
       LOG_LEVEL: info
-    env_file:
-      - .env
     volumes:
       # Mount Docker socket so backend can manage lab containers
       - /var/run/docker.sock:/var/run/docker.sock
