@@ -1,7 +1,7 @@
 import { Server as SocketIOServer, Socket } from 'socket.io';
 import Docker from 'dockerode';
 import jwt from 'jsonwebtoken';
-import { logger } from '../index';
+import { logger } from '../config/logger';
 import { dockerService } from './docker.service';
 import { queryOne } from '../config/database';
 

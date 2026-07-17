@@ -320,6 +320,7 @@ node_modules/
 
 # Project status / ephemeral report
 PROJECT_STATUS.md
+PHASE1_STATUS.md
 
 # Visual Studio 6 build log
 *.plg

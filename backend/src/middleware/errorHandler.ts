@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { logger } from '../index';
+import { logger } from '../config/logger';
 
 export interface AppError extends Error {
   statusCode?: number;

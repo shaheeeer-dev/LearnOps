@@ -1,6 +1,11 @@
 import request from 'supertest';
 import express from 'express';
 
+// Mock logger so pino-pretty transport is not loaded during tests
+jest.mock('../src/config/logger', () => ({
+    logger: { info: jest.fn(), error: jest.fn(), warn: jest.fn(), debug: jest.fn() },
+}));
+
 // Mock database and redis modules used by the health route
 jest.mock('../src/config/database', () => ({
     pool: {

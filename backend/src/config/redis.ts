@@ -1,5 +1,5 @@
 import { createClient } from 'redis';
-import { logger } from '../index';
+import { logger } from '../config/logger';
 
 export const redisClient = createClient({
   url: process.env.REDIS_URL || 'redis://localhost:6379',

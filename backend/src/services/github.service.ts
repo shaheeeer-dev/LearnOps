@@ -1,7 +1,7 @@
 import { Octokit } from 'octokit';
 import { redisGet } from '../config/redis';
 import { queryOne } from '../config/database';
-import { logger } from '../index';
+import { logger } from '../config/logger';
 
 interface LessonCompletion {
   userId: string;

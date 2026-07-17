@@ -1,12 +1,12 @@
-import 'dotenv/config';
+import './config/env';
 import express from 'express';
 import http from 'http';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
-import pino from 'pino';
 import { Server as SocketIOServer } from 'socket.io';
 
+import { logger } from './config/logger';
 import { connectDB } from './config/database';
 import { connectRedis } from './config/redis';
 import healthRouter from './routes/health';
@@ -17,13 +17,8 @@ import progressRouter from './routes/progress';
 import { errorHandler } from './middleware/errorHandler';
 import { registerTerminalSocket } from './services/websocket.service';
 
-export const logger = pino({
-  level: process.env.LOG_LEVEL || 'info',
-  transport:
-    process.env.NODE_ENV !== 'production'
-      ? { target: 'pino-pretty', options: { colorize: true } }
-      : undefined,
-});
+// Re-export for backward compatibility (in case anything still imports from here)
+export { logger };
 
 const app = express();
 const server = http.createServer(app);

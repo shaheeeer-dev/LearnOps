@@ -1,7 +1,7 @@
 import Docker from 'dockerode';
 import fs from 'fs/promises';
 import path from 'path';
-import { logger } from '../index';
+import { logger } from '../config/logger';
 
 const docker = new Docker({ socketPath: '/var/run/docker.sock' });
 
