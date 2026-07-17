@@ -18,11 +18,10 @@ services:
       JWT_SECRET: ${JWT_SECRET:-change_this_in_production_minimum_32_chars}
       JWT_EXPIRES_IN: 24h
       FRONTEND_URL: http://localhost:3002
-      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-your_github_client_id}
-      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-your_github_client_secret}
-      GITHUB_CALLBACK_URL: http://localhost:3000/api/auth/callback
       LAB_IMAGE: learnops-lab:latest
       LOG_LEVEL: info
+    env_file:
+      - .env
     volumes:
       # Mount Docker socket so backend can manage lab containers
       - /var/run/docker.sock:/var/run/docker.sock
