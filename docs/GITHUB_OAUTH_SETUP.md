@@ -6,7 +6,7 @@ Steps:
 
 1. Create an OAuth App in GitHub
    - Go to https://github.com/settings/developers → OAuth Apps → New OAuth App
-   - Homepage URL: `http://localhost:3002` (or your frontend URL)
+   - Homepage URL: `http://localhost:3002` when using Docker, or `http://localhost:3001` if you run the frontend directly
    - Authorization callback URL: `http://localhost:3000/api/auth/callback`
    - Save the `Client ID` and `Client Secret`.
 
@@ -24,3 +24,4 @@ Steps:
 Notes:
 - The backend uses Redis to store per-user GitHub access tokens after OAuth login. CI uses the OAuth app values only to run flows that exchange codes during tests (if needed).
 - For production deployment, use environment-level secrets or a secrets manager and ensure `GITHUB_CALLBACK_URL` matches the OAuth App configuration.
+- If you see a GitHub 404 page during login, the callback URL or OAuth App credentials are usually mismatched.

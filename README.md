@@ -40,7 +40,9 @@ Run the full stack locally with Docker Compose (requires Docker):
 docker-compose up --build
 ```
 
-This starts the backend API on `http://localhost:3000` and the frontend on `http://localhost:3001`.
+This starts the backend API on `http://localhost:3000` and the frontend on `http://localhost:3002` in Docker.
+
+If you run the frontend directly with `npm run dev`, it uses `http://localhost:3001`.
 
 ## Local Development
 
