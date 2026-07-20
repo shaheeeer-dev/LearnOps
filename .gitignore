@@ -10,7 +10,6 @@
 *.userosscache
 *.sln.docstates
 *.env
-PHASE_1_DETAILED_CHECKLIST.md
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
@@ -435,3 +434,6 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+
+Details/
