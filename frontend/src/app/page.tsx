@@ -634,14 +634,14 @@ export default function HomePage() {
             <div>
               <h4 className="text-sm font-semibold text-zinc-800">Stay connected</h4>
               <ul className="mt-4 space-y-2.5 text-sm text-zinc-600">
-                <li><Link href="#" className="hover:text-primary-main transition-colors">GitHub</Link></li>
-                <li><Link href="#" className="hover:text-primary-main transition-colors">Twitter</Link></li>
-                <li><Link href="#" className="hover:text-primary-main transition-colors">Discord</Link></li>
+                <li><Link href="https://shaheer-dev.netlify.app/" className="hover:text-primary-main transition-colors">Creator</Link></li>
+                <li><Link href="https://www.linkedin.com/in/shaheer-dev/" className="hover:text-primary-main transition-colors">Linkedin</Link></li>
+                <li><Link href="https://github.com/shaheeeer-dev" className="hover:text-primary-main transition-colors">GitHub</Link></li>
               </ul>
             </div>
           </div>
           <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-zinc-200 pt-8 text-sm text-zinc-500 sm:flex-row">
-            <p>© {new Date().getFullYear()} Your DevOps Lab. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} LearnOps. All rights reserved.</p>
             <div className="flex gap-6">
               <Link href="#" className="hover:text-primary-main transition-colors">Privacy</Link>
               <Link href="#" className="hover:text-primary-main transition-colors">Terms</Link>

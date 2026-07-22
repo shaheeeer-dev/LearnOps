@@ -1,0 +1,255 @@
+'use client';
+
+import {
+  Terminal,
+  SquareTerminal,
+  Globe,
+  GitBranch,
+  Container,
+  Boxes,
+  Blocks,
+  Cloud,
+  Workflow,
+} from 'lucide-react';
+
+import { motion } from 'framer-motion';
+
+const roadmap = [
+  {
+    title: 'Linux Fundamentals',
+    status: 'Current Course',
+    active: true,
+    icon: Terminal,
+  },
+  {
+    title: 'Shell Scripting',
+    status: 'Coming Soon',
+    active: false,
+    icon: SquareTerminal,
+  },
+  {
+    title: 'Networking',
+    status: 'Coming Soon',
+    active: false,
+    icon: Globe,
+  },
+  {
+    title: 'Git',
+    status: 'Coming Soon',
+    active: false,
+    icon: GitBranch,
+  },
+  {
+    title: 'Docker',
+    status: 'Coming Soon',
+    active: false,
+    icon: Container,
+  },
+  {
+    title: 'Kubernetes',
+    status: 'Coming Soon',
+    active: false,
+    icon: Boxes,
+  },
+  {
+    title: 'Terraform',
+    status: 'Coming Soon',
+    active: false,
+    icon: Blocks,
+  },
+  {
+    title: 'AWS',
+    status: 'Coming Soon',
+    active: false,
+    icon: Cloud,
+  },
+  {
+    title: 'CI / CD',
+    status: 'Coming Soon',
+    active: false,
+    icon: Workflow,
+  },
+];
+
+export function Roadmap() {
+  return (
+    <section className="mt-14">
+      {/* Header */}
+      <div className="text-center">
+        <span className="rounded-full bg-primary-main/10 px-4 py-2 text-sm font-medium text-primary-main">
+          Learning Journey
+        </span>
+        <h2 className="mt-5 text-4xl font-bold text-zinc-900">
+          DevOps Engineer Roadmap
+        </h2>
+        <p className="mx-auto mt-4 max-w-2xl text-zinc-600">
+          Follow the recommended learning path from Linux fundamentals
+          to cloud infrastructure and modern DevOps practices.
+        </p>
+      </div>
+
+      {/* Timeline */}
+      <div className="relative mx-auto mt-20 max-w-6xl">
+        {/* Center Line */}
+        <motion.div
+          initial={{ scaleY: 0 }}
+          whileInView={{ scaleY: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 1.2 }}
+          style={{ transformOrigin: 'top' }}
+          className="absolute left-1/2 top-0 h-full w-[3px] -translate-x-1/2 rounded-full bg-primary-main/20"
+        />
+
+        <div className="space-y-16">
+          {roadmap.map((item, index) => {
+            const Icon = item.icon;
+            const left = index % 2 === 0;
+
+            return (
+              <motion.div
+                key={item.title}
+                initial={{
+                  opacity: 0,
+                  x: left ? -80 : 80,
+                  y: 40,
+                }}
+                whileInView={{
+                  opacity: 1,
+                  x: 0,
+                  y: 0,
+                }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{
+                  duration: 0.6,
+                  delay: index * 0.08,
+                }}
+                className="relative grid grid-cols-[1fr_auto_1fr] items-center"
+              >
+                {/* LEFT CARD */}
+                <div className="flex justify-end pr-10">
+                  {left && (
+                    <div
+                      className={`group w-full max-w-sm rounded-3xl border p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${
+                        item.active
+                          ? 'border-primary-main bg-gradient-to-br from-primary-main to-violet-600 text-white shadow-xl shadow-primary-main/20'
+                          : 'border-zinc-200 bg-white hover:border-primary-main/30'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between">
+                        <div
+                          className={`rounded-2xl p-3 transition-transform duration-300 group-hover:rotate-6 ${
+                            item.active
+                              ? 'bg-white/15'
+                              : 'bg-primary-main/10'
+                          }`}
+                        >
+                          <Icon
+                            className={`h-6 w-6 ${
+                              item.active
+                                ? 'text-white'
+                                : 'text-primary-main'
+                            }`}
+                          />
+                        </div>
+                        {item.active && (
+                          <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
+                            Current
+                          </span>
+                        )}
+                      </div>
+                      <h3
+                        className={`mt-6 text-2xl font-bold ${
+                          item.active
+                            ? 'text-white'
+                            : 'text-zinc-900 group-hover:text-primary-main'
+                        }`}
+                      >
+                        {item.title}
+                      </h3>
+                      <p
+                        className={`mt-2 text-sm ${
+                          item.active
+                            ? 'text-white/80'
+                            : 'text-zinc-500'
+                        }`}
+                      >
+                        {item.status}
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {/* CENTER DOT */}
+                <div className="relative z-20 flex flex-col items-center">
+                  <div
+                    className={`flex h-12 w-12 items-center justify-center rounded-full border-4 ${
+                      item.active
+                        ? 'border-primary-main bg-primary-main text-white shadow-lg shadow-primary-main/30'
+                        : 'border-primary-main bg-white text-primary-main'
+                    }`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </div>
+                </div>
+
+                {/* RIGHT CARD */}
+                <div className="flex justify-start pl-10">
+                  {!left && (
+                    <div
+                      className={`group w-full max-w-sm rounded-3xl border p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${
+                        item.active
+                          ? 'border-primary-main bg-gradient-to-br from-primary-main to-violet-600 text-white shadow-xl shadow-primary-main/20'
+                          : 'border-zinc-200 bg-white hover:border-primary-main/30'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between">
+                        <div
+                          className={`rounded-2xl p-3 transition-transform duration-300 group-hover:rotate-6 ${
+                            item.active
+                              ? 'bg-white/15'
+                              : 'bg-primary-main/10'
+                          }`}
+                        >
+                          <Icon
+                            className={`h-6 w-6 ${
+                              item.active
+                                ? 'text-white'
+                                : 'text-primary-main'
+                            }`}
+                          />
+                        </div>
+                        {item.active && (
+                          <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
+                            Current
+                          </span>
+                        )}
+                      </div>
+                      <h3
+                        className={`mt-6 text-2xl font-bold ${
+                          item.active
+                            ? 'text-white'
+                            : 'text-zinc-900 group-hover:text-primary-main'
+                        }`}
+                      >
+                        {item.title}
+                      </h3>
+                      <p
+                        className={`mt-2 text-sm ${
+                          item.active
+                            ? 'text-white/80'
+                            : 'text-zinc-500'
+                        }`}
+                      >
+                        {item.status}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
