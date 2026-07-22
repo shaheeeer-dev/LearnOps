@@ -13,8 +13,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <body className="flex min-h-full flex-col bg-zinc-950 text-zinc-100">
+    <html lang="en" className="h-full antialiased scroll-smooth">
+      <body className="flex min-h-full flex-col bg-white text-zinc-800">
         <Providers>{children}</Providers>
       </body>
     </html>

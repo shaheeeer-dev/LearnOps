@@ -14,7 +14,7 @@ export function Header() {
       <Link
         href={href}
         className={`text-sm font-medium transition-colors ${
-          active ? 'text-emerald-400' : 'text-zinc-400 hover:text-white'
+          active ? 'text-primary-main' : 'text-zinc-600 hover:text-zinc-900'
         }`}
       >
         {label}
@@ -22,51 +22,76 @@ export function Header() {
     );
   };
 
+  // Homepage anchor links
+  const sectionLinks = [
+    { href: '#technologies', label: 'Technologies' },
+    { href: '#dashboard-preview', label: 'Dashboard' },
+    { href: '#learning-paths', label: 'Curriculum' },
+    { href: '#why-learnops', label: 'Why LearnOps' },
+  ];
+
   return (
-    <header className="border-b border-zinc-800 bg-zinc-950/80 backdrop-blur sticky top-0 z-50">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-        <Link href="/" className="flex items-center gap-2 font-semibold text-white">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-sm font-bold">
+    <header className="sticky top-0 z-50 border-b border-zinc-200 bg-white/80 backdrop-blur-sm">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+        {/* Logo */}
+        <Link href="/" className="flex items-center gap-2 font-semibold text-zinc-900">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-main text-sm font-bold text-white">
             LO
           </span>
-          LearnOps
+          <span className="text-lg">LearnOps</span>
         </Link>
 
-        <nav className="hidden items-center gap-6 sm:flex">
-          {user && (
-            <>
-              {navLink('/dashboard', 'Lessons')}
-              {navLink('/progress', 'Progress')}
-            </>
+        {/* Navigation */}
+        <nav className="hidden items-center gap-8 sm:flex">
+          {pathname === '/' ? (
+            // Show section anchors on homepage
+            sectionLinks.map(({ href, label }) => (
+              <a
+                key={href}
+                href={href}
+                className="text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900"
+              >
+                {label}
+              </a>
+            ))
+          ) : (
+            // Show regular nav links on other pages
+            user && (
+              <>
+                {navLink('/dashboard', 'Lessons')}
+                {navLink('/progress', 'Progress')}
+              </>
+            )
           )}
         </nav>
 
+        {/* Auth buttons */}
         <div className="flex items-center gap-3">
           {loading ? (
             <span className="text-sm text-zinc-500">Loading...</span>
           ) : user ? (
             <>
-              <span className="hidden text-sm text-zinc-400 sm:inline">
+              <span className="hidden text-sm text-zinc-600 sm:inline">
                 {user.display_name || user.github_username || user.email}
               </span>
               <button
                 onClick={() => logout()}
-                className="rounded-lg border border-zinc-700 px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-800"
+                className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 hover:border-primary-main/50"
               >
                 Log out
               </button>
             </>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               <Link
                 href="/login"
-                className="rounded-lg border border-zinc-700 px-4 py-1.5 text-sm font-medium text-zinc-300 hover:bg-zinc-800"
+                className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 hover:border-primary-main/50"
               >
                 Sign in
               </Link>
               <Link
                 href="/register"
-                className="rounded-lg bg-emerald-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-emerald-500"
+                className="rounded-lg bg-primary-main px-5 py-2 text-sm font-medium text-white shadow-sm shadow-primary-main/20 transition hover:bg-primary-main/90 hover:shadow-md hover:shadow-primary-main/30"
               >
                 Register
               </Link>
