@@ -1,50 +1,94 @@
 @import "tailwindcss";
 
+/* ======================================================
+   Theme
+====================================================== */
+
 :root {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --font-sans-fallback: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono-fallback: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
-    'Courier New', monospace;
+  --background: #ffffff;
+  --foreground: #18181b;
+
+  --font-sans-fallback:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  --font-mono-fallback:
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    "Liberation Mono",
+    "Courier New",
+    monospace;
 }
 
 @theme inline {
+
+  /* Base */
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
   --font-sans: var(--font-sans-fallback);
   --font-mono: var(--font-mono-fallback);
 
-  /* Primary Colors */
+  /* Brand */
+
   --color-primary-main: #6F41EC;
   --color-primary-secondary: #F6F3FF;
+
+  /* Borders */
+
   --color-primary-stroke: #D9D9D9;
   --color-primary-stroke-1: #F4F4F4;
   --color-primary-stroke-2: #6F41EC;
 
-  /* Tertiary Colors */
+  /* Neutral */
+
   --color-tertiary-1: #ACACAC;
   --color-tertiary-2: #4F4F4F;
   --color-tertiary-3: #5F1F1F;
 
-  /* Danger Colors */
-  --color-danger: #EC2727;
-  --color-danger-secondary: #FFEFEF;
+  /* States */
 
-  /* Success Colors */
   --color-success: #4FA531;
   --color-success-secondary: #E8F5E7;
 
-  /* Icon Colors */
-  --color-icon-danger: #EC2727;
+  --color-danger: #EC2727;
+  --color-danger-secondary: #FFEFEF;
+
+  /* Icons */
+
   --color-icon-dark: #111111;
-  --color-icon-muted: #7a7a7a;
+  --color-icon-muted: #7A7A7A;
+  --color-icon-danger: #EC2727;
+}
+
+/* ======================================================
+   Base
+====================================================== */
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans-fallback);
+
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+
+/* ======================================================
+   Typography
+====================================================== */
 
 .prose pre {
   overflow-x: auto;
@@ -54,6 +98,41 @@ body {
   font-family: var(--font-mono-fallback);
 }
 
-html {
-  scroll-behavior: smooth;
+/* ======================================================
+   Selection
+====================================================== */
+
+::selection {
+  background: rgba(111, 65, 236, 0.18);
+  color: #18181b;
+}
+
+/* ======================================================
+   Scrollbar
+====================================================== */
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #fafafa;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d4d4d8;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a1a1aa;
+}
+
+/* ======================================================
+   Focus
+====================================================== */
+
+:focus-visible {
+  outline: 2px solid #6F41EC;
+  outline-offset: 2px;
 }
