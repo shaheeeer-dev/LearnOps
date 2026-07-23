@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useEffect, useMemo, useState } from 'react';
 import { AuthGuard } from '@/components/AuthGuard';
 import { Sidebar } from '@/components/Sidebar';
@@ -90,7 +92,26 @@ export default function DashboardPage() {
       color: 'bg-primary-main/10 text-primary-main',
     },
   ];
+  const nextLesson = useMemo(() => {
+    // Resume the lesson already in progress
+    const inProgress = lessons.find(
+      (lesson) => lesson.progress?.status === 'in_progress'
+    );
 
+    if (inProgress) return inProgress;
+
+    // Otherwise find the first unlocked lesson that isn't completed
+    const nextUnlocked = lessons.find(
+      (lesson) =>
+        lesson.progress?.status !== 'completed' &&
+        !lockedSlugs.has(lesson.slug)
+    );
+
+    if (nextUnlocked) return nextUnlocked;
+
+    // Otherwise fall back to the first lesson
+    return lessons[0] ?? null;
+  }, [lessons, lockedSlugs]);
   return (
     <AuthGuard>
       <div className="min-h-screen bg-zinc-50">
@@ -178,15 +199,16 @@ export default function DashboardPage() {
 
               </div>
 
-              <button className="group flex items-center gap-3 rounded-2xl bg-primary-main px-7 py-4 font-semibold text-white shadow-lg shadow-primary-main/20 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-primary-main/30">
-
+              <Link
+                href={nextLesson ? `/lessons/${nextLesson.slug}` : '#'}
+                className="group flex items-center gap-3 rounded-2xl bg-primary-main px-7 py-4 font-semibold text-white shadow-lg shadow-primary-main/20 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-primary-main/30"
+              >
                 <PlayCircle className="h-5 w-5" />
 
-                Resume Learning
+                {completedCount === 0 ? 'Start Learning' : 'Resume Learning'}
 
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-
-              </button>
+              </Link>
 
             </div>
 
@@ -211,7 +233,7 @@ export default function DashboardPage() {
       </h2>
 
       <p className="mt-3 text-zinc-400">
-        We're continuously expanding LearnOps with more production-ready
+        We&apos;re continuously expanding LearnOps with more production-ready
         DevOps technologies.
       </p>
 

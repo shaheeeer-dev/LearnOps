@@ -1,0 +1,151 @@
+'use client';
+
+import { useState } from 'react';
+
+import { QuizProgress } from './QuizProgress';
+import { QuestionCard } from './QuestionCard';
+import { QuizResult } from './QuizResult';
+
+interface Question {
+  id: string;
+  question: string;
+  options: string[];
+  answer: string;
+  explanation?: string;
+}
+
+interface QuizPanelProps {
+  slug: string;
+  quiz: {
+    questions: Question[];
+    xp?: number;
+    passingScore?: number;
+  };
+}
+
+export function QuizPanel({ quiz }: QuizPanelProps) {
+  const questions = quiz.questions;
+
+  const [current, setCurrent] = useState(0);
+
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+
+  const [answers, setAnswers] = useState<string[]>(
+    Array(questions.length).fill('')
+  );
+
+  const [submitted, setSubmitted] = useState(false);
+  const [finished, setFinished] = useState(false);
+
+  const question = questions[current];
+
+  function handleSelect(index: number) {
+    if (submitted) return;
+
+    const value = question.options[index];
+
+    setSelectedAnswer(value);
+
+    const updated = [...answers];
+    updated[current] = value;
+    setAnswers(updated);
+  }
+
+  function handleNext() {
+    if (!submitted) {
+      setSubmitted(true);
+      return;
+    }
+
+    if (current === questions.length - 1) {
+      setFinished(true);
+      return;
+    }
+
+    const next = current + 1;
+
+    setCurrent(next);
+    setSubmitted(false);
+
+    setSelectedAnswer(answers[next] || null);
+  }
+
+  function handlePrevious() {
+    if (current === 0) return;
+
+    const prev = current - 1;
+
+    setCurrent(prev);
+    setSubmitted(true);
+
+    setSelectedAnswer(answers[prev] || null);
+  }
+
+  function handleRetry() {
+    setCurrent(0);
+    setSelectedAnswer(null);
+    setSubmitted(false);
+    setFinished(false);
+    setAnswers(Array(questions.length).fill(''));
+  }
+
+  const score = answers.filter(
+    (answer, index) => answer === questions[index].answer
+  ).length;
+
+  const passing = Math.ceil(
+    ((quiz.passingScore ?? 70) / 100) * questions.length
+  );
+
+  const passed = score >= passing;
+
+  if (finished) {
+    return (
+      <QuizResult
+        score={score}
+        total={questions.length}
+        passed={passed}
+        xp={passed ? quiz.xp ?? 100 : 0}
+        onRetry={handleRetry}
+      />
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-8">
+
+      <QuizProgress
+        current={current + 1}
+        total={questions.length}
+      />
+
+      <QuestionCard
+        question={question.question}
+        options={question.options}
+
+        selectedAnswer={
+          selectedAnswer
+            ? question.options.indexOf(selectedAnswer)
+            : null
+        }
+
+        correctAnswer={question.options.indexOf(question.answer)}
+
+        submitted={submitted}
+
+        explanation={question.explanation}
+
+        current={current + 1}
+        total={questions.length}
+
+        onSelect={handleSelect}
+        onPrevious={handlePrevious}
+        onNext={handleNext}
+
+        hasPrevious={current > 0}
+        hasNext={selectedAnswer !== null}
+      />
+
+    </div>
+  );
+}

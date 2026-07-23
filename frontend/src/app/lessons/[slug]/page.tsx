@@ -1,12 +1,21 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { AuthGuard } from '@/components/AuthGuard';
-import { LabTerminal } from '@/components/LabTerminal';
+import dynamic from 'next/dynamic';
+
+const LabTerminal = dynamic(
+  () =>
+    import('@/components/terminal/LabTerminal').then((mod) => ({
+      default: mod.LabTerminal,
+    })),
+  {
+    ssr: false,
+  }
+);
 import { MarkdownContent } from '@/components/MarkdownContent';
-import { QuizPanel } from '@/components/QuizPanel';
+import { QuizPanel } from '@/components/quiz/QuizPanel';
 import { ScenariosPanel } from '@/components/ScenariosPanel';
 import {
   checkPrerequisites,
@@ -15,6 +24,11 @@ import {
   startLab,
 } from '@/lib/api';
 import type { Lesson } from '@/lib/types';
+
+import { LessonHeader } from '@/components/LessonHeader';
+import { LessonTabs } from '@/components/LessonTabs';
+import { Sidebar } from '@/components/Sidebar';
+
 
 type Tab = 'learn' | 'quiz' | 'lab' | 'scenarios';
 
@@ -106,49 +120,29 @@ export default function LessonPage() {
 
   return (
     <AuthGuard>
-      <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-10">
-        <Link href="/dashboard" className="text-sm text-zinc-500 hover:text-zinc-300">
-          ← Back to lessons
-        </Link>
+      <div className="min-h-screen bg-zinc-50">
+      <Sidebar />
+
+      <main className="ml-20 min-h-screen px-10 py-10 transition-all duration-300">
 
         {loading && <p className="mt-8 text-zinc-500">Loading lesson...</p>}
         {error && <p className="mt-8 text-red-400">{error}</p>}
 
         {lesson && (
           <>
-            <header className="mt-6 border-b border-zinc-800 pb-6">
-              <p className="text-sm font-medium text-emerald-500">{lesson.topic}</p>
-              <h1 className="mt-1 text-3xl font-bold text-white">{lesson.title}</h1>
-              <p className="mt-2 text-zinc-400">
-                {lesson.difficulty} · {lesson.estimated_time_minutes} minutes
-              </p>
-              {lesson.progress?.status === 'completed' && (
-                <span className="mt-3 inline-block rounded-full bg-emerald-900/50 px-3 py-1 text-xs font-medium text-emerald-400">
-                  Completed
-                </span>
-              )}
-              {locked && (
-                <div className="mt-4 rounded-lg border border-amber-900/50 bg-amber-950/20 p-4 text-sm text-amber-200">
-                  Complete these prerequisites first: {missingPrereqs.join(', ')}
-                </div>
-              )}
-            </header>
 
-            <div className="mt-6 flex flex-wrap gap-2 border-b border-zinc-800 pb-4">
-              {tabs.map((t) => (
-                <button
-                  key={t.id}
-                  onClick={() => setTab(t.id)}
-                  disabled={t.id !== 'learn' && locked}
-                  className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${tab === t.id
-                    ? 'bg-emerald-600 text-white'
-                    : 'text-zinc-400 hover:bg-zinc-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-40'
-                    }`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
+
+            <LessonHeader
+              lesson={lesson}
+              locked={locked}
+              missingPrereqs={missingPrereqs}
+            />
+
+            <LessonTabs
+              activeTab={tab}
+              locked={locked}
+              onChange={setTab}
+            />
 
             <div className="mt-8">
               {tab === 'learn' && lesson.content && (
@@ -160,44 +154,63 @@ export default function LessonPage() {
               )}
 
               {tab === 'lab' && !locked && (
-                <div className="space-y-4">
-                  {lesson.labTasks && lesson.labTasks.length > 0 && (
-                    <div className="rounded-xl border border-zinc-800 bg-zinc-900/30 p-4">
-                      <h3 className="font-medium text-white">Lab tasks</h3>
-                      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-zinc-400">
-                        {lesson.labTasks.map((task) => (
-                          <li key={task}>{task}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+                  <div className="space-y-6">
 
-                  {!sessionId && (
-                    <div className="rounded-xl border border-zinc-800 bg-zinc-900/30 p-6 text-center">
-                      <p className="text-zinc-400">
-                        Start an isolated Ubuntu container to practice commands in a real Linux
-                        environment.
-                      </p>
-                      {labError && <p className="mt-3 text-sm text-red-400">{labError}</p>}
-                      <button
-                        onClick={handleStartLab}
-                        disabled={startingLab}
-                        className="mt-4 rounded-lg bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
-                      >
-                        {startingLab ? 'Starting lab...' : 'Start Lab'}
-                      </button>
-                    </div>
-                  )}
+                    {!sessionId ? (
+                      <div className="rounded-2xl border border-zinc-200 bg-white p-10 shadow-sm">
 
-                  <LabTerminal
-                    lessonSlug={slug}
-                    sessionId={sessionId}
-                    containerId={containerId}
-                    onLabComplete={handleLabComplete}
-                    onSessionEnd={handleSessionEnd}
-                  />
-                </div>
-              )}
+                        <h2 className="text-2xl font-bold text-zinc-900">
+                          Linux Lab Environment
+                        </h2>
+
+                        <p className="mt-3 text-zinc-600">
+                          Launch an isolated Ubuntu container and practice commands in a real
+                          Linux environment.
+                        </p>
+
+                        {lesson.labTasks && lesson.labTasks.length > 0 && (
+                          <div className="mt-8 rounded-xl border border-zinc-200 bg-zinc-50 p-5">
+
+                            <h3 className="font-semibold text-zinc-900">
+                              Lab Tasks
+                            </h3>
+
+                            <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-zinc-600">
+                              {lesson.labTasks.map((task) => (
+                                <li key={task}>{task}</li>
+                              ))}
+                            </ul>
+
+                          </div>
+                        )}
+
+                        {labError && (
+                          <p className="mt-6 text-sm text-red-500">
+                            {labError}
+                          </p>
+                        )}
+
+                        <button
+                          onClick={handleStartLab}
+                          disabled={startingLab}
+                          className="mt-8 rounded-xl bg-primary-main px-6 py-3 font-semibold text-white transition hover:scale-[1.02] disabled:opacity-50"
+                        >
+                          {startingLab ? 'Starting Lab...' : 'Start Lab'}
+                        </button>
+
+                      </div>
+                    ) : (
+                      <LabTerminal
+                        lessonSlug={slug}
+                        sessionId={sessionId}
+                        containerId={containerId}
+                        onLabComplete={handleLabComplete}
+                        onSessionEnd={handleSessionEnd}
+                      />
+                    )}
+
+                  </div>
+                )}
 
               {tab === 'scenarios' && lesson.scenarios && (
                 <ScenariosPanel scenarios={lesson.scenarios} />
@@ -205,7 +218,8 @@ export default function LessonPage() {
             </div>
           </>
         )}
-      </div>
-    </AuthGuard>
+      </main>
+    </div>
+  </AuthGuard>
   );
 }

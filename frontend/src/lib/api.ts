@@ -123,3 +123,12 @@ export function getGitHubLoginUrl() {
   const base = API_URL.replace(/\/api$/, '');
   return `${base}/api/auth/github`;
 }
+
+// Restore token after page refresh
+if (typeof window !== 'undefined') {
+  const token = localStorage.getItem('learnops_token');
+
+  if (token) {
+    setAuthToken(token);
+  }
+}

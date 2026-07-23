@@ -1,0 +1,197 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useState } from 'react';
+import {
+  Home,
+  BookOpen,
+  ChartNoAxesColumn,
+  Trophy,
+  Settings,
+  LogOut,
+} from 'lucide-react';
+
+import { useAuth } from '@/contexts/auth-context';
+
+const menuItems = [
+  {
+    title: 'Lessons',
+    href: '/dashboard',
+    icon: BookOpen,
+  },
+  {
+    title: 'Progress',
+    href: '/progress',
+    icon: ChartNoAxesColumn,
+  },
+  {
+    title: 'Achievements',
+    href: '#',
+    icon: Trophy,
+  },
+  {
+    title: 'Settings',
+    href: '#',
+    icon: Settings,
+  },
+];
+
+export function Sidebar() {
+  const pathname = usePathname();
+
+  const { user, logout } = useAuth();
+
+  const [expanded, setExpanded] = useState(false);
+
+  const displayName =
+    user?.display_name ||
+    user?.github_username ||
+    user?.email ||
+    'User';
+
+  const avatarLetter = displayName.charAt(0).toUpperCase();
+
+  return (
+    <aside
+      onMouseEnter={() => setExpanded(true)}
+      onMouseLeave={() => setExpanded(false)}
+      className={`fixed left-0 top-0 z-50 flex h-screen flex-col border-r border-zinc-800 bg-zinc-900 transition-all duration-300 ${
+        expanded ? 'w-64' : 'w-20'
+      }`}
+    >
+      {/* Logo */}
+
+      <div className="flex h-20 items-center border-b border-zinc-800 px-5">
+
+        <Link
+          href="/"
+          className="flex items-center gap-3 overflow-hidden"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-main text-sm font-bold text-white">
+            LO
+          </span>
+
+          <div
+            className={`transition-all duration-200 ${
+              expanded
+                ? 'opacity-100'
+                : 'pointer-events-none opacity-0'
+            }`}
+          >
+            <p className="whitespace-nowrap text-lg font-semibold text-white">
+              LearnOps
+            </p>
+
+            <p className="whitespace-nowrap text-xs text-zinc-500">
+              Interactive Labs
+            </p>
+          </div>
+        </Link>
+
+      </div>
+
+      {/* Profile */}
+
+      <div className="border-b border-zinc-800 px-4 py-6">
+
+        <div className="flex items-center gap-3 overflow-hidden">
+
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-main font-bold text-white">
+            {avatarLetter}
+          </div>
+
+          <div
+            className={`transition-all duration-200 ${
+              expanded
+                ? 'opacity-100'
+                : 'pointer-events-none opacity-0'
+            }`}
+          >
+            <p className="whitespace-nowrap font-medium text-white">
+              {displayName}
+            </p>
+
+            <p className="whitespace-nowrap text-xs text-zinc-500">
+              DevOps Learner
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+      {/* Navigation */}
+
+      <nav className="flex-1 px-3 py-5">
+
+        <div className="space-y-2">
+
+          {menuItems.map((item) => {
+
+            const Icon = item.icon;
+
+            const active =
+              pathname === item.href ||
+              pathname.startsWith(item.href + '/');
+
+            return (
+              <Link
+                key={item.title}
+                href={item.href}
+                className={`flex items-center rounded-xl px-4 py-3 transition-all duration-200 ${
+                  active
+                    ? 'bg-primary-main text-white shadow-lg shadow-primary-main/20'
+                    : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'
+                }`}
+              >
+                <Icon
+                  size={20}
+                  className="shrink-0"
+                />
+
+                <span
+                  className={`ml-4 whitespace-nowrap transition-all duration-200 ${
+                    expanded
+                      ? 'opacity-100'
+                      : 'pointer-events-none opacity-0'
+                  }`}
+                >
+                  {item.title}
+                </span>
+              </Link>
+            );
+          })}
+                  </div>
+      </nav>
+
+      {/* Bottom */}
+
+      <div className="border-t border-zinc-800 p-3">
+
+        <button
+          onClick={logout}
+          className="flex w-full items-center rounded-xl px-4 py-3 text-zinc-400 transition-all duration-200 hover:bg-red-500/10 hover:text-red-400"
+        >
+          <LogOut
+            size={20}
+            className="shrink-0"
+          />
+
+          <span
+            className={`ml-4 whitespace-nowrap transition-all duration-200 ${
+              expanded
+                ? 'opacity-100'
+                : 'pointer-events-none opacity-0'
+            }`}
+          >
+            Log out
+          </span>
+
+        </button>
+
+      </div>
+
+    </aside>
+  );
+}

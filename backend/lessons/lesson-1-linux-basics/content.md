@@ -1,5 +1,3 @@
-# Linux Basics
-
 ## Learning Objectives
 
 After this lesson, you will be able to:
@@ -30,7 +28,7 @@ That requires knowing Linux basics fluently.
 
 Unlike Windows (C:\ drive, D:\ drive), Linux has a **single tree** starting at `/` (root).
 
-```
+```text
 / (root — everything lives here)
 ├── /home        ← User home directories (/home/shaheer)
 ├── /etc         ← System configuration files
@@ -99,12 +97,14 @@ ls /var/log         # List a specific directory
 ```
 
 **Reading `ls -la` output:**
-```
+
+```text
 drwxr-xr-x  2 shaheer developers 4096 Jul 16 10:00 workspace/
 -rw-r--r--  1 shaheer developers 1234 Jul 16 09:30 notes.txt
 ^           ^ ^       ^          ^    ^             ^
 type+perms  links owner group    size date          name
 ```
+
 - `d` at start = directory, `-` = regular file
 - Permissions (10 chars): see Lesson 2 for full explanation
 

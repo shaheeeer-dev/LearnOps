@@ -102,9 +102,9 @@ body {
    Selection
 ====================================================== */
 
-::selection {
-  background: rgba(111, 65, 236, 0.18);
-  color: #18181b;
+.xterm ::selection {
+  background: transparent !important;
+  color: inherit !important;
 }
 
 /* ======================================================
