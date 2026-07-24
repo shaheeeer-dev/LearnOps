@@ -1,6 +1,7 @@
 'use client';
 
 import { useAuth } from '@/contexts/auth-context';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -24,6 +25,7 @@ export function Header() {
 
   // Homepage anchor links
   const sectionLinks = [
+    { href: '#', label: 'Home' },
     { href: '#technologies', label: 'Technologies' },
     { href: '#dashboard-preview', label: 'Dashboard' },
     { href: '#learning-paths', label: 'Curriculum' },
@@ -34,11 +36,24 @@ export function Header() {
     <header className="sticky top-0 z-50 border-b border-zinc-200 bg-white/80 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 font-semibold text-zinc-900">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-main text-sm font-bold text-white">
-            LO
+
+        <Link
+          href="/"
+          className="flex items-center gap-3 font-semibold text-zinc-900"
+        >
+
+          <Image
+            src="/logo.png"
+            alt="LearnOps Logo"
+            width={50}
+            height={50}
+            priority
+            className="rounded-lg"
+          />
+
+          <span className="text-lg font-bold">
+            LearnOps
           </span>
-          <span className="text-lg">LearnOps</span>
         </Link>
 
         {/* Navigation */}

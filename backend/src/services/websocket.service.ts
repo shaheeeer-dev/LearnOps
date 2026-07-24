@@ -73,10 +73,8 @@ export function registerTerminalSocket(io: SocketIOServer): void {
 
         // Forward container output → browser
         stream.on('data', (chunk: Buffer) => {
-          // Strip 8-byte docker multiplex header if present
-          const data = chunk.length > 8 ? chunk.slice(8) : chunk;
-          socket.emit('output', data.toString('utf-8'));
-        });
+  socket.emit('output', chunk.toString('utf8'));
+});
 
         stream.on('end', () => {
           socket.emit('lab-ended', { reason: 'container_stopped' });

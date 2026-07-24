@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import {
@@ -68,9 +69,14 @@ export function Sidebar() {
           href="/"
           className="flex items-center gap-3 overflow-hidden"
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-main text-sm font-bold text-white">
-            LO
-          </span>
+          <Image
+            src="/logo.png"
+            alt="LearnOps Logo"
+            width={60}
+            height={60}
+            priority
+            className="h-10 w-10 shrink-0 object-contain"
+          />
 
           <div
             className={`transition-all duration-200 ${

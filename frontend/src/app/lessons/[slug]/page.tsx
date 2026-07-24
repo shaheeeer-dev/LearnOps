@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { AuthGuard } from '@/components/AuthGuard';
 import dynamic from 'next/dynamic';
+import { LessonSidebar } from '@/components/LessonSidebar';
 
 const LabTerminal = dynamic(
   () =>
@@ -29,7 +30,6 @@ import { LessonHeader } from '@/components/LessonHeader';
 import { LessonTabs } from '@/components/LessonTabs';
 import { Sidebar } from '@/components/Sidebar';
 
-
 type Tab = 'learn' | 'quiz' | 'lab' | 'scenarios';
 
 export default function LessonPage() {
@@ -37,6 +37,7 @@ export default function LessonPage() {
   const slug = params.slug as string;
 
   const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [lessons, setLessons] = useState<Lesson[]>([]);
   const [locked, setLocked] = useState(false);
   const [missingPrereqs, setMissingPrereqs] = useState<string[]>([]);
   const [tab, setTab] = useState<Tab>('learn');
@@ -47,6 +48,11 @@ export default function LessonPage() {
   const [containerId, setContainerId] = useState<string | null>(null);
   const [startingLab, setStartingLab] = useState(false);
   const [labError, setLabError] = useState('');
+  // TODO:
+  // Replace these with actual quiz/lab scores from backend.
+  // Auto-open sidebar when score >= 80.
+  const [quizPassed, setQuizPassed] = useState(false);
+  const [labPassed, setLabPassed] = useState(false);
 
   const isMounted = useRef(true);
 
@@ -55,12 +61,14 @@ export default function LessonPage() {
     setLoading(true);
     setError('');
     try {
-      const [lessonData, prereqData] = await Promise.all([
+      const [lessonData, prereqData, lessonsData] = await Promise.all([
         fetchLesson(slug),
         checkPrerequisites(slug),
+        fetchLessons(),
       ]);
       if (!isMounted.current) return;
       setLesson(lessonData);
+      setLessons(lessonsData);
       setLocked(!prereqData.canAccess);
       setMissingPrereqs(prereqData.missingPrerequisites);
     } catch {
@@ -92,8 +100,8 @@ export default function LessonPage() {
       const msg =
         err && typeof err === 'object' && 'response' in err
           ? (err as { response?: { data?: { error?: string; message?: string } } }).response?.data
-            ?.error ||
-          (err as { response?: { data?: { message?: string } } }).response?.data?.message
+              ?.error ||
+            (err as { response?: { data?: { message?: string } } }).response?.data?.message
           : null;
       setLabError(msg || 'Failed to start lab. Is Docker running and the lab image built?');
     } finally {
@@ -101,10 +109,14 @@ export default function LessonPage() {
     }
   };
 
-  const handleLabComplete = async () => {
-    await fetchLessons();
-    loadLesson();
-  };
+  const handleLabComplete = useCallback(async () => {
+    try {
+      await fetchLessons(); // refresh the lesson list (if needed)
+    } catch {
+      // ignore – we still reload the lesson below
+    }
+    await loadLesson(); // reload the current lesson to update progress
+  }, [loadLesson]);
 
   const handleSessionEnd = () => {
     setSessionId(null);
@@ -118,47 +130,62 @@ export default function LessonPage() {
     { id: 'scenarios', label: 'Scenarios' },
   ];
 
+  // Safely access labTasks
+  const labTasks = lesson?.labTasks ?? [];
+
   return (
     <AuthGuard>
       <div className="min-h-screen bg-zinc-50">
-      <Sidebar />
+        <Sidebar />
 
-      <main className="ml-20 min-h-screen px-10 py-10 transition-all duration-300">
+        <main className="ml-20 min-h-screen px-10 py-10 transition-all duration-300">
+          {loading && <p className="mt-8 text-zinc-500">Loading lesson...</p>}
+          {error && <p className="mt-8 text-red-400">{error}</p>}
 
-        {loading && <p className="mt-8 text-zinc-500">Loading lesson...</p>}
-        {error && <p className="mt-8 text-red-400">{error}</p>}
+          {lesson && (
+            <>
+              <LessonHeader
+                lesson={lesson}
+                locked={locked}
+                missingPrereqs={missingPrereqs}
+              />
 
-        {lesson && (
-          <>
+              <LessonSidebar
+                lessons={lessons}
+                lesson={lesson}
+                currentSlug={slug}
+                activeTab={tab}
+                quizPassed={quizPassed}
+                labPassed={labPassed}
+              />
 
+              <LessonTabs activeTab={tab} locked={locked} onChange={setTab} />
 
-            <LessonHeader
-              lesson={lesson}
-              locked={locked}
-              missingPrereqs={missingPrereqs}
-            />
+              <div className="mt-8">
+                {tab === 'learn' && lesson.content && (
+                  <MarkdownContent content={lesson.content} />
+                )}
 
-            <LessonTabs
-              activeTab={tab}
-              locked={locked}
-              onChange={setTab}
-            />
+                {tab === 'quiz' && lesson.quiz && (
+                  <QuizPanel
+                    slug={slug}
+                    quiz={lesson.quiz}
+                    onComplete={(score) => {
+                      // TODO:
+                      // Replace with:
+                      // setQuizPassed(score >= 80);
+                      if (score >= 80) {
+                        setQuizPassed(true);
+                      }
+                    }}
+                  />
+                )}
 
-            <div className="mt-8">
-              {tab === 'learn' && lesson.content && (
-                <MarkdownContent content={lesson.content} />
-              )}
-
-              {tab === 'quiz' && lesson.quiz && (
-                <QuizPanel slug={slug} quiz={lesson.quiz} />
-              )}
-
-              {tab === 'lab' && !locked && (
+                {tab === 'lab' && !locked && (
                   <div className="space-y-6">
-
                     {!sessionId ? (
+                      // ── Lab NOT started – original start UI ──
                       <div className="rounded-2xl border border-zinc-200 bg-white p-10 shadow-sm">
-
                         <h2 className="text-2xl font-bold text-zinc-900">
                           Linux Lab Environment
                         </h2>
@@ -168,27 +195,18 @@ export default function LessonPage() {
                           Linux environment.
                         </p>
 
-                        {lesson.labTasks && lesson.labTasks.length > 0 && (
+                        {labTasks.length > 0 && (
                           <div className="mt-8 rounded-xl border border-zinc-200 bg-zinc-50 p-5">
-
-                            <h3 className="font-semibold text-zinc-900">
-                              Lab Tasks
-                            </h3>
-
+                            <h3 className="font-semibold text-zinc-900">Lab Tasks</h3>
                             <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-zinc-600">
-                              {lesson.labTasks.map((task) => (
+                              {labTasks.map((task) => (
                                 <li key={task}>{task}</li>
                               ))}
                             </ul>
-
                           </div>
                         )}
 
-                        {labError && (
-                          <p className="mt-6 text-sm text-red-500">
-                            {labError}
-                          </p>
-                        )}
+                        {labError && <p className="mt-6 text-sm text-red-500">{labError}</p>}
 
                         <button
                           onClick={handleStartLab}
@@ -197,29 +215,57 @@ export default function LessonPage() {
                         >
                           {startingLab ? 'Starting Lab...' : 'Start Lab'}
                         </button>
-
                       </div>
                     ) : (
-                      <LabTerminal
-                        lessonSlug={slug}
-                        sessionId={sessionId}
-                        containerId={containerId}
-                        onLabComplete={handleLabComplete}
-                        onSessionEnd={handleSessionEnd}
-                      />
-                    )}
+                      // ── Lab started – two‑column layout ──
+                      <div className="flex h-[calc(100vh-16rem)] gap-6">
+                        {/* Left – Lab Tasks */}
+                        <div className="w-2/5 overflow-y-auto border-r border-zinc-200 pr-4">
+                          <h3 className="mb-4 text-lg font-semibold text-zinc-900">
+                            Lab Tasks
+                          </h3>
+                          {labTasks.length > 0 ? (
+                            <ul className="space-y-3">
+                              {labTasks.map((task, i) => (
+                                <li key={i} className="rounded-lg bg-zinc-50 p-3 text-sm text-zinc-700">
+                                  {task}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="text-zinc-500">No tasks defined for this lab.</p>
+                          )}
+                        </div>
 
+                        {/* Right – Terminal */}
+                        <div className="h-full w-3/5">
+                          <LabTerminal
+                            lessonSlug={slug}
+                            sessionId={sessionId}
+                            containerId={containerId}
+                            onLabComplete={() => {
+                              setLabPassed(true);
+                              // TODO:
+                              // Replace with backend score
+                              // setLabPassed(score >= 80);
+                              handleLabComplete();
+                            }}
+                            onSessionEnd={handleSessionEnd}
+                          />
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 
-              {tab === 'scenarios' && lesson.scenarios && (
-                <ScenariosPanel scenarios={lesson.scenarios} />
-              )}
-            </div>
-          </>
-        )}
-      </main>
-    </div>
-  </AuthGuard>
+                {tab === 'scenarios' && lesson.scenarios && (
+                  <ScenariosPanel scenarios={lesson.scenarios} />
+                )}
+              </div>
+            </>
+          )}
+        </main>
+      </div>
+    </AuthGuard>
   );
 }

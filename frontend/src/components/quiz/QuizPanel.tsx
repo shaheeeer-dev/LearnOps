@@ -21,9 +21,10 @@ interface QuizPanelProps {
     xp?: number;
     passingScore?: number;
   };
+  onComplete?: (score: number) => void;
 }
 
-export function QuizPanel({ quiz }: QuizPanelProps) {
+export function QuizPanel({ quiz, onComplete }: QuizPanelProps) {
   const questions = quiz.questions;
 
   const [current, setCurrent] = useState(0);
@@ -58,10 +59,13 @@ export function QuizPanel({ quiz }: QuizPanelProps) {
     }
 
     if (current === questions.length - 1) {
-      setFinished(true);
-      return;
-    }
+  setFinished(true);
 
+
+  onComplete?.(score);
+
+  return;
+}
     const next = current + 1;
 
     setCurrent(next);
@@ -89,15 +93,18 @@ export function QuizPanel({ quiz }: QuizPanelProps) {
     setAnswers(Array(questions.length).fill(''));
   }
 
-  const score = answers.filter(
-    (answer, index) => answer === questions[index].answer
-  ).length;
+  const correctAnswers = answers.filter(
+  (answer, index) => answer === questions[index].answer
+).length;
 
-  const passing = Math.ceil(
-    ((quiz.passingScore ?? 70) / 100) * questions.length
-  );
+const score = Math.round(
+  (correctAnswers / questions.length) * 100
+);
 
-  const passed = score >= passing;
+  const passingScore = quiz.passingScore ?? 80;
+
+  const passed = score >= passingScore;
+
 
   if (finished) {
     return (

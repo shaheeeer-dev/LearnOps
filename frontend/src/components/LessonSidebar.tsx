@@ -1,172 +1,523 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+
 import type { Lesson } from '@/lib/types';
+
 import {
-  Clock3,
-  GraduationCap,
-  Trophy,
-  BookOpen,
-  CircleCheckBig,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  ChevronDown,
+  Star,
+  CheckCircle2,
+  Circle,
+  Goal,
 } from 'lucide-react';
 
 interface LessonSidebarProps {
   lesson: Lesson;
+
+  activeTab: 'learn' | 'quiz' | 'lab' | 'scenarios';
+
+  quizPassed: boolean;
+
+  labPassed: boolean;
+
+  // All lessons (passed from page.tsx)
+  lessons: Lesson[];
+
+  // Current lesson slug
+  currentSlug: string;
 }
 
-export function LessonSidebar({ lesson }: LessonSidebarProps) {
-  const completed = lesson.progress?.status === 'completed';
+export function LessonSidebar({
+  lesson,
+  activeTab,
+  quizPassed,
+  labPassed,
+  lessons,
+  currentSlug,
+}: LessonSidebarProps) {
 
+  const [open, setOpen] = useState(false);
+
+  // Auto open when lesson is finished
+  useEffect(() => {
+    if (quizPassed && labPassed) {
+      setOpen(true);
+    }
+  }, [quizPassed, labPassed]);
+
+  // -------------------------------------------------
+  // Lesson Navigation
+  // -------------------------------------------------
+
+  const currentIndex = lessons.findIndex(
+    (l) => l.slug === currentSlug
+  );
+
+  const previousLesson =
+    currentIndex > 0
+      ? lessons[currentIndex - 1]
+      : null;
+
+  const nextLesson =
+    currentIndex >= 0 &&
+      currentIndex < lessons.length - 1
+      ? lessons[currentIndex + 1]
+      : null;
+
+  // -------------------------------------------------
+  // Progress
+  // -------------------------------------------------
+
+  const progress = [
+    {
+      title: 'Learn',
+      completed: true,
+    },
+    {
+      title: 'Quiz',
+      completed: quizPassed,
+    },
+    {
+      title: 'Lab',
+      completed: labPassed,
+    },
+    {
+      title: 'Scenarios',
+      completed: false, // TODO: backend
+    },
+  ];
   return (
-    <div className="space-y-5">
+    <>
+      {/* Floating Toggle */}
 
-      {/* Lesson Info */}
+      {!open && (
+        <button
+          onClick={() => setOpen(true)}
+          className="
+            fixed
+            bottom-8
+            right-8
+            z-50
 
-      <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm">
+            flex
+            h-14
+            w-14
+            items-center
+            justify-center
 
-        <h3 className="text-lg font-bold text-zinc-900">
-          Lesson Overview
-        </h3>
+            rounded-full
 
-        <div className="mt-6 space-y-5">
+            bg-black
+            text-white
 
-          <div className="flex items-center gap-4">
+            shadow-2xl
+            transition-all
+            duration-300
 
-            <div className="rounded-xl bg-primary-main/10 p-3">
-              <BookOpen className="h-5 w-5 text-primary-main" />
+            hover:scale-110
+            active:scale-95
+          "
+        >
+          <ChevronLeft className="h-6 w-6" />
+        </button>
+      )}
+
+      {/* Overlay */}
+
+      {open && (
+        <div
+          className="
+            fixed
+            inset-0
+            z-50
+
+            bg-black/10
+
+            backdrop-blur-sm
+
+            transition-all
+          "
+        >
+          {/* Sidebar */}
+
+          <aside
+            className="
+              absolute
+
+              right-6
+              top-6
+              bottom-6
+
+              w-[410px]
+
+              overflow-y-auto
+
+              rounded-[34px]
+
+              border
+              border-white/30
+
+              bg-white/15
+
+              backdrop-blur-[35px]
+              backdrop-saturate-200
+
+              shadow-[0_20px_80px_rgba(0,0,0,0.18)]
+
+              p-7
+            "
+          >
+            {/* Close */}
+
+            <div className="flex items-center justify-between">
+
+              <h2 className="text-xl font-bold text-black">
+                Lesson Companion
+              </h2>
+
+              <button
+                onClick={() => setOpen(false)}
+                className="
+                  rounded-full
+
+                  border
+                  border-white/30
+
+                  bg-white/20
+
+                  p-2
+
+                  transition
+
+                  hover:bg-white/40
+                "
+              >
+                <ChevronRight className="h-5 w-5 text-black" />
+              </button>
+
             </div>
 
-            <div>
-
-              <p className="text-xs uppercase tracking-wide text-zinc-500">
-                Topic
-              </p>
-
-              <p className="font-semibold text-zinc-900">
-                {lesson.topic}
-              </p>
-
-            </div>
-
-          </div>
-
-          <div className="flex items-center gap-4">
-
-            <div className="rounded-xl bg-blue-100 p-3">
-              <Clock3 className="h-5 w-5 text-blue-600" />
-            </div>
-
-            <div>
-
-              <p className="text-xs uppercase tracking-wide text-zinc-500">
-                Duration
-              </p>
-
-              <p className="font-semibold text-zinc-900">
-                {lesson.estimated_time_minutes} mins
-              </p>
-
-            </div>
-
-          </div>
-
-          <div className="flex items-center gap-4">
-
-            <div className="rounded-xl bg-amber-100 p-3">
-              <GraduationCap className="h-5 w-5 text-amber-600" />
-            </div>
-
-            <div>
-
-              <p className="text-xs uppercase tracking-wide text-zinc-500">
-                Difficulty
-              </p>
-
-              <p className="font-semibold capitalize text-zinc-900">
-                {lesson.difficulty}
-              </p>
-
-            </div>
-
-          </div>
-
-          <div className="flex items-center gap-4">
+            {/* Progress */}
 
             <div
-              className={`rounded-xl p-3 ${
-                completed
-                  ? 'bg-emerald-100'
-                  : 'bg-primary-main/10'
-              }`}
+              className="
+                mt-8
+
+                rounded-3xl
+
+                border
+                border-white/25
+
+                bg-white/20
+
+                p-6
+
+                backdrop-blur-2xl
+              "
             >
-              <CircleCheckBig
-                className={`h-5 w-5 ${
-                  completed
-                    ? 'text-emerald-600'
-                    : 'text-primary-main'
-                }`}
-              />
+              <h3 className="font-semibold text-black">
+                Lesson Progress
+              </h3>
+
+              <div className="mt-5 space-y-4">
+
+                {progress.map((item) => (
+                  <div
+                    key={item.title}
+                    className="flex items-center gap-3"
+                  >
+                    {item.completed ? (
+                      <CheckCircle2
+                        className="h-5 w-5 text-green-600"
+                      />
+                    ) : (
+                      <Circle
+                        className="h-5 w-5 text-zinc-500"
+                      />
+                    )}
+
+                    <span className="text-sm font-medium text-black">
+                      {item.title}
+                    </span>
+                  </div>
+                ))}
+
+              </div>
             </div>
+            {/* Lesson Feedback */}
 
-            <div>
+            <div
+              className="
+                mt-6
+                rounded-3xl
+                border
+                border-white/25
+                bg-white/20
+                p-6
+                backdrop-blur-2xl
+              "
+            >
+              <h3 className="font-semibold text-black">
+                Feedback
+              </h3>
 
-              <p className="text-xs uppercase tracking-wide text-zinc-500">
-                Status
+              <p className="mt-2 text-sm text-zinc-700">
+                How useful was this lesson?
               </p>
 
-              <p className="font-semibold text-zinc-900">
-                {completed ? 'Completed' : 'In Progress'}
-              </p>
+              <div className="mt-5 flex items-center justify-between">
+
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    className="
+                      rounded-xl
+                      p-2
+                      transition
+                      hover:scale-110
+                    "
+                  >
+                    <Star
+                      className="
+                        h-6
+                        w-6
+                        text-black
+                      "
+                    />
+                  </button>
+                ))}
+
+              </div>
+
+              {/* TODO:
+                  Connect feedback API when backend supports
+                  lesson ratings.
+              */}
 
             </div>
 
-          </div>
+            {/* Objectives */}
+
+            <div
+              className="
+                mt-6
+                rounded-3xl
+                border
+                border-white/25
+                bg-white/20
+                p-6
+                backdrop-blur-2xl
+              "
+            >
+              <div className="flex items-center gap-2">
+
+                <Goal className="h-5 w-5 text-black" />
+
+                <h3 className="font-semibold text-black">
+                  Objectives
+                </h3>
+
+              </div>
+
+              <div className="mt-5 space-y-4">
+
+                {(lesson.learningObjectives ?? []).length > 0 ? (
+
+                  lesson.learningObjectives!.map((objective) => (
+
+                    <div
+                      key={objective}
+                      className="flex items-start gap-3"
+                    >
+                      <CheckCircle2
+                        className="
+                          mt-0.5
+                          h-5
+                          w-5
+                          text-green-600
+                        "
+                      />
+
+                      <p className="text-sm text-zinc-800">
+                        {objective}
+                      </p>
+
+                    </div>
+
+                  ))
+
+                ) : (
+
+                  <p className="text-sm text-zinc-600">
+                    Objectives will be available soon.
+                  </p>
+
+                )}
+
+              </div>
+
+            </div>
+
+            {/* Next Lesson Requirements */}
+
+            <div
+              className="
+                mt-6
+                rounded-3xl
+                border
+                border-white/25
+                bg-white/20
+                p-6
+                backdrop-blur-2xl
+              "
+            >
+              <h3 className="font-semibold text-black">
+                Next Lesson Prerequisites
+              </h3>
+
+              <div className="mt-5 space-y-4">
+
+                <div className="flex items-center gap-3">
+
+                  {quizPassed ? (
+                    <CheckCircle2 className="h-5 w-5 text-green-600" />
+                  ) : (
+                    <Circle className="h-5 w-5 text-zinc-500" />
+                  )}
+
+                  <span className="text-sm text-black">
+                    Pass Quiz (80%+)
+                  </span>
+
+                </div>
+
+                <div className="flex items-center gap-3">
+
+                  {labPassed ? (
+                    <CheckCircle2 className="h-5 w-5 text-green-600" />
+                  ) : (
+                    <Circle className="h-5 w-5 text-zinc-500" />
+                  )}
+
+                  <span className="text-sm text-black">
+                    Pass Lab (80%+)
+                  </span>
+
+                </div>
+
+                {/* TODO:
+                    Add prerequisite lessons from backend
+                    once lesson dependency API is available.
+                */}
+
+              </div>
+
+            </div>
+
+            {/* Navigation */}
+
+            <div className="mt-6 grid grid-cols-2 gap-4">
+
+              {previousLesson ? (
+
+                <Link
+                  href={`/lessons/${previousLesson.slug}`}
+                  className="
+                    rounded-2xl
+                    border
+                    border-white/25
+                    bg-white/20
+                    p-5
+                    backdrop-blur-xl
+                    transition
+                    hover:bg-white/30
+                  "
+                >
+                  <p className="text-xs uppercase text-zinc-600">
+                    Previous
+                  </p>
+
+                  <p className="mt-2 font-semibold text-black">
+                    {previousLesson.title}
+                  </p>
+                </Link>
+
+              ) : (
+
+                <div
+                  className="
+                    rounded-2xl
+                    border
+                    border-dashed
+                    border-white/20
+                    p-5
+                    opacity-50
+                  "
+                >
+                  <p className="text-sm text-zinc-600">
+                    First Lesson
+                  </p>
+                </div>
+
+              )}
+
+              {nextLesson ? (
+
+                <Link
+                  href={`/lessons/${nextLesson.slug}`}
+                  className="
+                    rounded-2xl
+                    border
+                    border-white/25
+                    bg-white/20
+                    p-5
+                    text-right
+                    backdrop-blur-xl
+                    transition
+                    hover:bg-white/30
+                  "
+                >
+                  <p className="text-xs uppercase text-zinc-600">
+                    Next
+                  </p>
+
+                  <p className="mt-2 font-semibold text-black">
+                    {nextLesson.title}
+                  </p>
+                </Link>
+
+              ) : (
+
+                <div
+                  className="
+                    rounded-2xl
+                    border
+                    border-dashed
+                    border-white/20
+                    p-5
+                    text-right
+                    opacity-50
+                  "
+                >
+                  <p className="text-sm text-zinc-600">
+                    Last Lesson
+                  </p>
+                </div>
+
+              )}
+
+            </div>
+
+          </aside>
 
         </div>
+      )}
 
-      </div>
-
-      {/* XP */}
-
-      <div className="rounded-3xl bg-primary-main p-6 text-white shadow-lg">
-
-        <div className="flex items-center gap-3">
-
-          <Trophy className="h-6 w-6" />
-
-          <h3 className="text-lg font-bold">
-            Lesson XP
-          </h3>
-
-        </div>
-
-        <p className="mt-6 text-5xl font-bold">
-          +100
-        </p>
-
-        <p className="mt-2 text-sm text-white/80">
-          Complete this lesson to earn experience points.
-        </p>
-
-      </div>
-
-      {/* Next */}
-
-      <div className="rounded-3xl border border-dashed border-primary-main/30 bg-primary-main/5 p-6">
-
-        <p className="text-sm font-semibold text-primary-main">
-          Up Next
-        </p>
-
-        <h4 className="mt-2 font-bold text-zinc-900">
-          Next Lesson
-        </h4>
-
-        <p className="mt-2 text-sm text-zinc-600">
-          Unlock the next lesson by completing this one.
-        </p>
-
-      </div>
-
-    </div>
+    </>
   );
 }
