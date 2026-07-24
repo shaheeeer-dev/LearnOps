@@ -148,6 +148,7 @@ export default function LessonPage() {
                 lesson={lesson}
                 locked={locked}
                 missingPrereqs={missingPrereqs}
+                activeTab={tab}
               />
 
               <LessonSidebar
@@ -182,45 +183,82 @@ export default function LessonPage() {
                 )}
 
                 {tab === 'lab' && !locked && (
-                  <div className="space-y-6">
+                  <div className="space-y-8">
                     {!sessionId ? (
                       // ── Lab NOT started – original start UI ──
-                      <div className="rounded-2xl border border-zinc-200 bg-white p-10 shadow-sm">
-                        <h2 className="text-2xl font-bold text-zinc-900">
-                          Linux Lab Environment
-                        </h2>
+                      <section className="overflow-hidden rounded-[32px] border border-white/20 bg-white/60 shadow-xl backdrop-blur-3xl">
 
-                        <p className="mt-3 text-zinc-600">
-                          Launch an isolated Ubuntu container and practice commands in a real
-                          Linux environment.
-                        </p>
+  <div className="border-b border-zinc-200/70 px-8 py-6">
 
-                        {labTasks.length > 0 && (
-                          <div className="mt-8 rounded-xl border border-zinc-200 bg-zinc-50 p-5">
-                            <h3 className="font-semibold text-zinc-900">Lab Tasks</h3>
-                            <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-zinc-600">
-                              {labTasks.map((task) => (
-                                <li key={task}>{task}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
+    <h3 className="text-2xl font-bold text-zinc-900">
+      Lab Objectives
+    </h3>
 
-                        {labError && <p className="mt-6 text-sm text-red-500">{labError}</p>}
+    <p className="mt-2 text-zinc-600">
+      Finish every objective before validating your solution.
+    </p>
 
-                        <button
-                          onClick={handleStartLab}
-                          disabled={startingLab}
-                          className="mt-8 rounded-xl bg-primary-main px-6 py-3 font-semibold text-white transition hover:scale-[1.02] disabled:opacity-50"
-                        >
-                          {startingLab ? 'Starting Lab...' : 'Start Lab'}
-                        </button>
-                      </div>
+  </div>
+
+  <div className="space-y-4 p-8">
+
+    {labTasks.length > 0 ? (
+
+      labTasks.map((task) => (
+
+        <div
+          key={task}
+          className="flex items-start gap-4 rounded-2xl border border-zinc-200 bg-white/70 p-5 backdrop-blur-xl"
+        >
+
+          <div className="mt-1 h-5 w-5 rounded-md border-2 border-primary-main" />
+
+          <p className="text-sm leading-7 text-zinc-700">
+            {task}
+          </p>
+
+        </div>
+
+      ))
+
+    ) : (
+
+      <div className="rounded-2xl border border-dashed border-zinc-300 bg-white/60 p-8 text-center text-zinc-500">
+
+        No lab tasks found.
+
+      </div>
+
+    )}
+
+    {labError && (
+
+      <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-600">
+
+        {labError}
+
+      </div>
+
+    )}
+
+    <button
+      onClick={handleStartLab}
+      disabled={startingLab}
+      className="mt-4 rounded-2xl bg-primary-main px-8 py-4 font-semibold text-white transition hover:scale-[1.02] disabled:opacity-50"
+    >
+      {startingLab
+        ? 'Launching Container...'
+        : 'Start Interactive Lab'}
+    </button>
+
+  </div>
+
+</section>
                     ) : (
                       // ── Lab started – two‑column layout ──
-                      <div className="flex h-[calc(100vh-16rem)] gap-6">
+                      <div className="grid h-[calc(100vh-14rem)] grid-cols-12 gap-6">
                         {/* Left – Lab Tasks */}
-                        <div className="w-2/5 overflow-y-auto border-r border-zinc-200 pr-4">
+                        <section className="col-span-4 overflow-hidden rounded-[28px] border border-white/20 bg-white/60 shadow-xl backdrop-blur-3xl">
                           <h3 className="mb-4 text-lg font-semibold text-zinc-900">
                             Lab Tasks
                           </h3>
@@ -235,10 +273,10 @@ export default function LessonPage() {
                           ) : (
                             <p className="text-zinc-500">No tasks defined for this lab.</p>
                           )}
-                        </div>
+                        </section>
 
                         {/* Right – Terminal */}
-                        <div className="h-full w-3/5">
+                        <section className="col-span-8 overflow-hidden rounded-[28px] border border-white/20 bg-white/50 shadow-xl backdrop-blur-3xl">
                           <LabTerminal
                             lessonSlug={slug}
                             sessionId={sessionId}
@@ -252,14 +290,23 @@ export default function LessonPage() {
                             }}
                             onSessionEnd={handleSessionEnd}
                           />
-                        </div>
+                        </section>
                       </div>
                     )}
                   </div>
                 )}
 
                 {tab === 'scenarios' && lesson.scenarios && (
-                  <ScenariosPanel scenarios={lesson.scenarios} />
+                  <div className="space-y-8">
+                    {/* ------------------------------------------------------------ */}
+                    {/* Scenarios */}
+                    {/* ------------------------------------------------------------ */}
+
+                    <ScenariosPanel
+                      scenarios={lesson.scenarios}
+                    />
+
+                  </div>
                 )}
               </div>
             </>
