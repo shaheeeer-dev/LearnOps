@@ -39,7 +39,14 @@ export const dockerService = {
       OpenStdin: true,
       StdinOnce: false,
       Tty: true,
-      Cmd: ['/bin/bash'],
+      Cmd: ['/bin/bash', '-i'],
+      Env: [
+        'TERM=xterm-256color',
+        'COLORTERM=truecolor',
+        'HOME=/home/learner',
+        'USER=learner',
+      ],
+      WorkingDir: '/home/learner/workspace',
       Labels: {
         'learnops.session': sessionId,
         'learnops.user': userId,
@@ -59,7 +66,7 @@ export const dockerService = {
 
     await container.start();
 
-    // Copy lesson scripts into container (avoids host-path bind mount issues)
+    // Copy lesson scripts into container
     await this._copyLessonScripts(container.id, lessonDir, mode);
 
     // Run lab setup script
@@ -174,7 +181,7 @@ export const dockerService = {
         if (err) return reject(err);
         let output = '';
         stream?.on('data', (chunk: Buffer) => {
-          output += chunk.slice(8).toString(); // strip docker multiplexing header
+          output += chunk.slice(8).toString();
         });
         stream?.on('end', () => resolve(output));
         stream?.on('error', reject);

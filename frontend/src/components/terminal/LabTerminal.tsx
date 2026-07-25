@@ -5,16 +5,9 @@ import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { io, Socket } from 'socket.io-client';
 
-import {
-  getStoredToken,
-  stopLab,
-  validateLab,
-} from '@/lib/api';
-
+import { getStoredToken, stopLab, validateLab } from '@/lib/api';
 import type { ValidationTask } from '@/lib/types';
 
-import { TerminalStatus } from './TerminalStatus';
-import { TerminalTasks } from './TerminalTasks';
 import { TerminalHeader } from './TerminalHeader';
 import { TerminalOutput } from './TerminalOutput';
 import { ValidationPanel } from './ValidationPanel';
@@ -47,43 +40,52 @@ export function LabTerminal({
   useEffect(() => {
     if (!terminalRef.current || !sessionId || !containerId) return;
 
+    // Initialize xterm
     const fitAddon = new FitAddon();
-
     const term = new Terminal({
       cursorBlink: true,
       fontSize: 14,
-      fontFamily: 'Menlo, Monaco, monospace',
+      fontFamily: 'Menlo, Monaco, "Courier New", monospace',
       theme: {
         background: '#09090b',
         foreground: '#e4e4e7',
         cursor: '#34d399',
+        selectionBackground: 'rgba(255, 255, 255, 0.3)',
       },
     });
 
     term.loadAddon(fitAddon);
     term.open(terminalRef.current);
-    fitAddon.fit();
 
-    const socket = io(
-      process.env.NEXT_PUBLIC_WS_URL || 'http://localhost:3000',
-      {
-        auth: {
-          token: getStoredToken(),
-        },
+    const doFit = () => {
+      try {
+        fitAddon.fit();
+      } catch {
+        /* ignore */
       }
-    );
+    };
 
+    // Delay initial fit so container layout is mounted and sized
+    setTimeout(doFit, 50);
+
+    // Socket connection
+    const socket = io(process.env.NEXT_PUBLIC_WS_URL || 'http://localhost:3000', {
+      auth: { token: getStoredToken() },
+    });
     socketRef.current = socket;
 
     socket.on('connect', () => {
+      doFit();
       socket.emit('join-lab', {
         sessionId,
         containerId,
+        cols: term.cols || 80,
+        rows: term.rows || 24,
       });
     });
 
     socket.on('connected', () => {
-      term.writeln('\r\n\x1b[32mConnected to lab environment.\x1b[0m');
+      term.writeln('\x1b[32mConnected to lab environment.\x1b[0m');
       term.writeln(`Lesson: ${lessonSlug}\r\n`);
     });
 
@@ -92,7 +94,7 @@ export function LabTerminal({
     });
 
     socket.on('error', (err: { message: string }) => {
-      term.writeln(`\r\n\x1b[31m${err.message}\x1b[0m`);
+      term.writeln(`\r\n\x1b[31mError: ${err.message}\x1b[0m`);
     });
 
     socket.on('lab-ended', () => {
@@ -100,6 +102,7 @@ export function LabTerminal({
       onSessionEnd();
     });
 
+    // Keystroke input
     term.onData((data) => {
       socket.emit('input', {
         sessionId,
@@ -107,50 +110,51 @@ export function LabTerminal({
       });
     });
 
-    const resize = () => fitAddon.fit();
+    // Handle container resize
+    const handleResize = () => {
+      doFit();
+      socket.emit('resize', {
+        sessionId,
+        containerId,
+        cols: term.cols || 80,
+        rows: term.rows || 24,
+      });
+    };
 
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', handleResize);
+
+    // Auto-fit on layout changes using ResizeObserver
+    let resizeObserver: ResizeObserver | null = null;
+    if (terminalRef.current && typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => {
+        handleResize();
+      });
+      resizeObserver.observe(terminalRef.current);
+    }
 
     return () => {
-      window.removeEventListener('resize', resize);
-
-      socket.emit('leave-lab', {
-        sessionId,
-      });
-
+      window.removeEventListener('resize', handleResize);
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+      }
+      socket.emit('leave-lab', { sessionId });
       socket.disconnect();
-
       term.dispose();
     };
-  }, [
-    sessionId,
-    containerId,
-    lessonSlug,
-    onSessionEnd,
-  ]);
+  }, [sessionId, containerId, lessonSlug, onSessionEnd]);
 
   async function handleValidate() {
     if (!sessionId) return;
-
     setValidating(true);
-
     try {
       const res = await validateLab(sessionId);
-
       setOutput(res.output);
       setTasks(res.tasks);
       setPassed(res.passed);
-
-      if (res.passed) {
-        onLabComplete();
-      }
+      if (res.passed) onLabComplete();
     } catch (err) {
       setPassed(false);
-      setOutput(
-        err instanceof Error
-          ? err.message
-          : 'Validation failed.'
-      );
+      setOutput(err instanceof Error ? err.message : 'Validation failed.');
       setTasks([]);
     } finally {
       setValidating(false);
@@ -159,51 +163,31 @@ export function LabTerminal({
 
   async function handleStop() {
     if (!sessionId) return;
-
     try {
       await stopLab(sessionId);
     } finally {
       onSessionEnd();
     }
   }
-  
+
   return (
-  <div className="space-y-6">
+    <div className="flex flex-col h-full min-h-0">
+      <div className="flex-1 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 flex flex-col min-h-0">
+        <TerminalHeader
+          validating={validating}
+          onValidate={handleValidate}
+          onStop={handleStop}
+        />
+        <div className="flex-1 overflow-hidden min-h-0 p-2">
+          <TerminalOutput terminalRef={terminalRef} />
+        </div>
+      </div>
 
-    <TerminalStatus
-      sessionId={sessionId}
-      containerId={containerId}
-    />
-
-    <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
-
-      <TerminalHeader
-        validating={validating}
-        onValidate={handleValidate}
-        onStop={handleStop}
+      <ValidationPanel
+        tasks={tasks}
+        output={output}
+        passed={passed}
       />
-
-      <TerminalOutput
-        terminalRef={terminalRef}
-      />
-
     </div>
-
-    <TerminalTasks
-      tasks={tasks.map(task => task.description)}
-      completed={
-        tasks
-          .filter(task => task.passed)
-          .map(task => task.description)
-      }
-    />
-
-    <ValidationPanel
-      tasks={tasks}
-      output={output}
-      passed={passed}
-    />
-
-  </div>
-);
+  );
 }

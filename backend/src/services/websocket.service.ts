@@ -7,16 +7,15 @@ import { queryOne } from '../config/database';
 
 const docker = new Docker({ socketPath: '/var/run/docker.sock' });
 
-// Map of sessionId → container stream
+// Active session streams map (sessionId -> stream)
 const sessions = new Map<string, NodeJS.ReadWriteStream>();
-// Map of sessionId → containerId (for inactivity timer reset)
 const sessionContainers = new Map<string, string>();
 
 export function registerTerminalSocket(io: SocketIOServer): void {
   io.on('connection', (socket: Socket) => {
     logger.info({ socketId: socket.id }, 'WebSocket client connected');
 
-    // Authenticate the socket connection
+    // Authenticate client
     const token = socket.handshake.auth.token as string | undefined;
     if (!token) {
       socket.emit('error', { message: 'Authentication required' });
@@ -34,94 +33,116 @@ export function registerTerminalSocket(io: SocketIOServer): void {
       return;
     }
 
-    logger.info({ socketId: socket.id, userId }, 'WebSocket authenticated');
+    // Event: join-lab
+    socket.on(
+      'join-lab',
+      async (data: { sessionId: string; containerId: string; cols?: number; rows?: number }) => {
+        const { sessionId, containerId, cols = 80, rows = 24 } = data;
 
-    // ─── Event: join-lab ──────────────────────────────────────────────────────
-    socket.on('join-lab', async (data: { sessionId: string; containerId: string }) => {
-      const { sessionId, containerId } = data;
+        try {
+          // Verify session ownership
+          const session = await queryOne<{ user_id: string; status: string }>(
+            'SELECT user_id, status FROM lab_sessions WHERE id = $1',
+            [sessionId]
+          );
 
-      try {
-        // Verify the session belongs to this user
-        const session = await queryOne<{ user_id: string; status: string }>(
-          'SELECT user_id, status FROM lab_sessions WHERE id = $1',
-          [sessionId]
-        );
+          if (!session || session.user_id !== userId) {
+            socket.emit('error', { message: 'Session not authorized' });
+            return;
+          }
 
-        if (!session || session.user_id !== userId) {
-          socket.emit('error', { message: 'Session not found or not authorized' });
-          return;
+          if (session.status !== 'running') {
+            socket.emit('error', { message: 'Lab session is not active' });
+            return;
+          }
+
+          const container = docker.getContainer(containerId);
+
+          // Attach to container's stdin/stdout/stderr PTY stream
+          const stream = (await container.attach({
+            stream: true,
+            stdin: true,
+            stdout: true,
+            stderr: true,
+            hijack: true,
+          })) as NodeJS.ReadWriteStream;
+
+          sessions.set(sessionId, stream);
+          sessionContainers.set(sessionId, containerId);
+
+          // Resize PTY to match frontend terminal dimensions
+          if (cols > 0 && rows > 0) {
+            await container.resize({ w: cols, h: rows }).catch(() => {});
+          }
+
+          // Forward container output to client as UTF-8 text string
+          stream.on('data', (chunk: Buffer) => {
+            socket.emit('output', chunk.toString('utf-8'));
+          });
+
+          stream.on('end', () => {
+            socket.emit('lab-ended', { reason: 'container_stopped' });
+            sessions.delete(sessionId);
+            sessionContainers.delete(sessionId);
+          });
+
+          stream.on('error', (err) => {
+            logger.error({ err, sessionId }, 'Terminal stream error');
+          });
+
+          socket.emit('connected', { sessionId, message: 'Terminal ready' });
+
+          // Send a return carriage to prompt bash to output the PS1 prompt cleanly
+          setTimeout(() => {
+            try {
+              stream.write('\r');
+            } catch {
+              /* ignore */
+            }
+          }, 150);
+        } catch (err) {
+          logger.error({ err, sessionId }, 'Failed to attach to container');
+          socket.emit('error', { message: 'Failed to connect to lab terminal' });
         }
-
-        if (session.status !== 'running') {
-          socket.emit('error', { message: 'Lab session is not active' });
-          return;
-        }
-
-        const container = docker.getContainer(containerId);
-
-        // Attach to the running container's stdio
-        const stream = await container.attach({
-          stream: true,
-          stdin: true,
-          stdout: true,
-          stderr: true,
-          hijack: true,
-        }) as NodeJS.ReadWriteStream;
-
-        sessions.set(sessionId, stream);
-        sessionContainers.set(sessionId, containerId);
-
-        // Forward container output → browser
-        stream.on('data', (chunk: Buffer) => {
-  socket.emit('output', chunk.toString('utf8'));
-});
-
-        stream.on('end', () => {
-          socket.emit('lab-ended', { reason: 'container_stopped' });
-        });
-
-        socket.emit('connected', { sessionId, message: 'Terminal ready' });
-        logger.info({ sessionId, containerId }, 'Terminal stream attached');
-      } catch (err) {
-        logger.error({ err, sessionId }, 'Failed to attach to container');
-        socket.emit('error', { message: 'Failed to connect to lab terminal' });
       }
-    });
+    );
 
-    // ─── Event: input ─────────────────────────────────────────────────────────
+    // Event: input
     socket.on('input', (data: { sessionId: string; input: string }) => {
       const stream = sessions.get(data.sessionId);
-      if (!stream) {
-        socket.emit('error', { message: 'No active terminal for this session' });
-        return;
+      if (stream) {
+        const containerId = sessionContainers.get(data.sessionId);
+        if (containerId) {
+          dockerService.resetInactivityTimer(containerId);
+        }
+        stream.write(data.input);
       }
+    });
 
-      const containerId = sessionContainers.get(data.sessionId);
-      if (containerId) {
-        dockerService.resetInactivityTimer(containerId);
+    // Event: resize
+    socket.on(
+      'resize',
+      async (data: { sessionId: string; containerId: string; cols: number; rows: number }) => {
+        if (data.cols > 0 && data.rows > 0) {
+          try {
+            const container = docker.getContainer(data.containerId);
+            await container.resize({ w: data.cols, h: data.rows });
+          } catch {
+            /* ignore */
+          }
+        }
       }
+    );
 
-      stream.write(data.input);
-    });
-
-    // ─── Event: resize ────────────────────────────────────────────────────────
-    socket.on('resize', async (data: { sessionId: string; containerId: string; cols: number; rows: number }) => {
-      try {
-        const container = docker.getContainer(data.containerId);
-        await container.resize({ w: data.cols, h: data.rows });
-      } catch { /* ignore resize errors */ }
-    });
-
-    // ─── Event: disconnect ────────────────────────────────────────────────────
-    socket.on('disconnect', () => {
-      logger.info({ socketId: socket.id, userId }, 'WebSocket client disconnected');
-    });
-
-    // ─── Event: leave-lab ─────────────────────────────────────────────────────
+    // Event: leave-lab
     socket.on('leave-lab', (data: { sessionId: string }) => {
       const stream = sessions.get(data.sessionId);
       if (stream) {
-        try { stream.end(); } catch { /* ignore */ }
+        try {
+          stream.end();
+        } catch {
+          /* ignore */
+        }
         sessions.delete(data.sessionId);
         sessionContainers.delete(data.sessionId);
       }

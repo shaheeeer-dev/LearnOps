@@ -1,18 +1,11 @@
 'use client';
 
+import { RefObject } from 'react';
+
 interface TerminalOutputProps {
-  terminalRef: React.RefObject<HTMLDivElement | null>;
+  terminalRef: RefObject<HTMLDivElement | null>;
 }
 
-export function TerminalOutput({
-  terminalRef,
-}: TerminalOutputProps) {
-  return (
-    <div className="overflow-hidden rounded-b-2xl bg-zinc-950">
-      <div
-        ref={terminalRef}
-        className="h-[500px] p-4"
-      />
-    </div>
-  );
+export function TerminalOutput({ terminalRef }: TerminalOutputProps) {
+  return <div ref={terminalRef} className="h-full w-full" />;
 }

@@ -18,9 +18,10 @@ const router = (0, express_1.Router)();
  * Redirects browser to GitHub OAuth consent screen
  */
 router.get('/github', (_req, res) => {
+    const { clientId, callbackUrl } = getGitHubOAuthConfig();
     const params = new URLSearchParams({
-        client_id: process.env.GITHUB_CLIENT_ID,
-        redirect_uri: process.env.GITHUB_CALLBACK_URL,
+        client_id: clientId,
+        redirect_uri: callbackUrl,
         scope: 'user:email public_repo',
     });
     res.redirect(`https://github.com/login/oauth/authorize?${params}`);
@@ -35,12 +36,13 @@ router.get('/callback', async (req, res, next) => {
         return next((0, errorHandler_1.createError)('Missing OAuth code', 400, 'MISSING_CODE'));
     }
     try {
+        const { clientId, clientSecret, callbackUrl } = getGitHubOAuthConfig();
         // 1. Exchange code for access token
         const tokenRes = await axios_1.default.post('https://github.com/login/oauth/access_token', {
-            client_id: process.env.GITHUB_CLIENT_ID,
-            client_secret: process.env.GITHUB_CLIENT_SECRET,
+            client_id: clientId,
+            client_secret: clientSecret,
             code,
-            redirect_uri: process.env.GITHUB_CALLBACK_URL,
+            redirect_uri: callbackUrl,
         }, { headers: { Accept: 'application/json' } });
         if (tokenRes.data.error) {
             return next((0, errorHandler_1.createError)('GitHub OAuth failed: ' + tokenRes.data.error, 400, 'OAUTH_ERROR'));
@@ -172,6 +174,16 @@ function sanitizeUser(user) {
     const { ...safe } = user;
     delete safe.password_hash;
     return safe;
+}
+function getGitHubOAuthConfig() {
+    const clientId = process.env.GITHUB_CLIENT_ID;
+    const clientSecret = process.env.GITHUB_CLIENT_SECRET;
+    const callbackUrl = process.env.GITHUB_CALLBACK_URL;
+    const invalidValues = new Set(['', 'your_github_client_id', 'your_github_client_secret']);
+    if (!clientId || !clientSecret || !callbackUrl || invalidValues.has(clientId) || invalidValues.has(clientSecret)) {
+        throw (0, errorHandler_1.createError)('GitHub OAuth is not configured. Set GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, and GITHUB_CALLBACK_URL.', 503, 'OAUTH_NOT_CONFIGURED');
+    }
+    return { clientId, clientSecret, callbackUrl };
 }
 exports.default = router;
 //# sourceMappingURL=auth.js.map
