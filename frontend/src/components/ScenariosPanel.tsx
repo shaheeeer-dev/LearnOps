@@ -7,7 +7,9 @@ import {
   ChevronDown,
   CircleCheckBig,
   MessageSquareQuote,
+  X,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 
 interface ScenariosPanelProps {
   scenarios: Scenarios;
@@ -25,6 +27,7 @@ export function ScenariosPanel({
   const [openQuestion, setOpenQuestion] = useState<string | null>(
     interviewQuestions[0]?.id ?? null
   );
+  const [isRootCauseOpen, setIsRootCauseOpen] = useState(false);
 
   return (
     <div className="space-y-8">
@@ -33,9 +36,9 @@ export function ScenariosPanel({
       {/* Interview Preparation */}
       {/* ------------------------------------------------------------------ */}
 
-      <section className="overflow-hidden rounded-3xl border border-white/20 bg-white/60 shadow-xl backdrop-blur-2xl">
+      <section className="overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900 shadow-xl">
 
-        <div className="border-b border-zinc-200/70 px-7 py-6">
+        <div className="border-b border-zinc-700/70 px-7 py-6">
 
           <div className="flex items-center gap-4">
 
@@ -45,11 +48,11 @@ export function ScenariosPanel({
 
             <div>
 
-              <h2 className="text-2xl font-bold text-zinc-900">
+              <h2 className="text-2xl font-bold text-white">
                 Interview Preparation
               </h2>
 
-              <p className="mt-1 text-sm text-zinc-600">
+              <p className="mt-1 text-sm text-zinc-400">
                 Practice real DevOps interview questions asked in companies.
               </p>
 
@@ -69,7 +72,7 @@ export function ScenariosPanel({
 
               <div
                 key={question.id}
-                className="overflow-hidden rounded-2xl border border-zinc-200/70 bg-white/70 backdrop-blur-xl transition-all duration-300"
+                className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition-all duration-300"
               >
 
                 <button
@@ -148,7 +151,7 @@ export function ScenariosPanel({
 
                     {question.answer && (
 
-                      <div className="mt-5 rounded-2xl border border-primary-main/20 bg-primary-main/5 p-5">
+                      <div className="mt-5 rounded-2xl border border-primary-main/20 bg-white p-5">
 
                         <div className="mb-3 flex items-center gap-2">
 
@@ -202,9 +205,9 @@ export function ScenariosPanel({
       {/* Production Incident */}
       {/* ------------------------------------------------------------------ */}
 
-      <section className="overflow-hidden rounded-3xl border border-white/20 bg-white/60 shadow-xl backdrop-blur-2xl">
+      <section className="overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900 shadow-xl">
 
-        <div className="border-b border-zinc-200/70 px-7 py-6">
+        <div className="border-b border-zinc-700/70 px-7 py-6">
 
           <div className="flex items-center justify-between">
 
@@ -214,11 +217,11 @@ export function ScenariosPanel({
                 P1 Production Incident
               </p>
 
-              <h2 className="mt-2 text-2xl font-bold text-zinc-900">
+              <h2 className="mt-2 text-2xl font-bold text-white">
                 {realWorldScenario.title}
               </h2>
 
-              <p className="mt-2 text-sm text-zinc-600">
+              <p className="mt-2 text-sm text-zinc-400">
                 {realWorldScenario.description}
               </p>
 
@@ -234,7 +237,7 @@ export function ScenariosPanel({
 
         <div className="space-y-6 p-7">
 
-          <div className="rounded-2xl border border-zinc-200 bg-white/70 p-5 backdrop-blur-xl">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
 
             <h3 className="text-lg font-semibold text-zinc-900">
               Mission Brief
@@ -256,7 +259,7 @@ export function ScenariosPanel({
 
                   <div
                     key={step}
-                    className="flex gap-5 rounded-2xl border border-zinc-200 bg-white/70 p-5 backdrop-blur-xl"
+                    className="flex gap-5 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm"
                   >
 
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-main text-sm font-bold text-white">
@@ -287,45 +290,85 @@ export function ScenariosPanel({
           )}
 
           {(realWorldScenario as any).expectedFinding && (
-
-            <details className="overflow-hidden rounded-2xl border border-primary-main/20 bg-primary-main/5">
-
-              <summary className="cursor-pointer px-6 py-5 font-semibold text-primary-main">
-                Reveal Root Cause
-              </summary>
-
-              <div className="border-t border-primary-main/20 px-6 py-6">
-
-                <h4 className="font-semibold text-zinc-900">
-                  Root Cause
-                </h4>
-
-                <p className="mt-3 text-sm leading-7 text-zinc-700">
-                  {(realWorldScenario as any).expectedFinding}
-                </p>
-
-                <div className="mt-6 rounded-xl bg-white/70 p-5">
-
-                  <h5 className="font-semibold text-zinc-900">
-                    Lesson
-                  </h5>
-
-                  <p className="mt-2 text-sm leading-7 text-zinc-700">
-                    {realWorldScenario.lesson}
-                  </p>
-
-                </div>
-
-              </div>
-
-            </details>
-
+            <button
+              type="button"
+              onClick={() => setIsRootCauseOpen(true)}
+              className="inline-flex items-center gap-2 rounded-2xl border border-primary-main/20 bg-white px-5 py-3 font-semibold text-primary-main shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary-main/30 hover:shadow-md"
+            >
+              Reveal Root Cause
+            </button>
           )}
 
-          {/* TODO:
-              Replace details with animated modal
-              after Framer Motion integration.
-          */}
+          <AnimatePresence>
+            {isRootCauseOpen && (
+              <motion.div
+                className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6 sm:px-6"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+              >
+                <motion.button
+                  type="button"
+                  aria-label="Close root cause modal"
+                  className="absolute inset-0 cursor-default bg-zinc-950/70 backdrop-blur-sm"
+                  onClick={() => setIsRootCauseOpen(false)}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                />
+
+                <motion.div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="root-cause-title"
+                  initial={{ opacity: 0, y: 30, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 20, scale: 0.96 }}
+                  transition={{ duration: 0.22, ease: 'easeOut' }}
+                  className="relative z-10 w-full max-w-2xl overflow-hidden rounded-3xl border border-white/10 bg-white shadow-2xl"
+                >
+                  <div className="flex items-start justify-between border-b border-zinc-200 px-6 py-5">
+                    <div>
+                      <p className="text-sm font-medium uppercase tracking-[0.2em] text-primary-main/80">
+                        Root Cause
+                      </p>
+                      <h4
+                        id="root-cause-title"
+                        className="mt-1 text-2xl font-bold text-zinc-900"
+                      >
+                        Why the issue happened
+                      </h4>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsRootCauseOpen(false)}
+                      className="rounded-full border border-zinc-200 p-2 text-zinc-500 transition-colors hover:border-zinc-300 hover:text-zinc-900"
+                      aria-label="Close modal"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
+
+                  <div className="max-h-[75vh] overflow-y-auto px-6 py-6">
+                    <p className="text-sm leading-7 text-zinc-700">
+                      {(realWorldScenario as any).expectedFinding}
+                    </p>
+
+                    <div className="mt-6 rounded-2xl bg-zinc-50 p-5">
+                      <h5 className="font-semibold text-zinc-900">
+                        Lesson
+                      </h5>
+
+                      <p className="mt-2 text-sm leading-7 text-zinc-700">
+                        {realWorldScenario.lesson}
+                      </p>
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
         </div>
 
@@ -335,19 +378,19 @@ export function ScenariosPanel({
       {/* Challenge Lab */}
       {/* ------------------------------------------------------------------ */}
 
-      <section className="overflow-hidden rounded-3xl border border-white/20 bg-white/60 shadow-xl backdrop-blur-2xl">
+      <section className="overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900 shadow-xl">
 
-        <div className="border-b border-zinc-200/70 px-7 py-6">
+        <div className="border-b border-zinc-700/70 px-7 py-6">
 
           <div className="flex items-center justify-between">
 
             <div>
 
-              <h2 className="text-2xl font-bold text-zinc-900">
+              <h2 className="text-2xl font-bold text-white">
                 Challenge Lab
               </h2>
 
-              <p className="mt-2 text-sm text-zinc-600">
+              <p className="mt-2 text-sm text-zinc-400">
                 Solve the challenge without hints. Think like a DevOps Engineer.
               </p>
 
@@ -376,7 +419,7 @@ export function ScenariosPanel({
 
         <div className="space-y-6 p-7">
 
-          <div className="rounded-2xl border border-zinc-200 bg-white/70 p-6 backdrop-blur-xl">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
 
             <h3 className="font-semibold text-zinc-900">
               Mission Brief
@@ -388,7 +431,7 @@ export function ScenariosPanel({
 
           </div>
 
-          <div className="rounded-2xl border border-zinc-200 bg-white/70 p-6 backdrop-blur-xl">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
 
             <h3 className="font-semibold text-zinc-900">
               Objectives
@@ -401,7 +444,7 @@ export function ScenariosPanel({
 
                 <div
                   key={task}
-                  className="flex items-start gap-4 rounded-xl border border-zinc-200 bg-white px-4 py-4"
+                  className="flex items-start gap-4 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-4"
                 >
 
                   <div className="mt-1 h-5 w-5 rounded-md border-2 border-primary-main" />
@@ -423,49 +466,9 @@ export function ScenariosPanel({
 
           </div>
 
-          <div className="grid gap-4 md:grid-cols-3">
-
-            <div className="rounded-2xl border border-zinc-200 bg-white/70 p-5 text-center backdrop-blur-xl">
-
-              <p className="text-xs uppercase tracking-widest text-zinc-500">
-                Difficulty
-              </p>
-
-              <p className="mt-2 font-semibold text-zinc-900">
-                Medium
-              </p>
-
-            </div>
-
-            <div className="rounded-2xl border border-zinc-200 bg-white/70 p-5 text-center backdrop-blur-xl">
-
-              <p className="text-xs uppercase tracking-widest text-zinc-500">
-                Time
-              </p>
-
-              <p className="mt-2 font-semibold text-zinc-900">
-                30 Minutes
-              </p>
-
-            </div>
-
-            <div className="rounded-2xl border border-zinc-200 bg-white/70 p-5 text-center backdrop-blur-xl">
-
-              <p className="text-xs uppercase tracking-widest text-zinc-500">
-                Hints
-              </p>
-
-              <p className="mt-2 font-semibold text-zinc-900">
-                Disabled
-              </p>
-
-            </div>
-
-          </div>
-
           {challengeLab.noHints && (
 
-            <div className="rounded-2xl border border-red-200 bg-red-50/80 p-5 backdrop-blur-xl">
+            <div className="rounded-2xl border border-red-200 bg-red-50 p-5">
 
               <p className="font-semibold text-red-600">
                 Rules
@@ -480,7 +483,7 @@ export function ScenariosPanel({
 
           )}
 
-          <div className="rounded-2xl border border-zinc-200 bg-white/70 p-5 backdrop-blur-xl">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
 
             <p className="text-sm font-semibold text-zinc-900">
               Was this scenario useful?
