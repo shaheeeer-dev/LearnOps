@@ -147,7 +147,7 @@ export function ProfilePanel() {
 
           <SocialInput
             label="Portfolio"
-            icon="html"
+            icon="htmx"
             value={website}
             placeholder="https://yourwebsite.com"
             onChange={setWebsite}
