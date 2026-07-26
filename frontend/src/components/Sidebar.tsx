@@ -28,12 +28,12 @@ const menuItems = [
   },
   {
     title: 'Achievements',
-    href: '#',
+    href: '/achievements',
     icon: Trophy,
   },
   {
     title: 'Settings',
-    href: '#',
+    href: '/settings',
     icon: Settings,
   },
 ];

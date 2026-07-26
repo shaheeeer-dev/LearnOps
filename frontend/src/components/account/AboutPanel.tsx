@@ -1,0 +1,275 @@
+'use client';
+
+import {
+  Code2,
+  Database,
+  Monitor,
+  Heart,
+  Layers3,
+  Rocket,
+  Server,
+} from 'lucide-react';
+
+import { SettingCard } from './SettingCard';
+
+const technologies = [
+  {
+    name: 'Next.js',
+    icon: 'nextjs',
+  },
+  {
+    name: 'TypeScript',
+    icon: 'typescript',
+  },
+  {
+    name: 'Tailwind CSS',
+    icon: 'tailwind',
+  },
+  {
+    name: 'Express',
+    icon: 'express',
+  },
+  {
+    name: 'PostgreSQL',
+    icon: 'postgres',
+  },
+  {
+    name: 'Docker',
+    icon: 'docker',
+  },
+];
+
+export function AboutPanel() {
+  return (
+    <div className="space-y-6">
+
+      {/* ====================================================== */}
+      {/* About LearnOps */}
+      {/* ====================================================== */}
+
+      <SettingCard
+        title="About LearnOps"
+        description="LearnOps is more than a learning platform—it's designed to help aspiring DevOps engineers gain practical, real-world experience."
+      >
+
+        <div className="rounded-3xl border border-primary-main/10 bg-gradient-to-br from-primary-main/5 via-white to-violet-100/40 p-8">
+
+          <div className="flex items-start gap-5">
+
+            <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-primary-main/10">
+
+              <Rocket className="h-8 w-8 text-primary-main" />
+
+            </div>
+
+            <div>
+
+              <h3 className="text-2xl font-bold text-zinc-900">
+                Learn by Doing.
+              </h3>
+
+              <p className="mt-4 max-w-3xl leading-8 text-zinc-600">
+                LearnOps combines structured lessons, interactive quizzes,
+                real Linux terminals and production-inspired scenarios into
+                one platform so learners can understand concepts and apply
+                them immediately in a practical environment.
+              </p>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </SettingCard>
+
+      {/* ====================================================== */}
+      {/* Features */}
+      {/* ====================================================== */}
+
+      <SettingCard
+        title="Platform Features"
+        description="Everything available inside LearnOps."
+      >
+
+        <div className="grid gap-5 md:grid-cols-2">
+
+          {[
+            'Structured Learning Paths',
+            'Interactive Linux Terminal',
+            'Hands-on Labs',
+            'Production Scenarios',
+            'Progress Tracking',
+            'Achievements & XP',
+            'Leaderboards',
+            'Quiz System',
+          ].map((feature) => (
+
+            <div
+              key={feature}
+              className="flex items-center gap-4 rounded-2xl border border-zinc-200 bg-zinc-50 p-5"
+            >
+
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-main/10">
+
+                <Layers3 className="h-5 w-5 text-primary-main" />
+
+              </div>
+
+              <span className="font-medium text-zinc-800">
+                {feature}
+              </span>
+
+            </div>
+
+          ))}
+
+        </div>
+
+      </SettingCard>
+
+      {/* ====================================================== */}
+      {/* Technologies */}
+      {/* ====================================================== */}
+
+      <SettingCard
+        title="Built With"
+        description="Technologies powering LearnOps."
+      >
+
+        <div className="grid grid-cols-2 gap-6 md:grid-cols-3">
+
+          {technologies.map((tech) => (
+
+            <div
+              key={tech.name}
+              className="flex flex-col items-center gap-4 rounded-3xl border border-zinc-200 bg-white p-6 transition hover:-translate-y-1 hover:shadow-md"
+            >
+
+              <img
+                src={`https://skillicons.dev/icons?i=${tech.icon}`}
+                alt={tech.name}
+                width={52}
+                height={52}
+              />
+
+              <p className="font-semibold text-zinc-800">
+                {tech.name}
+              </p>
+
+            </div>
+
+          ))}
+
+        </div>
+
+      </SettingCard>
+
+      {/* ====================================================== */}
+      {/* Project */}
+      {/* ====================================================== */}
+
+      <SettingCard
+        title="Project Information"
+        description="General information about this application."
+      >
+
+        <div className="grid gap-6 lg:grid-cols-2">
+
+          <div className="rounded-3xl border border-zinc-200 bg-zinc-50 p-6">
+
+            <div className="flex items-center gap-3">
+
+              <Code2 className="h-6 w-6 text-primary-main" />
+
+              <h3 className="font-bold text-zinc-900">
+                Version
+              </h3>
+
+            </div>
+
+            <p className="mt-4 text-zinc-600">
+              v1.0.0
+            </p>
+
+          </div>
+
+          <div className="rounded-3xl border border-zinc-200 bg-zinc-50 p-6">
+
+            <div className="flex items-center gap-3">
+
+              <Database className="h-6 w-6 text-primary-main" />
+
+              <h3 className="font-bold text-zinc-900">
+                Backend
+              </h3>
+
+            </div>
+
+            <p className="mt-4 text-zinc-600">
+              Express.js + PostgreSQL
+            </p>
+
+          </div>
+
+        </div>
+
+      </SettingCard>
+
+      {/* ====================================================== */}
+      {/* Footer */}
+      {/* ====================================================== */}
+
+      <div className="rounded-3xl border border-zinc-200 bg-white p-8 text-center shadow-sm">
+
+        <div className="flex justify-center">
+
+          <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-primary-main/10">
+
+            <Heart className="h-8 w-8 text-primary-main" />
+
+          </div>
+
+        </div>
+
+        <h2 className="mt-5 text-2xl font-bold text-zinc-900">
+          Built for Future DevOps Engineers
+        </h2>
+
+        <p className="mx-auto mt-4 max-w-2xl leading-7 text-zinc-600">
+          LearnOps was created to bridge the gap between learning theory
+          and gaining real practical experience through hands-on,
+          interactive training.
+        </p>
+
+        <button className="mt-8 inline-flex items-center gap-2 rounded-2xl border border-zinc-200 px-6 py-3 font-medium transition hover:bg-zinc-50">
+
+          <Monitor className="h-5 w-5" />
+
+          View Project
+
+        </button>
+
+      </div>
+
+      {/*
+      ======================================================
+
+      TODO (Backend)
+
+      GET /app-info
+
+      Returns:
+      {
+        version,
+        releaseDate,
+        repository,
+        documentation
+      }
+
+      ======================================================
+      */}
+
+    </div>
+  );
+}
