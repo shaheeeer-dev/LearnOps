@@ -25,7 +25,20 @@ interface DbUser {
   github_username: string | null;
   github_avatar: string | null;
   display_name: string | null;
+  bio: string | null;
+  linkedin_url: string | null;
+  website_url: string | null;
   created_at: string;
+}
+
+interface NotificationPreferences {
+  user_id: string;
+  weekly_summary: boolean;
+  achievement_emails: boolean;
+  new_courses: boolean;
+  product_updates: boolean;
+  created_at: string;
+  updated_at: string;
 }
 
 // ─── GitHub OAuth ─────────────────────────────────────────────────────────────
@@ -133,9 +146,11 @@ router.post('/register', async (req: Request, res: Response, next: NextFunction)
     const [user] = await query<DbUser>(
       `INSERT INTO users (id, email, password_hash, display_name, created_at)
        VALUES ($1, $2, $3, $4, NOW())
-       RETURNING id, email, github_username, display_name, created_at`,
+       RETURNING id, email, github_id, github_username, github_avatar, display_name, bio, linkedin_url, website_url, created_at`,
       [id, email, hash, displayName || email.split('@')[0]]
     );
+
+    await ensureNotificationPreferences(user.id);
 
     const token = generateToken({ userId: user.id });
     res.status(201).json({ success: true, token, user: sanitizeUser(user) });
@@ -157,7 +172,7 @@ router.post('/login', async (req: Request, res: Response, next: NextFunction) =>
 
   try {
     const user = await queryOne<DbUser & { password_hash: string }>(
-      'SELECT id, email, password_hash, github_username, display_name FROM users WHERE email = $1',
+      'SELECT id, email, password_hash, github_id, github_username, github_avatar, display_name, bio, linkedin_url, website_url, created_at FROM users WHERE email = $1',
       [email]
     );
 
@@ -184,7 +199,7 @@ router.post('/login', async (req: Request, res: Response, next: NextFunction) =>
 router.get('/me', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const user = await queryOne<DbUser>(
-      'SELECT id, email, github_id, github_username, github_avatar, display_name, created_at FROM users WHERE id = $1',
+      'SELECT id, email, github_id, github_username, github_avatar, display_name, bio, linkedin_url, website_url, created_at FROM users WHERE id = $1',
       [req.user!.userId]
     );
 
@@ -201,29 +216,95 @@ router.get('/me', requireAuth, async (req: Request, res: Response, next: NextFun
  * Update the current user's profile fields.
  */
 router.patch('/me', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
-  const { displayName, githubUsername } = req.body as {
+  const { displayName, githubUsername, bio, linkedinUrl, websiteUrl } = req.body as {
     displayName?: string;
     githubUsername?: string | null;
+    bio?: string | null;
+    linkedinUrl?: string | null;
+    websiteUrl?: string | null;
   };
 
   try {
-    const current = await queryOne<DbUser>(
-      'SELECT id FROM users WHERE id = $1',
-      [req.user!.userId]
-    );
+    const current = await queryOne<DbUser>('SELECT id FROM users WHERE id = $1', [req.user!.userId]);
 
     if (!current) return next(createError('User not found', 404, 'NOT_FOUND'));
 
-    const [updated] = await query<DbUser>(
-      `UPDATE users
-       SET display_name = COALESCE($1, display_name),
-           github_username = COALESCE($2, github_username)
-       WHERE id = $3
-       RETURNING id, email, github_id, github_username, github_avatar, display_name, created_at`,
-      [displayName ?? null, githubUsername ?? null, req.user!.userId]
+    const fields: string[] = [];
+    const values: Array<string | null> = [];
+
+    const addField = (column: string, value: string | null | undefined) => {
+      if (value === undefined) return;
+      values.push(value);
+      fields.push(`${column} = $${values.length}`);
+    };
+
+    addField('display_name', displayName ?? null);
+    addField('github_username', githubUsername ?? null);
+    addField('bio', bio ?? null);
+    addField('linkedin_url', linkedinUrl ?? null);
+    addField('website_url', websiteUrl ?? null);
+
+    if (fields.length > 0) {
+      values.push(req.user!.userId);
+      await query<DbUser>(
+        `UPDATE users SET ${fields.join(', ')} WHERE id = $${values.length}`,
+        values
+      );
+    }
+
+    const updated = await queryOne<DbUser>(
+      'SELECT id, email, github_id, github_username, github_avatar, display_name, bio, linkedin_url, website_url, created_at FROM users WHERE id = $1',
+      [req.user!.userId]
     );
 
+    if (!updated) return next(createError('User not found', 404, 'NOT_FOUND'));
+
     res.json({ success: true, user: sanitizeUser(updated) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * GET /api/auth/preferences
+ * Returns the current user's notification preferences.
+ */
+router.get('/preferences', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const preferences = await ensureNotificationPreferences(req.user!.userId);
+    res.json({ success: true, preferences });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * PATCH /api/auth/preferences
+ * Update the current user's notification preferences.
+ */
+router.patch('/preferences', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+  const { weeklySummary, achievementEmails, newCourses, productUpdates } = req.body as {
+    weeklySummary?: boolean;
+    achievementEmails?: boolean;
+    newCourses?: boolean;
+    productUpdates?: boolean;
+  };
+
+  try {
+    await ensureNotificationPreferences(req.user!.userId);
+
+    const [updated] = await query<NotificationPreferences>(
+      `UPDATE notification_preferences
+       SET weekly_summary = COALESCE($1, weekly_summary),
+           achievement_emails = COALESCE($2, achievement_emails),
+           new_courses = COALESCE($3, new_courses),
+           product_updates = COALESCE($4, product_updates)
+       WHERE user_id = $5
+       RETURNING *`,
+      [weeklySummary ?? null, achievementEmails ?? null, newCourses ?? null, productUpdates ?? null, req.user!.userId]
+    );
+
+    res.json({ success: true, preferences: updated });
   } catch (err) {
     next(err);
   }
@@ -259,6 +340,8 @@ async function upsertGitHubUser(ghUser: GitHubUser): Promise<DbUser> {
        RETURNING *`,
       [ghUser.login, ghUser.avatar_url, ghUser.name || ghUser.login, existing.id]
     );
+
+    await ensureNotificationPreferences(updated.id);
     return updated;
   }
 
@@ -270,6 +353,8 @@ async function upsertGitHubUser(ghUser: GitHubUser): Promise<DbUser> {
      RETURNING *`,
     [id, ghUser.email, String(ghUser.id), ghUser.login, ghUser.avatar_url, ghUser.name || ghUser.login]
   );
+
+  await ensureNotificationPreferences(created.id);
   return created;
 }
 
@@ -277,6 +362,20 @@ function sanitizeUser(user: Partial<DbUser & { password_hash?: string }>) {
   const { ...safe } = user;
   delete (safe as Record<string, unknown>).password_hash;
   return safe;
+}
+
+async function ensureNotificationPreferences(userId: string) {
+  await query(
+    `INSERT INTO notification_preferences (user_id)
+     VALUES ($1)
+     ON CONFLICT (user_id) DO NOTHING`,
+    [userId]
+  );
+
+  return queryOne<NotificationPreferences>(
+    'SELECT * FROM notification_preferences WHERE user_id = $1',
+    [userId]
+  );
 }
 
 function getGitHubOAuthConfig() {

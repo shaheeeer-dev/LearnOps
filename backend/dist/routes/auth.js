@@ -91,7 +91,8 @@ router.post('/register', async (req, res, next) => {
         const id = (0, uuid_1.v4)();
         const [user] = await (0, database_1.query)(`INSERT INTO users (id, email, password_hash, display_name, created_at)
        VALUES ($1, $2, $3, $4, NOW())
-       RETURNING id, email, github_username, display_name, created_at`, [id, email, hash, displayName || email.split('@')[0]]);
+       RETURNING id, email, github_id, github_username, github_avatar, display_name, bio, linkedin_url, website_url, created_at`, [id, email, hash, displayName || email.split('@')[0]]);
+        await ensureNotificationPreferences(user.id);
         const token = (0, auth_1.generateToken)({ userId: user.id });
         res.status(201).json({ success: true, token, user: sanitizeUser(user) });
     }
@@ -109,7 +110,7 @@ router.post('/login', async (req, res, next) => {
         return next((0, errorHandler_1.createError)('email and password are required', 400, 'VALIDATION_ERROR'));
     }
     try {
-        const user = await (0, database_1.queryOne)('SELECT id, email, password_hash, github_username, display_name FROM users WHERE email = $1', [email]);
+        const user = await (0, database_1.queryOne)('SELECT id, email, password_hash, github_id, github_username, github_avatar, display_name, bio, linkedin_url, website_url, created_at FROM users WHERE email = $1', [email]);
         if (!user || !user.password_hash) {
             return next((0, errorHandler_1.createError)('Invalid email or password', 401, 'INVALID_CREDENTIALS'));
         }
@@ -130,7 +131,7 @@ router.post('/login', async (req, res, next) => {
  */
 router.get('/me', auth_1.requireAuth, async (req, res, next) => {
     try {
-        const user = await (0, database_1.queryOne)('SELECT id, email, github_id, github_username, github_avatar, display_name, created_at FROM users WHERE id = $1', [req.user.userId]);
+        const user = await (0, database_1.queryOne)('SELECT id, email, github_id, github_username, github_avatar, display_name, bio, linkedin_url, website_url, created_at FROM users WHERE id = $1', [req.user.userId]);
         if (!user)
             return next((0, errorHandler_1.createError)('User not found', 404, 'NOT_FOUND'));
         res.json({ success: true, user: sanitizeUser(user) });
@@ -144,17 +145,66 @@ router.get('/me', auth_1.requireAuth, async (req, res, next) => {
  * Update the current user's profile fields.
  */
 router.patch('/me', auth_1.requireAuth, async (req, res, next) => {
-    const { displayName, githubUsername } = req.body;
+    const { displayName, githubUsername, bio, linkedinUrl, websiteUrl } = req.body;
     try {
         const current = await (0, database_1.queryOne)('SELECT id FROM users WHERE id = $1', [req.user.userId]);
         if (!current)
             return next((0, errorHandler_1.createError)('User not found', 404, 'NOT_FOUND'));
-        const [updated] = await (0, database_1.query)(`UPDATE users
-       SET display_name = COALESCE($1, display_name),
-           github_username = COALESCE($2, github_username)
-       WHERE id = $3
-       RETURNING id, email, github_id, github_username, github_avatar, display_name, created_at`, [displayName ?? null, githubUsername ?? null, req.user.userId]);
+        const fields = [];
+        const values = [];
+        const addField = (column, value) => {
+            if (value === undefined)
+                return;
+            values.push(value);
+            fields.push(`${column} = $${values.length}`);
+        };
+        addField('display_name', displayName ?? null);
+        addField('github_username', githubUsername ?? null);
+        addField('bio', bio ?? null);
+        addField('linkedin_url', linkedinUrl ?? null);
+        addField('website_url', websiteUrl ?? null);
+        if (fields.length > 0) {
+            values.push(req.user.userId);
+            await (0, database_1.query)(`UPDATE users SET ${fields.join(', ')} WHERE id = $${values.length}`, values);
+        }
+        const updated = await (0, database_1.queryOne)('SELECT id, email, github_id, github_username, github_avatar, display_name, bio, linkedin_url, website_url, created_at FROM users WHERE id = $1', [req.user.userId]);
+        if (!updated)
+            return next((0, errorHandler_1.createError)('User not found', 404, 'NOT_FOUND'));
         res.json({ success: true, user: sanitizeUser(updated) });
+    }
+    catch (err) {
+        next(err);
+    }
+});
+/**
+ * GET /api/auth/preferences
+ * Returns the current user's notification preferences.
+ */
+router.get('/preferences', auth_1.requireAuth, async (req, res, next) => {
+    try {
+        const preferences = await ensureNotificationPreferences(req.user.userId);
+        res.json({ success: true, preferences });
+    }
+    catch (err) {
+        next(err);
+    }
+});
+/**
+ * PATCH /api/auth/preferences
+ * Update the current user's notification preferences.
+ */
+router.patch('/preferences', auth_1.requireAuth, async (req, res, next) => {
+    const { weeklySummary, achievementEmails, newCourses, productUpdates } = req.body;
+    try {
+        await ensureNotificationPreferences(req.user.userId);
+        const [updated] = await (0, database_1.query)(`UPDATE notification_preferences
+       SET weekly_summary = COALESCE($1, weekly_summary),
+           achievement_emails = COALESCE($2, achievement_emails),
+           new_courses = COALESCE($3, new_courses),
+           product_updates = COALESCE($4, product_updates)
+       WHERE user_id = $5
+       RETURNING *`, [weeklySummary ?? null, achievementEmails ?? null, newCourses ?? null, productUpdates ?? null, req.user.userId]);
+        res.json({ success: true, preferences: updated });
     }
     catch (err) {
         next(err);
@@ -182,6 +232,7 @@ async function upsertGitHubUser(ghUser) {
        SET github_username = $1, github_avatar = $2, display_name = COALESCE(display_name, $3)
        WHERE id = $4
        RETURNING *`, [ghUser.login, ghUser.avatar_url, ghUser.name || ghUser.login, existing.id]);
+        await ensureNotificationPreferences(updated.id);
         return updated;
     }
     // New user
@@ -189,12 +240,19 @@ async function upsertGitHubUser(ghUser) {
     const [created] = await (0, database_1.query)(`INSERT INTO users (id, email, github_id, github_username, github_avatar, display_name, created_at)
      VALUES ($1, $2, $3, $4, $5, $6, NOW())
      RETURNING *`, [id, ghUser.email, String(ghUser.id), ghUser.login, ghUser.avatar_url, ghUser.name || ghUser.login]);
+    await ensureNotificationPreferences(created.id);
     return created;
 }
 function sanitizeUser(user) {
     const { ...safe } = user;
     delete safe.password_hash;
     return safe;
+}
+async function ensureNotificationPreferences(userId) {
+    await (0, database_1.query)(`INSERT INTO notification_preferences (user_id)
+     VALUES ($1)
+     ON CONFLICT (user_id) DO NOTHING`, [userId]);
+    return (0, database_1.queryOne)('SELECT * FROM notification_preferences WHERE user_id = $1', [userId]);
 }
 function getGitHubOAuthConfig() {
     const clientId = process.env.GITHUB_CLIENT_ID;

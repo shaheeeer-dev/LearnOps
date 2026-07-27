@@ -13,12 +13,28 @@ CREATE TABLE IF NOT EXISTS users (
   github_username VARCHAR(64),
   github_avatar   TEXT,
   display_name    VARCHAR(128),
+  bio             TEXT,
+  linkedin_url    TEXT,
+  website_url     TEXT,
   created_at      TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at      TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
 CREATE INDEX IF NOT EXISTS idx_users_github_id ON users (github_id);
 CREATE INDEX IF NOT EXISTS idx_users_email ON users (email);
+
+-- ─── Notification Preferences ───────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS notification_preferences (
+  user_id            UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  weekly_summary     BOOLEAN NOT NULL DEFAULT TRUE,
+  achievement_emails BOOLEAN NOT NULL DEFAULT TRUE,
+  new_courses        BOOLEAN NOT NULL DEFAULT TRUE,
+  product_updates    BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at         TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at         TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_notification_preferences_user ON notification_preferences (user_id);
 
 -- ─── Lessons ─────────────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS lessons (
@@ -96,4 +112,8 @@ $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER users_updated_at
   BEFORE UPDATE ON users
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+CREATE TRIGGER notification_preferences_updated_at
+  BEFORE UPDATE ON notification_preferences
   FOR EACH ROW EXECUTE FUNCTION update_updated_at();
