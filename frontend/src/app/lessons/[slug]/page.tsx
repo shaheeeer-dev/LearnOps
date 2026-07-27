@@ -20,6 +20,7 @@ import { QuizPanel } from '@/components/quiz/QuizPanel';
 import { ScenariosPanel } from '@/components/ScenariosPanel';
 import {
   checkPrerequisites,
+  fetchActiveLab,
   fetchLesson,
   fetchLessons,
   startLab,
@@ -61,16 +62,29 @@ export default function LessonPage() {
     setLoading(true);
     setError('');
     try {
-      const [lessonData, prereqData, lessonsData] = await Promise.all([
+      const [lessonData, prereqData, lessonsData, activeLabData] = await Promise.all([
         fetchLesson(slug),
         checkPrerequisites(slug),
         fetchLessons(),
+        fetchActiveLab(slug),
       ]);
       if (!isMounted.current) return;
       setLesson(lessonData);
       setLessons(lessonsData);
       setLocked(!prereqData.canAccess);
       setMissingPrereqs(prereqData.missingPrerequisites);
+
+      setQuizPassed(lessonData.progress?.score != null ? lessonData.progress.score >= 80 : false);
+      setLabPassed(lessonData.progress?.status === 'completed');
+
+      if (activeLabData.active && activeLabData.session) {
+        setSessionId(activeLabData.session.sessionId);
+        setContainerId(activeLabData.session.containerId);
+        setTab('lab');
+      } else {
+        setSessionId(null);
+        setContainerId(null);
+      }
     } catch {
       if (isMounted.current) setError('Failed to load lesson');
     } finally {
@@ -100,8 +114,8 @@ export default function LessonPage() {
       const msg =
         err && typeof err === 'object' && 'response' in err
           ? (err as { response?: { data?: { error?: string; message?: string } } }).response?.data
-              ?.error ||
-            (err as { response?: { data?: { message?: string } } }).response?.data?.message
+            ?.error ||
+          (err as { response?: { data?: { message?: string } } }).response?.data?.message
           : null;
       setLabError(msg || 'Failed to start lab. Is Docker running and the lab image built?');
     } finally {
@@ -172,12 +186,7 @@ export default function LessonPage() {
                     slug={slug}
                     quiz={lesson.quiz}
                     onComplete={(score) => {
-                      // TODO:
-                      // Replace with:
-                      // setQuizPassed(score >= 80);
-                      if (score >= 80) {
-                        setQuizPassed(true);
-                      }
+                      setQuizPassed(score >= 80);
                     }}
                   />
                 )}
@@ -188,72 +197,72 @@ export default function LessonPage() {
                       // ── Lab NOT started – original start UI ──
                       <section className="overflow-hidden rounded-[32px] border border-white/20 bg-white/60 shadow-xl backdrop-blur-3xl">
 
-  <div className="border-b border-zinc-200/70 px-8 py-6">
+                        <div className="border-b border-zinc-200/70 px-8 py-6">
 
-    <h3 className="text-2xl font-bold text-zinc-900">
-      Lab Objectives
-    </h3>
+                          <h3 className="text-2xl font-bold text-zinc-900">
+                            Lab Objectives
+                          </h3>
 
-    <p className="mt-2 text-zinc-600">
-      Finish every objective before validating your solution.
-    </p>
+                          <p className="mt-2 text-zinc-600">
+                            Finish every objective before validating your solution.
+                          </p>
 
-  </div>
+                        </div>
 
-  <div className="space-y-4 p-8">
+                        <div className="space-y-4 p-8">
 
-    {labTasks.length > 0 ? (
+                          {labTasks.length > 0 ? (
 
-      labTasks.map((task) => (
+                            labTasks.map((task) => (
 
-        <div
-          key={task}
-          className="flex items-start gap-4 rounded-2xl border border-zinc-200 bg-white/70 p-5 backdrop-blur-xl"
-        >
+                              <div
+                                key={task}
+                                className="flex items-start gap-4 rounded-2xl border border-zinc-200 bg-white/70 p-5 backdrop-blur-xl"
+                              >
 
-          <div className="mt-1 h-5 w-5 rounded-md border-2 border-primary-main" />
+                                <div className="mt-1 h-5 w-5 rounded-md border-2 border-primary-main" />
 
-          <p className="text-sm leading-7 text-zinc-700">
-            {task}
-          </p>
+                                <p className="text-sm leading-7 text-zinc-700">
+                                  {task}
+                                </p>
 
-        </div>
+                              </div>
 
-      ))
+                            ))
 
-    ) : (
+                          ) : (
 
-      <div className="rounded-2xl border border-dashed border-zinc-300 bg-white/60 p-8 text-center text-zinc-500">
+                            <div className="rounded-2xl border border-dashed border-zinc-300 bg-white/60 p-8 text-center text-zinc-500">
 
-        No lab tasks found.
+                              No lab tasks found.
 
-      </div>
+                            </div>
 
-    )}
+                          )}
 
-    {labError && (
+                          {labError && (
 
-      <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-600">
+                            <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-600">
 
-        {labError}
+                              {labError}
 
-      </div>
+                            </div>
 
-    )}
+                          )}
 
-    <button
-      onClick={handleStartLab}
-      disabled={startingLab}
-      className="mt-4 rounded-2xl bg-primary-main px-8 py-4 font-semibold text-white transition hover:scale-[1.02] disabled:opacity-50"
-    >
-      {startingLab
-        ? 'Launching Container...'
-        : 'Start Interactive Lab'}
-    </button>
+                          <button
+                            onClick={handleStartLab}
+                            disabled={startingLab}
+                            className="mt-4 rounded-2xl bg-primary-main px-8 py-4 font-semibold text-white transition hover:scale-[1.02] disabled:opacity-50"
+                          >
+                            {startingLab
+                              ? 'Launching Container...'
+                              : 'Start Interactive Lab'}
+                          </button>
 
-  </div>
+                        </div>
 
-</section>
+                      </section>
                     ) : (
                       // ── Lab started – two‑column layout ──
                       <div className="grid h-[calc(100vh-14rem)] grid-cols-12 gap-6">

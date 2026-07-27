@@ -65,6 +65,17 @@ router.get('/', async (req, res, next) => {
 router.get('/:slug', async (req, res, next) => {
     const { slug } = req.params;
     try {
+        let userId = null;
+        const authHeader = req.headers.authorization;
+        if (authHeader?.startsWith('Bearer ')) {
+            try {
+                const payload = jsonwebtoken_1.default.verify(authHeader.slice(7), process.env.JWT_SECRET);
+                userId = payload.userId;
+            }
+            catch {
+                /* ignore invalid token for public lesson detail */
+            }
+        }
         const lesson = await (0, database_1.queryOne)('SELECT * FROM lessons WHERE slug = $1', [slug]);
         if (!lesson)
             return next((0, errorHandler_1.createError)('Lesson not found', 404, 'LESSON_NOT_FOUND'));
@@ -80,9 +91,15 @@ router.get('/:slug', async (req, res, next) => {
        FROM lesson_prerequisites lp
        JOIN lessons l2 ON l2.id = lp.prerequisite_lesson_id
        WHERE lp.lesson_id = $1`, [lesson.id]);
+        let progress = null;
+        if (userId) {
+            progress = await (0, database_1.queryOne)(`SELECT status, score FROM lesson_progress
+         WHERE user_id = $1 AND lesson_id = $2`, [userId, lesson.id]);
+        }
         const lessonData = {
             ...lesson,
             prerequisites: prereqs.map((p) => p.prerequisite_slug),
+            progress,
             content: contentMd.status === 'fulfilled' ? contentMd.value : undefined,
             quiz: quizJson.status === 'fulfilled' ? JSON.parse(quizJson.value) : undefined,
             scenarios: scenariosJson.status === 'fulfilled' ? JSON.parse(scenariosJson.value) : undefined,

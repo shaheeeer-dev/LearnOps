@@ -105,6 +105,22 @@ export interface LabStartResponse {
   message: string;
 }
 
+export interface ActiveLabSession {
+  success: boolean;
+  active: boolean;
+  session: {
+    sessionId: string;
+    containerId: string | null;
+    status: string;
+    startedAt: string;
+  } | null;
+}
+
+export interface ProfileUpdateResponse {
+  success: boolean;
+  user: User;
+}
+
 export interface ValidationResponse {
   success: boolean;
   passed: boolean;

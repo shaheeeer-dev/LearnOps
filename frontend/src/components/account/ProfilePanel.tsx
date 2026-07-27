@@ -1,15 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Save, User, Mail, FileText } from 'lucide-react';
+
+import { useAuth } from '@/contexts/auth-context';
+import { updateProfile } from '@/lib/api';
 
 import { SettingCard } from './SettingCard';
 import { SocialInput } from './SocialInput';
 
 export function ProfilePanel() {
-  const [fullName, setFullName] = useState('Muhammad Shaheer');
-  const [email] = useState('shaheer@example.com');
+  const { user, refreshUser } = useAuth();
+
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
   const [bio, setBio] = useState(
     'Software Engineering student passionate about Linux, DevOps and building production-ready systems.'
   );
@@ -17,15 +22,52 @@ export function ProfilePanel() {
   const [github, setGithub] = useState('');
   const [linkedin, setLinkedin] = useState('');
   const [website, setWebsite] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    if (!user) return;
+
+    setFullName(user.display_name || '');
+    setEmail(user.email || '');
+    setGithub(user.github_username ? `https://github.com/${user.github_username}` : '');
+  }, [user]);
+
+  async function handleSave() {
+    setSaving(true);
+    setMessage('');
+
+    try {
+      const githubUsername = github
+        ? github.replace(/^https?:\/\/(www\.)?github\.com\//i, '').split('/')[0].trim()
+        : null;
+
+      await updateProfile({
+        displayName: fullName.trim() || undefined,
+        githubUsername: githubUsername || null,
+      });
+
+      await refreshUser();
+      setMessage('Profile updated.');
+    } catch {
+      setMessage('Failed to save profile.');
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <SettingCard
       title="Profile Information"
       description="Manage your public profile and professional links."
       action={
-        <button className="inline-flex items-center gap-2 rounded-2xl bg-primary-main px-5 py-3 font-semibold text-white shadow-lg shadow-primary-main/20 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-primary-main/30">
+        <button
+          onClick={handleSave}
+          disabled={saving}
+          className="inline-flex items-center gap-2 rounded-2xl bg-primary-main px-5 py-3 font-semibold text-white shadow-lg shadow-primary-main/20 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-primary-main/30 disabled:opacity-60"
+        >
           <Save className="h-4 w-4" />
-          Save Changes
+          {saving ? 'Saving...' : 'Save Changes'}
         </button>
       }
     >
@@ -156,6 +198,12 @@ export function ProfilePanel() {
         </div>
 
       </div>
+
+      {message && (
+        <p className="mt-6 text-sm text-zinc-500">
+          {message}
+        </p>
+      )}
 
       {/* ------------------------------------------------ */}
       {/* TODO */}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { submitQuiz } from '@/lib/api';
 
 import { QuizProgress } from './QuizProgress';
 import { QuestionCard } from './QuestionCard';
@@ -24,7 +25,7 @@ interface QuizPanelProps {
   onComplete?: (score: number) => void;
 }
 
-export function QuizPanel({ quiz, onComplete }: QuizPanelProps) {
+export function QuizPanel({ slug, quiz, onComplete }: QuizPanelProps) {
   const questions = quiz.questions;
 
   const [current, setCurrent] = useState(0);
@@ -52,20 +53,30 @@ export function QuizPanel({ quiz, onComplete }: QuizPanelProps) {
     setAnswers(updated);
   }
 
-  function handleNext() {
+  async function handleNext() {
     if (!submitted) {
       setSubmitted(true);
       return;
     }
 
     if (current === questions.length - 1) {
-  setFinished(true);
+      const payload = Object.fromEntries(
+        questions
+          .map((question, index) => [question.id, answers[index]] as const)
+          .filter(([, answer]) => Boolean(answer))
+      );
 
+      try {
+        const result = await submitQuiz(slug, payload);
+        onComplete?.(result.score);
+      } catch {
+        onComplete?.(score);
+      } finally {
+        setFinished(true);
+      }
 
-  onComplete?.(score);
-
-  return;
-}
+      return;
+    }
     const next = current + 1;
 
     setCurrent(next);
@@ -94,12 +105,12 @@ export function QuizPanel({ quiz, onComplete }: QuizPanelProps) {
   }
 
   const correctAnswers = answers.filter(
-  (answer, index) => answer === questions[index].answer
-).length;
+    (answer, index) => answer === questions[index].answer
+  ).length;
 
-const score = Math.round(
-  (correctAnswers / questions.length) * 100
-);
+  const score = Math.round(
+    (correctAnswers / questions.length) * 100
+  );
 
   const passingScore = quiz.passingScore ?? 80;
 

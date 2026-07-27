@@ -22,6 +22,7 @@ interface Lesson {
 
 interface LessonWithMeta extends Lesson {
   prerequisites: string[];
+  progress?: { status: string; score: number | null } | null;
   content?: string;
   quiz?: unknown;
   scenarios?: unknown;
@@ -97,6 +98,17 @@ router.get('/:slug', async (req: Request, res: Response, next: NextFunction) => 
   const { slug } = req.params;
 
   try {
+    let userId: string | null = null;
+    const authHeader = req.headers.authorization;
+    if (authHeader?.startsWith('Bearer ')) {
+      try {
+        const payload = jwt.verify(authHeader.slice(7), process.env.JWT_SECRET!) as JwtPayload;
+        userId = payload.userId;
+      } catch {
+        /* ignore invalid token for public lesson detail */
+      }
+    }
+
     const lesson = await queryOne<Lesson>(
       'SELECT * FROM lessons WHERE slug = $1',
       [slug]
@@ -121,9 +133,19 @@ router.get('/:slug', async (req: Request, res: Response, next: NextFunction) => 
       [lesson.id]
     );
 
+    let progress = null;
+    if (userId) {
+      progress = await queryOne<{ status: string; score: number | null }>(
+        `SELECT status, score FROM lesson_progress
+         WHERE user_id = $1 AND lesson_id = $2`,
+        [userId, lesson.id]
+      );
+    }
+
     const lessonData: LessonWithMeta = {
       ...lesson,
       prerequisites: prereqs.map((p) => p.prerequisite_slug),
+      progress,
       content: contentMd.status === 'fulfilled' ? contentMd.value : undefined,
       quiz: quizJson.status === 'fulfilled' ? JSON.parse(quizJson.value) : undefined,
       scenarios: scenariosJson.status === 'fulfilled' ? JSON.parse(scenariosJson.value) : undefined,

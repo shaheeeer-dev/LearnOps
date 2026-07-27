@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   XCircle,
   AlertTriangle,
+  Terminal,
 } from 'lucide-react';
 
 import type { ValidationTask } from '@/lib/types';
@@ -24,51 +25,67 @@ export function ValidationPanel({
   return (
     <div className="space-y-5">
 
-      {/* Summary */}
+      {/* ================================================= */}
+      {/* Validation Summary */}
+      {/* ================================================= */}
 
       <div
-        className={`rounded-2xl border p-5
-
-        ${
+        className={`overflow-hidden rounded-3xl border shadow-sm transition-all duration-300 ${
           passed
-            ? 'border-emerald-700 bg-emerald-500/10'
-            : 'border-amber-700 bg-amber-500/10'
+            ? 'border-emerald-200 bg-emerald-50'
+            : 'border-amber-200 bg-amber-50'
         }`}
       >
-        <div className="flex items-center gap-3">
 
-          {passed ? (
-            <CheckCircle2
-              size={26}
-              className="text-emerald-400"
-            />
-          ) : (
-            <AlertTriangle
-              size={26}
-              className="text-amber-400"
-            />
-          )}
+        <div className="flex items-center gap-4 p-6">
+
+          <div
+            className={`flex h-14 w-14 items-center justify-center rounded-2xl ${
+              passed
+                ? 'bg-emerald-100'
+                : 'bg-amber-100'
+            }`}
+          >
+
+            {passed ? (
+              <CheckCircle2
+                className="h-7 w-7 text-emerald-600"
+              />
+            ) : (
+              <AlertTriangle
+                className="h-7 w-7 text-amber-600"
+              />
+            )}
+
+          </div>
 
           <div>
 
-            <h3 className="font-semibold text-white">
+            <h3 className="text-lg font-semibold text-zinc-900">
+
               {passed
-                ? 'Lab Completed'
+                ? 'Lab Completed Successfully'
                 : 'Validation Failed'}
+
             </h3>
 
-            <p className="text-sm text-zinc-400">
+            <p className="mt-1 text-sm text-zinc-600">
+
               {passed
-                ? 'All required tasks were completed successfully.'
-                : 'Some tasks still need attention.'}
+                ? 'Excellent! Every required validation passed successfully.'
+                : 'Some required tasks are still incomplete. Review the checks below.'}
+
             </p>
 
           </div>
 
         </div>
+
       </div>
 
-      {/* Individual Tasks */}
+      {/* ================================================= */}
+      {/* Individual Validation Tasks */}
+      {/* ================================================= */}
 
       <div className="space-y-3">
 
@@ -76,35 +93,42 @@ export function ValidationPanel({
 
           <div
             key={task.id}
-            className={`rounded-xl border p-4
-
-            ${
+            className={`rounded-2xl border bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md ${
               task.passed
-                ? 'border-emerald-800 bg-emerald-500/5'
-                : 'border-red-800 bg-red-500/5'
+                ? 'border-l-4 border-l-emerald-500 border-zinc-200'
+                : 'border-l-4 border-l-rose-500 border-zinc-200'
             }`}
           >
-            <div className="flex items-start gap-3">
 
-              {task.passed ? (
-                <CheckCircle2
-                  size={20}
-                  className="mt-0.5 text-emerald-400"
-                />
-              ) : (
-                <XCircle
-                  size={20}
-                  className="mt-0.5 text-red-400"
-                />
-              )}
+            <div className="flex items-start gap-4">
 
-              <div>
+              <div
+                className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                  task.passed
+                    ? 'bg-emerald-100'
+                    : 'bg-rose-100'
+                }`}
+              >
 
-                <h4 className="font-medium text-white">
+                {task.passed ? (
+                  <CheckCircle2
+                    className="h-5 w-5 text-emerald-600"
+                  />
+                ) : (
+                  <XCircle
+                    className="h-5 w-5 text-rose-600"
+                  />
+                )}
+
+              </div>
+
+              <div className="flex-1">
+
+                <h4 className="font-semibold text-zinc-900">
                   {task.description}
                 </h4>
 
-                <p className="mt-1 text-sm text-zinc-400">
+                <p className="mt-1 text-sm leading-6 text-zinc-600">
                   {task.message}
                 </p>
 
@@ -117,20 +141,53 @@ export function ValidationPanel({
         ))}
 
       </div>
+            {/* ================================================= */}
+      {/* Validation Logs */}
+      {/* ================================================= */}
 
-      {/* Raw Output */}
+      <details className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
 
-      <details className="rounded-xl border border-zinc-800 bg-zinc-900">
+        <summary className="flex cursor-pointer items-center gap-3 px-6 py-5 font-medium text-zinc-800 transition hover:bg-zinc-50">
 
-        <summary className="cursor-pointer px-5 py-4 text-sm font-medium text-zinc-300">
-          Show Validation Logs
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-900">
+
+            <Terminal className="h-5 w-5 text-white" />
+
+          </div>
+
+          <div>
+
+            <p className="font-semibold">
+              Validation Logs
+            </p>
+
+            <p className="text-sm font-normal text-zinc-500">
+              View the raw output generated during validation.
+            </p>
+
+          </div>
+
         </summary>
 
-        <pre className="overflow-auto border-t border-zinc-800 p-5 text-xs text-zinc-400">
-          {output}
-        </pre>
+        <div className="border-t border-zinc-200 bg-zinc-950">
+
+          <pre className="overflow-auto p-6 text-xs leading-6 text-zinc-300">
+            {output}
+          </pre>
+
+        </div>
 
       </details>
+
+      {/* TODO:
+          Future Improvements
+
+          - Highlight failed commands inside logs.
+          - Auto-scroll to first failed validation.
+          - Display execution time.
+          - Show earned XP after successful validation.
+          - Add "Copy Logs" button.
+      */}
 
     </div>
   );

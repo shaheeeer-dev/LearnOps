@@ -197,6 +197,39 @@ router.get('/me', requireAuth, async (req: Request, res: Response, next: NextFun
 });
 
 /**
+ * PATCH /api/auth/me
+ * Update the current user's profile fields.
+ */
+router.patch('/me', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+  const { displayName, githubUsername } = req.body as {
+    displayName?: string;
+    githubUsername?: string | null;
+  };
+
+  try {
+    const current = await queryOne<DbUser>(
+      'SELECT id FROM users WHERE id = $1',
+      [req.user!.userId]
+    );
+
+    if (!current) return next(createError('User not found', 404, 'NOT_FOUND'));
+
+    const [updated] = await query<DbUser>(
+      `UPDATE users
+       SET display_name = COALESCE($1, display_name),
+           github_username = COALESCE($2, github_username)
+       WHERE id = $3
+       RETURNING id, email, github_id, github_username, github_avatar, display_name, created_at`,
+      [displayName ?? null, githubUsername ?? null, req.user!.userId]
+    );
+
+    res.json({ success: true, user: sanitizeUser(updated) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
  * POST /api/auth/logout
  * Revokes the GitHub token from Redis
  */

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 
@@ -21,13 +21,13 @@ import { AboutPanel } from '@/components/account/AboutPanel';
 
 type Tab = 'profile' | 'notifications' | 'security' | 'about';
 
-export default function AccountPage() {
-const searchParams = useSearchParams();
+function AccountPageContent() {
+  const searchParams = useSearchParams();
 
-const initialTab =
-  (searchParams.get('tab') as Tab) ?? 'profile';
+  const initialTab =
+    (searchParams.get('tab') as Tab) ?? 'profile';
 
-const [activeTab, setActiveTab] = useState<Tab>(initialTab);
+  const [activeTab, setActiveTab] = useState<Tab>(initialTab);
   const tabs = [
     {
       id: 'profile',
@@ -138,19 +138,17 @@ const [activeTab, setActiveTab] = useState<Tab>(initialTab);
                     )}
 
                     <Icon
-                      className={`relative z-10 h-5 w-5 ${
-                        activeTab === tab.id
+                      className={`relative z-10 h-5 w-5 ${activeTab === tab.id
                           ? 'text-white'
                           : 'text-zinc-500'
-                      }`}
+                        }`}
                     />
 
                     <span
-                      className={`relative z-10 ${
-                        activeTab === tab.id
+                      className={`relative z-10 ${activeTab === tab.id
                           ? 'text-white'
                           : 'text-zinc-700'
-                      }`}
+                        }`}
                     >
                       {tab.label}
                     </span>
@@ -227,5 +225,13 @@ const [activeTab, setActiveTab] = useState<Tab>(initialTab);
       </div>
 
     </AuthGuard>
+  );
+}
+
+export default function AccountPage() {
+  return (
+    <Suspense fallback={null}>
+      <AccountPageContent />
+    </Suspense>
   );
 }

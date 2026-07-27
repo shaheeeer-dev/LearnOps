@@ -1,9 +1,11 @@
 import axios from 'axios';
 import type {
+  ActiveLabSession,
   LabStartResponse,
   Lesson,
   ProgressItem,
   ProgressSummary,
+  ProfileUpdateResponse,
   QuizResult,
   User,
   ValidationResponse,
@@ -79,6 +81,11 @@ export async function fetchLesson(slug: string) {
   return data.lesson;
 }
 
+export async function fetchActiveLab(lessonSlug: string) {
+  const { data } = await api.get<ActiveLabSession>(`/labs/active/${lessonSlug}`);
+  return data;
+}
+
 export async function checkPrerequisites(slug: string) {
   const { data } = await api.get<{
     success: boolean;
@@ -117,6 +124,14 @@ export async function stopLab(sessionId: string) {
 export async function submitQuiz(slug: string, answers: Record<string, string>) {
   const { data } = await api.post<QuizResult>(`/progress/${slug}/quiz`, { answers });
   return data;
+}
+
+export async function updateProfile(input: {
+  displayName?: string;
+  githubUsername?: string | null;
+}) {
+  const { data } = await api.patch<ProfileUpdateResponse>('/auth/me', input);
+  return data.user;
 }
 
 export function getGitHubLoginUrl() {
