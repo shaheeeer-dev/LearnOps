@@ -1,6 +1,6 @@
 'use client';
 
-import { Camera, Pencil } from 'lucide-react';
+import { Camera, Pencil, User } from 'lucide-react';
 
 export function AccountHero() {
   return (
@@ -24,9 +24,12 @@ export function AccountHero() {
                 Replace with user's avatar from backend.
             */}
 
-            <div className="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-primary-main to-violet-500 text-3xl font-bold text-white shadow-lg">
-              S
-            </div>
+            <div className="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-primary-main to-violet-600 shadow-xl shadow-primary-main/20 ring-4 ring-white">
+  <User
+    className="h-11 w-11 text-white"
+    strokeWidth={2.1}
+  />
+</div>
 
             <button
               className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border border-white bg-white shadow-md transition hover:scale-105"

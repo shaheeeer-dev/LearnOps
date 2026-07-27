@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 
 import {
@@ -21,8 +22,12 @@ import { AboutPanel } from '@/components/account/AboutPanel';
 type Tab = 'profile' | 'notifications' | 'security' | 'about';
 
 export default function AccountPage() {
-  const [activeTab, setActiveTab] = useState<Tab>('profile');
+const searchParams = useSearchParams();
 
+const initialTab =
+  (searchParams.get('tab') as Tab) ?? 'profile';
+
+const [activeTab, setActiveTab] = useState<Tab>(initialTab);
   const tabs = [
     {
       id: 'profile',

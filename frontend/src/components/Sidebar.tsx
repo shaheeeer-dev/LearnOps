@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import {
-  Home,
+  User,
   BookOpen,
   ChartNoAxesColumn,
   Trophy,
@@ -99,31 +99,41 @@ export function Sidebar() {
 
       {/* Profile */}
 
-      <div className="border-b border-zinc-800 px-4 py-6">
+      <div className="border-b border-zinc-800 p-2">
 
-        <div className="flex items-center gap-3 overflow-hidden">
+        <Link
+          href="/settings?tab=profile"
+          className="group flex items-center rounded-xl p-2 transition hover:bg-zinc-800"
+        >
 
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-main font-bold text-white">
-            {avatarLetter}
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary-main to-violet-600 shadow-lg shadow-primary-main/20">
+
+            <User
+              className="h-5 w-5 text-white"
+              strokeWidth={2.2}
+            />
+
           </div>
 
           <div
-            className={`transition-all duration-200 ${
+            className={`ml-3 min-w-0 transition-all duration-300 ${
               expanded
-                ? 'opacity-100'
-                : 'pointer-events-none opacity-0'
+                ? 'translate-x-0 opacity-100'
+                : '-translate-x-2 opacity-0 pointer-events-none'
             }`}
           >
-            <p className="whitespace-nowrap font-medium text-white">
+
+            <p className="truncate font-semibold text-white">
               {displayName}
             </p>
 
-            <p className="whitespace-nowrap text-xs text-zinc-500">
+            <p className="truncate text-xs text-zinc-500">
               DevOps Learner
             </p>
+
           </div>
 
-        </div>
+        </Link>
 
       </div>
 
