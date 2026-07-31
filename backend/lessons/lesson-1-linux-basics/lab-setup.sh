@@ -10,62 +10,49 @@ echo "Setting up Linux Basics lab environment..."
 useradd -m -s /bin/bash developer 2>/dev/null || true
 groupadd -f devteam
 
-# Create directory structure for tasks
+# Create workspace
+mkdir -p /home/learner/workspace
 mkdir -p /home/learner/workspace/practice
-mkdir -p /home/learner/workspace/logs
-mkdir -p /var/log/myapp 2>/dev/null || true
 
 # Create sample files
 cat > /home/learner/workspace/practice/notes.txt << 'EOF'
-DevOps Learning Notes
-=====================
-Topic: Linux Basics
+Linux Basics Notes
+==================
 
-Key concepts:
-- Filesystem hierarchy
-- Navigation commands
+Topics:
+- Linux filesystem
+- Navigation
 - File operations
-- Log analysis
+- Search commands
+- Working with logs
 
-Remember: /var/log is where all logs live!
+Practice using Linux commands to complete the lab.
 EOF
 
 cat > /home/learner/workspace/practice/errors.log << 'EOF'
-2026-07-16 10:00:01 INFO  Application started
-2026-07-16 10:01:15 ERROR Database connection failed: timeout after 30s
-2026-07-16 10:01:20 ERROR Retrying database connection (attempt 1/3)
-2026-07-16 10:01:25 ERROR Retrying database connection (attempt 2/3)
-2026-07-16 10:01:30 ERROR Retrying database connection (attempt 3/3)
-2026-07-16 10:01:35 FATAL Cannot connect to database. Shutting down.
-2026-07-16 10:02:00 INFO  Application restarted
-2026-07-16 10:02:05 DEBUG Loading configuration from /etc/myapp/config.yaml
-2026-07-16 10:02:06 INFO  Configuration loaded successfully
-2026-07-16 10:02:07 INFO  Server listening on port 8080
+2026-07-16 10:00:01 INFO Application started
+2026-07-16 10:01:15 ERROR Database connection failed
+2026-07-16 10:01:20 ERROR Retrying database connection
+2026-07-16 10:01:25 WARNING Slow response detected
+2026-07-16 10:01:30 ERROR User authentication failed
+2026-07-16 10:01:35 INFO Service restarted
+2026-07-16 10:02:00 DEBUG Loading configuration
+2026-07-16 10:02:05 ERROR Disk usage exceeded threshold
+2026-07-16 10:02:10 INFO Server listening on port 8080
 EOF
 
-cat > /home/learner/workspace/practice/config.yaml << 'EOF'
-app:
-  name: myapp
-  port: 8080
-  debug: false
+# Create sample log files in /var/log for find task
+mkdir -p /var/log/demo
 
-database:
-  host: localhost
-  port: 5432
-  name: production_db
-  max_connections: 100
+touch /var/log/demo/application.log
+touch /var/log/demo/nginx.log
+touch /var/log/demo/system.log
+touch /var/log/demo/auth.log
 
-logging:
-  level: info
-  file: /var/log/myapp/app.log
-EOF
-
-# Create some more files for find tasks
-mkdir -p /home/learner/workspace/project/src
-mkdir -p /home/learner/workspace/project/docs
-touch /home/learner/workspace/project/src/main.py
-touch /home/learner/workspace/project/src/utils.py
-touch /home/learner/workspace/project/docs/README.md
+echo "Application started successfully" > /var/log/demo/application.log
+echo "Nginx access log" > /var/log/demo/nginx.log
+echo "System log" > /var/log/demo/system.log
+echo "Authentication log" > /var/log/demo/auth.log
 
 # Set proper ownership
 chown -R learner:learner /home/learner/workspace
@@ -73,8 +60,8 @@ chown -R learner:learner /home/learner/workspace
 echo "Lab setup complete. Files ready in /home/learner/workspace/"
 echo ""
 echo "Your tasks:"
-echo "1. Navigate to /home/learner/workspace/practice"
-echo "2. Create a directory: /home/learner/workspace/myproject/src"
-echo "3. Copy notes.txt to /home/learner/workspace/myproject/"
-echo "4. Find all .log files in /home/learner/workspace"
-echo "5. Search for 'ERROR' in errors.log and count the matches"
+echo "1. Navigate to /var/log and list its contents"
+echo "2. Create a directory structure: ~/workspace/project/src and ~/workspace/project/docs"
+echo "3. Create a file, write content to it, and copy it to another location"
+echo "4. Find all .log files in /var/log"
+echo "5. Search for the word 'error' in /home/learner/workspace/practice/errors.log (case-insensitive)"

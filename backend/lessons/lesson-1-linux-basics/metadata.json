@@ -18,6 +18,6 @@
     "Create a directory structure: ~/workspace/project/src and ~/workspace/project/docs",
     "Create a file, write content to it, and copy it to another location",
     "Find all .log files in /var/log",
-    "Search for the word 'error' in /var/log/syslog (case-insensitive)"
+    "Search for the word 'error' in /home/learner/workspace/practice/errors.log (case-insensitive)"
   ]
 }

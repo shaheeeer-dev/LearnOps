@@ -20,41 +20,46 @@ check_task() {
   fi
 }
 
-# ─── Task 1: myproject/src directory exists ────────────────────────────────────
-if [ -d "/home/learner/workspace/myproject/src" ]; then
-  check_task "T1" "Create /home/learner/workspace/myproject/src directory" 0 "Directory exists"
+# ─── Task 1: /var/log exists ──────────────────────────────────────────────────
+if [ -d "/var/log" ]; then
+  check_task "T1" "Navigate to /var/log and list its contents" 0 "/var/log is available"
 else
-  check_task "T1" "Create /home/learner/workspace/myproject/src directory" 1 "Directory not found at /home/learner/workspace/myproject/src"
+  check_task "T1" "Navigate to /var/log and list its contents" 1 "/var/log does not exist"
 fi
 
-# ─── Task 2: notes.txt was copied to myproject ────────────────────────────────
-if [ -f "/home/learner/workspace/myproject/notes.txt" ]; then
-  check_task "T2" "Copy notes.txt to /home/learner/workspace/myproject/" 0 "File found"
+# ─── Task 2: project/src directory exists ─────────────────────────────────────
+if [ -d "/home/learner/workspace/project/src" ] && \
+   [ -d "/home/learner/workspace/project/docs" ]; then
+  check_task "T2" "Create ~/workspace/project/src and ~/workspace/project/docs" 0 "Directory structure exists"
 else
-  check_task "T2" "Copy notes.txt to /home/learner/workspace/myproject/" 1 "notes.txt not found in /home/learner/workspace/myproject/"
+  check_task "T2" "Create ~/workspace/project/src and ~/workspace/project/docs" 1 "Required directories not found"
 fi
 
-# ─── Task 3: Original notes.txt still exists (was copied, not moved) ──────────
-if [ -f "/home/learner/workspace/practice/notes.txt" ]; then
-  check_task "T3" "Original notes.txt still exists in practice/ (use cp, not mv)" 0 "Original preserved"
+# ─── Task 3: New file created and copied ──────────────────────────────────────
+TXT_FILES=$(find /home/learner/workspace/project -type f 2>/dev/null | wc -l)
+
+if [ "$TXT_FILES" -ge 2 ]; then
+  check_task "T3" "Create a file, write content to it, and copy it" 0 "Multiple files found"
 else
-  check_task "T3" "Original notes.txt still exists in practice/ (use cp, not mv)" 1 "Original was removed — use cp to copy, not mv to move"
+  check_task "T3" "Create a file, write content to it, and copy it" 1 "Expected copied files not found"
 fi
 
-# ─── Task 4: errors.log contains ERROR lines ──────────────────────────────────
-ERROR_COUNT=$(grep -c "ERROR" /home/learner/workspace/practice/errors.log 2>/dev/null || echo "0")
-if [ "$ERROR_COUNT" -gt "0" ]; then
-  check_task "T4" "Verify you can find ERROR lines in errors.log (grep used)" 0 "Found ${ERROR_COUNT} ERROR lines"
+# ─── Task 4: Log files available ──────────────────────────────────────────────
+LOG_COUNT=$(find /var/log -type f -name "*.log" 2>/dev/null | wc -l)
+
+if [ "$LOG_COUNT" -gt 0 ]; then
+  check_task "T4" "Find all .log files in /var/log" 0 "Found ${LOG_COUNT} log files"
 else
-  check_task "T4" "Verify you can find ERROR lines in errors.log" 1 "Could not find ERROR lines — try: grep ERROR errors.log"
+  check_task "T4" "Find all .log files in /var/log" 1 "No log files found"
 fi
 
-# ─── Task 5: Additional file was created (any new file in workspace) ──────────
-NEW_FILES=$(find /home/learner/workspace -name "*.txt" -newer /home/learner/workspace/practice/notes.txt 2>/dev/null | wc -l)
-if [ "$NEW_FILES" -gt "0" ] || [ -d "/home/learner/workspace/myproject" ]; then
-  check_task "T5" "Created new files or directories in the workspace" 0 "New content found in workspace"
+# ─── Task 5: errors.log contains 'error' ──────────────────────────────────────
+ERROR_COUNT=$(grep -ic "error" /home/learner/workspace/practice/errors.log 2>/dev/null || echo "0")
+
+if [ "$ERROR_COUNT" -gt 0 ]; then
+  check_task "T5" "Search for the word 'error' in /home/learner/workspace/practice/errors.log (case-insensitive)" 0 "Found ${ERROR_COUNT} matching lines"
 else
-  check_task "T5" "Created new files or directories in the workspace" 1 "No new files detected — try creating files with touch"
+  check_task "T5" "Search for the word 'error' in /home/learner/workspace/practice/errors.log (case-insensitive)" 1 "No matching lines found"
 fi
 
 # ─── Summary ──────────────────────────────────────────────────────────────────
