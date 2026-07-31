@@ -15,9 +15,7 @@ export function ProfilePanel() {
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
-  const [bio, setBio] = useState(
-    'Software Engineering student passionate about Linux, DevOps and building production-ready systems.'
-  );
+  const [bio, setBio] = useState('');
 
   const [github, setGithub] = useState('');
   const [linkedin, setLinkedin] = useState('');
@@ -30,7 +28,10 @@ export function ProfilePanel() {
 
     setFullName(user.display_name || '');
     setEmail(user.email || '');
+    setBio(user.bio || '');
     setGithub(user.github_username ? `https://github.com/${user.github_username}` : '');
+    setLinkedin(user.linkedin_url || '');
+    setWebsite(user.website_url || '');
   }, [user]);
 
   async function handleSave() {
@@ -45,6 +46,9 @@ export function ProfilePanel() {
       await updateProfile({
         displayName: fullName.trim() || undefined,
         githubUsername: githubUsername || null,
+        bio: bio.trim() || null,
+        linkedinUrl: linkedin.trim() || null,
+        websiteUrl: website.trim() || null,
       });
 
       await refreshUser();
