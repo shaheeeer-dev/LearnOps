@@ -5,6 +5,9 @@ export interface User {
   github_username?: string | null;
   github_avatar?: string | null;
   display_name?: string | null;
+  bio?: string | null;
+  linkedin_url?: string | null;
+  website_url?: string | null;
   created_at?: string;
 }
 
@@ -119,6 +122,21 @@ export interface ActiveLabSession {
 export interface ProfileUpdateResponse {
   success: boolean;
   user: User;
+}
+
+export interface NotificationPreferences {
+  user_id: string;
+  weekly_summary: boolean;
+  achievement_emails: boolean;
+  new_courses: boolean;
+  product_updates: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface NotificationPreferencesResponse {
+  success: boolean;
+  preferences: NotificationPreferences;
 }
 
 export interface ValidationResponse {

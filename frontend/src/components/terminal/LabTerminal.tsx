@@ -18,6 +18,11 @@ interface Props {
   lessonSlug: string;
   sessionId: string | null;
   containerId: string | null;
+  // Whether this terminal's tab is currently the visible one. The component
+  // stays mounted while a lab session is active (parent just toggles CSS
+  // visibility), so this tells us when to re-fit + tell the backend our
+  // real size again after being hidden.
+  active?: boolean;
   onLabComplete: () => void;
   onSessionEnd: () => void;
 }
@@ -26,11 +31,14 @@ export function LabTerminal({
   lessonSlug,
   sessionId,
   containerId,
+  active = true,
   onLabComplete,
   onSessionEnd,
 }: Props) {
   const terminalRef = useRef<HTMLDivElement>(null);
   const socketRef = useRef<Socket | null>(null);
+  const termRef = useRef<Terminal | null>(null);
+  const fitAddonRef = useRef<FitAddon | null>(null);
 
   const [validating, setValidating] = useState(false);
   const [tasks, setTasks] = useState<ValidationTask[]>([]);
@@ -57,6 +65,9 @@ export function LabTerminal({
     term.loadAddon(fitAddon);
     term.open(terminalRef.current);
 
+    termRef.current = term;
+    fitAddonRef.current = fitAddon;
+
     const doFit = () => {
       try {
         fitAddon.fit();
@@ -65,8 +76,12 @@ export function LabTerminal({
       }
     };
 
-    // Delay initial fit so container layout is mounted and sized
-    setTimeout(doFit, 50);
+    // Wait for the browser to actually paint the container at its real
+    // size before fitting, instead of guessing a fixed delay (the old
+    // setTimeout(doFit, 50) could fire before layout — e.g. backdrop-blur
+    // panels/animations — had settled, so xterm computed cols/rows against
+    // a stale size and drifted from what the backend PTY was told).
+    requestAnimationFrame(() => requestAnimationFrame(doFit));
 
     // Socket connection
     const socket = io(process.env.NEXT_PUBLIC_WS_URL || 'http://localhost:3000', {
@@ -140,8 +155,37 @@ export function LabTerminal({
       socket.emit('leave-lab', { sessionId });
       socket.disconnect();
       term.dispose();
+      termRef.current = null;
+      fitAddonRef.current = null;
     };
   }, [sessionId, containerId, lessonSlug, onSessionEnd]);
+
+  // Re-fit and tell the backend our real terminal size whenever this tab
+  // becomes the visible one again. The component now stays mounted across
+  // tab switches (see lessons/[slug]/page.tsx), so the xterm instance and
+  // socket survive — but the container was `display: none` while hidden,
+  // so its size needs to be recomputed once it's actually on screen again.
+  useEffect(() => {
+    if (!active) return;
+    const term = termRef.current;
+    const fitAddon = fitAddonRef.current;
+    const socket = socketRef.current;
+    if (!term || !fitAddon || !socket || !sessionId) return;
+
+    requestAnimationFrame(() => {
+      try {
+        fitAddon.fit();
+      } catch {
+        /* ignore */
+      }
+      socket.emit('resize', {
+        sessionId,
+        containerId,
+        cols: term.cols || 80,
+        rows: term.rows || 24,
+      });
+    });
+  }, [active, sessionId, containerId]);
 
   async function handleValidate() {
     if (!sessionId) return;

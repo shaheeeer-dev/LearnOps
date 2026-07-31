@@ -5,6 +5,8 @@ import type {
   Lesson,
   ProgressItem,
   ProgressSummary,
+  NotificationPreferences,
+  NotificationPreferencesResponse,
   ProfileUpdateResponse,
   QuizResult,
   User,
@@ -129,9 +131,22 @@ export async function submitQuiz(slug: string, answers: Record<string, string>) 
 export async function updateProfile(input: {
   displayName?: string;
   githubUsername?: string | null;
+  bio?: string | null;
+  linkedinUrl?: string | null;
+  websiteUrl?: string | null;
 }) {
   const { data } = await api.patch<ProfileUpdateResponse>('/auth/me', input);
   return data.user;
+}
+
+export async function fetchNotificationPreferences() {
+  const { data } = await api.get<NotificationPreferencesResponse>('/auth/preferences');
+  return data.preferences;
+}
+
+export async function updateNotificationPreferences(input: Partial<NotificationPreferences>) {
+  const { data } = await api.patch<NotificationPreferencesResponse>('/auth/preferences', input);
+  return data.preferences;
 }
 
 export function getGitHubLoginUrl() {

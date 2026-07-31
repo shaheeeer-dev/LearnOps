@@ -24,6 +24,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     file \
     sudo \
     passwd \
+    ncurses-term \
     && rm -rf /var/lib/apt/lists/*
 
 # Create non-root learner user with passwordless sudo for lab tasks

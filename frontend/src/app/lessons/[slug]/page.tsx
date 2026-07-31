@@ -191,117 +191,128 @@ export default function LessonPage() {
                   />
                 )}
 
-                {tab === 'lab' && !locked && (
+                {tab === 'lab' && !locked && !sessionId && (
                   <div className="space-y-8">
-                    {!sessionId ? (
-                      // ── Lab NOT started – original start UI ──
-                      <section className="overflow-hidden rounded-[32px] border border-white/20 bg-white/60 shadow-xl backdrop-blur-3xl">
+                    {/* ── Lab NOT started – start UI ── */}
+                    <section className="overflow-hidden rounded-[32px] border border-white/20 bg-white/60 shadow-xl backdrop-blur-3xl">
 
-                        <div className="border-b border-zinc-200/70 px-8 py-6">
+                      <div className="border-b border-zinc-200/70 px-8 py-6">
 
-                          <h3 className="text-2xl font-bold text-zinc-900">
-                            Lab Objectives
-                          </h3>
+                        <h3 className="text-2xl font-bold text-zinc-900">
+                          Lab Objectives
+                        </h3>
 
-                          <p className="mt-2 text-zinc-600">
-                            Finish every objective before validating your solution.
-                          </p>
+                        <p className="mt-2 text-zinc-600">
+                          Finish every objective before validating your solution.
+                        </p>
 
-                        </div>
-
-                        <div className="space-y-4 p-8">
-
-                          {labTasks.length > 0 ? (
-
-                            labTasks.map((task) => (
-
-                              <div
-                                key={task}
-                                className="flex items-start gap-4 rounded-2xl border border-zinc-200 bg-white/70 p-5 backdrop-blur-xl"
-                              >
-
-                                <div className="mt-1 h-5 w-5 rounded-md border-2 border-primary-main" />
-
-                                <p className="text-sm leading-7 text-zinc-700">
-                                  {task}
-                                </p>
-
-                              </div>
-
-                            ))
-
-                          ) : (
-
-                            <div className="rounded-2xl border border-dashed border-zinc-300 bg-white/60 p-8 text-center text-zinc-500">
-
-                              No lab tasks found.
-
-                            </div>
-
-                          )}
-
-                          {labError && (
-
-                            <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-600">
-
-                              {labError}
-
-                            </div>
-
-                          )}
-
-                          <button
-                            onClick={handleStartLab}
-                            disabled={startingLab}
-                            className="mt-4 rounded-2xl bg-primary-main px-8 py-4 font-semibold text-white transition hover:scale-[1.02] disabled:opacity-50"
-                          >
-                            {startingLab
-                              ? 'Launching Container...'
-                              : 'Start Interactive Lab'}
-                          </button>
-
-                        </div>
-
-                      </section>
-                    ) : (
-                      // ── Lab started – two‑column layout ──
-                      <div className="grid h-[calc(100vh-14rem)] grid-cols-12 gap-6">
-                        {/* Left – Lab Tasks */}
-                        <section className="col-span-4 overflow-hidden rounded-[28px] border border-white/20 bg-white/60 shadow-xl backdrop-blur-3xl">
-                          <h3 className="mb-4 text-lg font-semibold text-zinc-900">
-                            Lab Tasks
-                          </h3>
-                          {labTasks.length > 0 ? (
-                            <ul className="space-y-3">
-                              {labTasks.map((task, i) => (
-                                <li key={i} className="rounded-lg bg-zinc-50 p-3 text-sm text-zinc-700">
-                                  {task}
-                                </li>
-                              ))}
-                            </ul>
-                          ) : (
-                            <p className="text-zinc-500">No tasks defined for this lab.</p>
-                          )}
-                        </section>
-
-                        {/* Right – Terminal */}
-                        <section className="col-span-8 overflow-hidden rounded-[28px] border border-white/20 bg-white/50 shadow-xl backdrop-blur-3xl">
-                          <LabTerminal
-                            lessonSlug={slug}
-                            sessionId={sessionId}
-                            containerId={containerId}
-                            onLabComplete={() => {
-                              setLabPassed(true);
-                              // TODO:
-                              // Replace with backend score
-                              // setLabPassed(score >= 80);
-                              handleLabComplete();
-                            }}
-                            onSessionEnd={handleSessionEnd}
-                          />
-                        </section>
                       </div>
-                    )}
+
+                      <div className="space-y-4 p-8">
+
+                        {labTasks.length > 0 ? (
+
+                          labTasks.map((task) => (
+
+                            <div
+                              key={task}
+                              className="flex items-start gap-4 rounded-2xl border border-zinc-200 bg-white/70 p-5 backdrop-blur-xl"
+                            >
+
+                              <div className="mt-1 h-5 w-5 rounded-md border-2 border-primary-main" />
+
+                              <p className="text-sm leading-7 text-zinc-700">
+                                {task}
+                              </p>
+
+                            </div>
+
+                          ))
+
+                        ) : (
+
+                          <div className="rounded-2xl border border-dashed border-zinc-300 bg-white/60 p-8 text-center text-zinc-500">
+
+                            No lab tasks found.
+
+                          </div>
+
+                        )}
+
+                        {labError && (
+
+                          <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-600">
+
+                            {labError}
+
+                          </div>
+
+                        )}
+
+                        <button
+                          onClick={handleStartLab}
+                          disabled={startingLab}
+                          className="mt-4 rounded-2xl bg-primary-main px-8 py-4 font-semibold text-white transition hover:scale-[1.02] disabled:opacity-50"
+                        >
+                          {startingLab
+                            ? 'Launching Container...'
+                            : 'Start Interactive Lab'}
+                        </button>
+
+                      </div>
+
+                    </section>
+                  </div>
+                )}
+
+                {/*
+                  IMPORTANT: this block is NOT gated on `tab === 'lab'` anymore.
+                  It stays mounted for the entire time a lab session is active —
+                  switching tabs only toggles visibility via the `hidden` class.
+                  Previously this whole tree unmounted when you left the Lab tab,
+                  which destroyed the xterm instance + socket every time and
+                  recreated them on return, causing the wrapping/overlap bug
+                  (fresh terminal state vs. the shell's PTY, which doesn't reset).
+                */}
+                {!locked && sessionId && (
+                  <div className={tab === 'lab' ? 'space-y-8' : 'hidden'}>
+                    <div className="grid h-[calc(100vh-14rem)] grid-cols-12 gap-6">
+                      {/* Left – Lab Tasks */}
+                      <section className="col-span-4 overflow-hidden rounded-[28px] border border-white/20 bg-white/60 shadow-xl backdrop-blur-3xl">
+                        <h3 className="mb-4 text-lg font-semibold text-zinc-900">
+                          Lab Tasks
+                        </h3>
+                        {labTasks.length > 0 ? (
+                          <ul className="space-y-3">
+                            {labTasks.map((task, i) => (
+                              <li key={i} className="rounded-lg bg-zinc-50 p-3 text-sm text-zinc-700">
+                                {task}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="text-zinc-500">No tasks defined for this lab.</p>
+                        )}
+                      </section>
+
+                      {/* Right – Terminal */}
+                      <section className="col-span-8 overflow-hidden rounded-[28px] border border-white/20 bg-white/50 shadow-xl backdrop-blur-3xl">
+                        <LabTerminal
+                          lessonSlug={slug}
+                          sessionId={sessionId}
+                          containerId={containerId}
+                          active={tab === 'lab'}
+                          onLabComplete={() => {
+                            setLabPassed(true);
+                            // TODO:
+                            // Replace with backend score
+                            // setLabPassed(score >= 80);
+                            handleLabComplete();
+                          }}
+                          onSessionEnd={handleSessionEnd}
+                        />
+                      </section>
+                    </div>
                   </div>
                 )}
 

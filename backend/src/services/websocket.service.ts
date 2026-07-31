@@ -10,6 +10,28 @@ const docker = new Docker({ socketPath: '/var/run/docker.sock' });
 // Active session streams map (sessionId -> stream)
 const sessions = new Map<string, NodeJS.ReadWriteStream>();
 const sessionContainers = new Map<string, string>();
+// Which socket currently owns a given session's stream, and the reverse —
+// used so we can clean up every stream a socket opened when it disconnects.
+const sessionOwner = new Map<string, string>(); // sessionId -> socket.id
+const socketSessions = new Map<string, Set<string>>(); // socket.id -> sessionIds
+
+function endSession(sessionId: string): void {
+  const stream = sessions.get(sessionId);
+  if (stream) {
+    try {
+      stream.end();
+    } catch {
+      /* ignore */
+    }
+  }
+  sessions.delete(sessionId);
+  sessionContainers.delete(sessionId);
+  const ownerId = sessionOwner.get(sessionId);
+  if (ownerId) {
+    socketSessions.get(ownerId)?.delete(sessionId);
+  }
+  sessionOwner.delete(sessionId);
+}
 
 export function registerTerminalSocket(io: SocketIOServer): void {
   io.on('connection', (socket: Socket) => {
@@ -56,6 +78,16 @@ export function registerTerminalSocket(io: SocketIOServer): void {
             return;
           }
 
+          // Guard against a second live attach for the same session — if one
+          // already exists (reconnect, dev double-mount, network retry),
+          // end it FIRST. Without this, Docker mirrors PTY output to every
+          // attached stream, and two streams writing into the same terminal
+          // interleave mid-byte — which is what corrupts ANSI escape codes
+          // into stray visible fragments like ";34m" or "4l".
+          if (sessions.has(sessionId)) {
+            endSession(sessionId);
+          }
+
           const container = docker.getContainer(containerId);
 
           // Attach to container's stdin/stdout/stderr PTY stream
@@ -69,6 +101,11 @@ export function registerTerminalSocket(io: SocketIOServer): void {
 
           sessions.set(sessionId, stream);
           sessionContainers.set(sessionId, containerId);
+          sessionOwner.set(sessionId, socket.id);
+          if (!socketSessions.has(socket.id)) {
+            socketSessions.set(socket.id, new Set());
+          }
+          socketSessions.get(socket.id)!.add(sessionId);
 
           // Resize PTY to match frontend terminal dimensions
           if (cols > 0 && rows > 0) {
@@ -82,8 +119,7 @@ export function registerTerminalSocket(io: SocketIOServer): void {
 
           stream.on('end', () => {
             socket.emit('lab-ended', { reason: 'container_stopped' });
-            sessions.delete(sessionId);
-            sessionContainers.delete(sessionId);
+            endSession(sessionId);
           });
 
           stream.on('error', (err) => {
@@ -136,16 +172,25 @@ export function registerTerminalSocket(io: SocketIOServer): void {
 
     // Event: leave-lab
     socket.on('leave-lab', (data: { sessionId: string }) => {
-      const stream = sessions.get(data.sessionId);
-      if (stream) {
-        try {
-          stream.end();
-        } catch {
-          /* ignore */
+      endSession(data.sessionId);
+    });
+
+    // Event: disconnect — THIS WAS MISSING ENTIRELY. Without it, any socket
+    // that drops (browser reconnect, network blip, tab reload, dev-mode
+    // double-mount, etc.) leaves its container.attach() stream running
+    // forever in the background, still subscribed to the container's PTY
+    // output. If a new socket then joins the same session, you end up with
+    // two live streams both writing into one terminal — the root cause of
+    // the garbled/overlapping output.
+    socket.on('disconnect', () => {
+      const owned = socketSessions.get(socket.id);
+      if (owned) {
+        for (const sessionId of Array.from(owned)) {
+          endSession(sessionId);
         }
-        sessions.delete(data.sessionId);
-        sessionContainers.delete(data.sessionId);
       }
+      socketSessions.delete(socket.id);
+      logger.info({ socketId: socket.id }, 'WebSocket client disconnected');
     });
   });
 }
