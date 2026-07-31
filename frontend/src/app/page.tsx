@@ -705,15 +705,10 @@ function HeroSection() {
         />
       </div>
 
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-20 px-6 py-24 lg:grid-cols-2">
-
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-20 px-6 py-8 lg:grid-cols-2">
         {/* LEFT */}
 
         <div>
-
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary-main/20 bg-primary-main/10 px-4 py-2 text-sm font-medium text-primary-main">
-            🚀 Open Source • Interactive DevOps Learning
-          </span>
 
           <h1 className="mt-8 text-5xl font-black leading-tight text-zinc-900 lg:text-7xl">
             Master Linux &
@@ -746,26 +741,6 @@ function HeroSection() {
                 ✓ {item}
               </div>
             ))}
-
-          </div>
-
-          {/* Buttons */}
-
-          <div className="mt-10 flex flex-wrap gap-4">
-
-            <Link
-              href="/register"
-              className="rounded-xl bg-primary-main px-8 py-4 font-semibold text-white shadow-lg shadow-primary-main/30 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-primary-main/30"
-            >
-              Get Started Free →
-            </Link>
-
-            <Link
-              href="/dashboard"
-              className="rounded-xl border border-zinc-300 bg-white px-8 py-4 font-semibold text-zinc-700 transition hover:border-primary-main hover:text-primary-main"
-            >
-              Browse Courses
-            </Link>
 
           </div>
 
