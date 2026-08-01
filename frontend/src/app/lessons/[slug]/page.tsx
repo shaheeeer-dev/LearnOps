@@ -279,20 +279,68 @@ export default function LessonPage() {
                     <div className="grid h-[calc(100vh-14rem)] grid-cols-12 gap-6">
                       {/* Left – Lab Tasks */}
                       <section className="col-span-4 overflow-hidden rounded-[28px] border border-white/20 bg-white/60 shadow-xl backdrop-blur-3xl">
-                        <h3 className="mb-4 text-lg font-semibold text-zinc-900">
-                          Lab Tasks
-                        </h3>
-                        {labTasks.length > 0 ? (
-                          <ul className="space-y-3">
-                            {labTasks.map((task, i) => (
-                              <li key={i} className="rounded-lg bg-zinc-50 p-3 text-sm text-zinc-700">
-                                {task}
-                              </li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <p className="text-zinc-500">No tasks defined for this lab.</p>
-                        )}
+
+                        {/* Header */}
+
+                        <div className="border-b border-zinc-200/70 px-7 py-6">
+
+                          <h3 className="text-xl font-bold text-zinc-900">
+                            Lab Objectives
+                          </h3>
+
+                          <p className="mt-2 text-sm text-zinc-600">
+                            Complete every task before validating your solution.
+                          </p>
+
+                        </div>
+
+                        {/* Tasks */}
+
+                        <div className="h-[calc(100%-92px)] overflow-y-auto p-6">
+
+                          {labTasks.length > 0 ? (
+
+                            <div className="space-y-4">
+
+                              {labTasks.map((task, i) => (
+
+                                <div
+                                  key={i}
+                                  className="flex items-start gap-4 rounded-2xl border border-zinc-200 bg-white/70 p-5 shadow-sm transition-all duration-200 hover:border-primary-main/20 hover:shadow-md"
+                                >
+
+                                  <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-primary-main">
+
+                                    <span className="text-xs font-bold text-primary-main">
+                                      {i + 1}
+                                    </span>
+
+                                  </div>
+
+                                  <p className="text-sm leading-7 text-zinc-700">
+                                    {task}
+                                  </p>
+
+                                </div>
+
+                              ))}
+
+                            </div>
+
+                          ) : (
+
+                            <div className="flex h-full items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-white/60">
+
+                              <p className="text-sm text-zinc-500">
+                                No lab tasks available.
+                              </p>
+
+                            </div>
+
+                          )}
+
+                        </div>
+
                       </section>
 
                       {/* Right – Terminal */}

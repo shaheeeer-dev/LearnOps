@@ -44,6 +44,7 @@ export function LabTerminal({
   const [tasks, setTasks] = useState<ValidationTask[]>([]);
   const [output, setOutput] = useState('');
   const [passed, setPassed] = useState<boolean | null>(null);
+  const [showValidation, setShowValidation] = useState(false);
 
   useEffect(() => {
     if (!terminalRef.current || !sessionId || !containerId) return;
@@ -195,11 +196,18 @@ export function LabTerminal({
       setOutput(res.output);
       setTasks(res.tasks);
       setPassed(res.passed);
-      if (res.passed) onLabComplete();
+
+      setShowValidation(true);
+
+      if (res.passed) {
+        onLabComplete();
+      }
     } catch (err) {
       setPassed(false);
       setOutput(err instanceof Error ? err.message : 'Validation failed.');
       setTasks([]);
+
+      setShowValidation(true);
     } finally {
       setValidating(false);
     }
@@ -215,7 +223,7 @@ export function LabTerminal({
   }
 
   return (
-    <div className="flex flex-col h-full min-h-0">
+    <div className="relative flex flex-col h-full min-h-0">
       <div className="flex-1 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 flex flex-col min-h-0">
         <TerminalHeader
           validating={validating}
@@ -227,11 +235,16 @@ export function LabTerminal({
         </div>
       </div>
 
+      {showValidation && (
+
       <ValidationPanel
         tasks={tasks}
         output={output}
         passed={passed}
+        onClose={() => setShowValidation(false)}
       />
+
+    )}
     </div>
   );
 }
