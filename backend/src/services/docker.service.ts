@@ -2,6 +2,7 @@ import Docker from 'dockerode';
 import fs from 'fs/promises';
 import path from 'path';
 import { logger } from '../config/logger';
+import { findLessonDirectory, LESSONS_DIR } from '../utils/lessons';
 
 const docker = new Docker({ socketPath: '/var/run/docker.sock' });
 
@@ -21,10 +22,8 @@ interface CreateContainerOptions {
 export const dockerService = {
   async createLabContainer(opts: CreateContainerOptions): Promise<string> {
     const { sessionId, lessonSlug, userId, mode = 'standard' } = opts;
-    const lessonsBase = path.resolve(
-      process.env.LESSONS_PATH || path.join(__dirname, '../../lessons')
-    );
-    const lessonDir = path.join(lessonsBase, lessonSlug);
+    const lessonsBase = path.resolve(process.env.LESSONS_PATH || LESSONS_DIR);
+    const lessonDir = (await findLessonDirectory(lessonSlug, lessonsBase)) ?? path.join(lessonsBase, lessonSlug);
 
     logger.info({ sessionId, lessonSlug, userId }, 'Creating lab container');
 
@@ -95,7 +94,7 @@ export const dockerService = {
       }
 
       if (info.State.Running) {
-        await container.kill({ signal: 'SIGKILL' }).catch(() => {});
+        await container.kill({ signal: 'SIGKILL' }).catch(() => { });
       }
       await container.remove({ force: true, v: true });
       logger.info({ containerId }, 'Container destroyed');

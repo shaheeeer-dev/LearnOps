@@ -211,6 +211,58 @@ describe('Lessons routes', () => {
     });
   });
 
+  describe('GET /api/lessons/courses', () => {
+    it('groups nested lesson folders into course summaries', async () => {
+      const { query } = require('../src/config/database');
+      (query as jest.Mock)
+        .mockResolvedValueOnce([
+          {
+            id: '111',
+            slug: 'lesson-1-linux-basics',
+            title: 'Linux Basics',
+            topic: 'Linux Fundamentals',
+            difficulty: 'Beginner',
+            estimated_time_minutes: 90,
+          },
+          {
+            id: '222',
+            slug: 'lesson-2-linux-permissions',
+            title: 'Linux Permissions',
+            topic: 'Linux Fundamentals',
+            difficulty: 'Beginner',
+            estimated_time_minutes: 75,
+          },
+          {
+            id: '333',
+            slug: 'lesson-3-users-groups',
+            title: 'Users & Groups',
+            topic: 'Linux Fundamentals',
+            difficulty: 'Beginner',
+            estimated_time_minutes: 80,
+          },
+        ])
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([{ prerequisite_slug: 'lesson-1-linux-basics' }])
+        .mockResolvedValueOnce([{ prerequisite_slug: 'lesson-2-linux-permissions' }]);
+
+      const res = await request(app).get('/api/lessons/courses');
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      const courseTitles = res.body.courses.map((course: { title: string }) => course.title);
+      expect(courseTitles).toEqual(['Docker', 'Linux Fundamentals', 'Shell Scripting']);
+
+      const linuxCourse = res.body.courses.find((course: { title: string }) => course.title === 'Linux Fundamentals');
+      expect(linuxCourse.lessonCount).toBe(3);
+      expect(linuxCourse.completionPercentage).toBe(0);
+      expect(linuxCourse.nextLesson.slug).toBe('lesson-1-linux-basics');
+
+      const dockerCourse = res.body.courses.find((course: { title: string }) => course.title === 'Docker');
+      expect(dockerCourse.lessonCount).toBe(0);
+      expect(dockerCourse.nextLesson).toBeNull();
+    });
+  });
+
   describe('GET /api/lessons/:slug/check-prerequisites', () => {
     it('returns 401 without auth token', async () => {
       const res = await request(app).get('/api/lessons/lesson-2-linux-permissions/check-prerequisites');

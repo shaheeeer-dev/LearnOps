@@ -16,6 +16,21 @@ export interface LessonProgress {
   score: number | null;
 }
 
+export interface CourseLesson extends Lesson {
+  created_at: string;
+}
+
+export interface CourseSummary {
+  slug: string;
+  title: string;
+  lessonCount: number;
+  completedCount: number;
+  inProgressCount: number;
+  completionPercentage: number;
+  nextLesson: CourseLesson | null;
+  lessons: CourseLesson[];
+}
+
 export interface Lesson {
   id: string;
   slug: string;
@@ -26,6 +41,8 @@ export interface Lesson {
   description?: string;
   prerequisites: string[];
   progress: LessonProgress | null;
+  courseSlug?: string | null;
+  courseTitle?: string | null;
   content?: string;
   quiz?: Quiz;
   scenarios?: Scenarios;

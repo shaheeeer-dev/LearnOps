@@ -2,6 +2,7 @@ import { Router, Request, Response, NextFunction } from 'express';
 import { query, queryOne } from '../config/database';
 import { requireAuth } from '../middleware/auth';
 import { createError } from '../middleware/errorHandler';
+import { findLessonDirectory } from '../utils/lessons';
 
 const router = Router();
 
@@ -119,7 +120,8 @@ router.post('/:lessonSlug/quiz', requireAuth, async (req: Request, res: Response
     // Load quiz from disk to check answers
     const path = await import('path');
     const fs = await import('fs/promises');
-    const quizPath = path.join(__dirname, '../../lessons', lessonSlug, 'quiz.json');
+    const lessonDir = (await findLessonDirectory(lessonSlug)) ?? path.join(__dirname, '../../lessons', lessonSlug);
+    const quizPath = path.join(lessonDir, 'quiz.json');
 
     let quizData: { questions: Array<{ id: string; answer: string; points: number }> };
     try {

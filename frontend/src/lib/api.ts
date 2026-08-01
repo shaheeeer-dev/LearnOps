@@ -1,6 +1,7 @@
 import axios from 'axios';
 import type {
   ActiveLabSession,
+  CourseSummary,
   LabStartResponse,
   Lesson,
   ProgressItem,
@@ -76,6 +77,11 @@ export async function logout() {
 export async function fetchLessons() {
   const { data } = await api.get<{ success: boolean; lessons: Lesson[] }>('/lessons');
   return data.lessons;
+}
+
+export async function fetchCourses() {
+  const { data } = await api.get<{ success: boolean; courses: CourseSummary[] }>('/lessons/courses');
+  return data.courses;
 }
 
 export async function fetchLesson(slug: string) {

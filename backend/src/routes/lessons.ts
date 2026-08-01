@@ -1,3 +1,7 @@
+interface CourseLesson extends Lesson {
+  prerequisites: string[];
+  progress: { status: string; score: number | null } | null;
+}
 import { Router, Request, Response, NextFunction } from 'express';
 import path from 'path';
 import fs from 'fs/promises';
@@ -5,9 +9,9 @@ import jwt from 'jsonwebtoken';
 import { query, queryOne } from '../config/database';
 import { requireAuth, JwtPayload } from '../middleware/auth';
 import { createError } from '../middleware/errorHandler';
+import { LESSONS_DIR, formatCourseTitle, getDirectoryNames, resolveLessonLocation } from '../utils/lessons';
 
 const router = Router();
-const LESSONS_DIR = path.join(__dirname, '../../lessons');
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface Lesson {
@@ -26,9 +30,160 @@ interface LessonWithMeta extends Lesson {
   content?: string;
   quiz?: unknown;
   scenarios?: unknown;
+  courseSlug?: string | null;
+  courseTitle?: string | null;
+}
+
+interface CourseLesson extends LessonWithMeta {
+  courseSlug: string | null;
+  courseTitle: string | null;
+}
+
+interface CourseSummary {
+  slug: string;
+  title: string;
+  lessonCount: number;
+  completedCount: number;
+  inProgressCount: number;
+  completionPercentage: number;
+  nextLesson: CourseLesson | null;
+  lessons: CourseLesson[];
+}
+
+async function getOptionalUserId(authHeader?: string): Promise<string | null> {
+  if (!authHeader?.startsWith('Bearer ')) return null;
+
+  try {
+    const payload = jwt.verify(authHeader.slice(7), process.env.JWT_SECRET!) as JwtPayload;
+    return payload.userId;
+  } catch {
+    return null;
+  }
+}
+
+async function loadCourseLessons(userId: string | null) {
+  const courseNames = (await getDirectoryNames(LESSONS_DIR)).sort((a, b) =>
+    formatCourseTitle(a).localeCompare(formatCourseTitle(b))
+  );
+
+  const lessonDirectories = await Promise.all(
+    courseNames.map(async (courseName) => {
+      const coursePath = path.join(LESSONS_DIR, courseName);
+      const lessonNames = (await getDirectoryNames(coursePath)).sort((a, b) => a.localeCompare(b));
+
+      return {
+        courseName,
+        coursePath,
+        lessonNames,
+      };
+    })
+  );
+
+  const allLessonSlugs = lessonDirectories.flatMap((course) => course.lessonNames);
+
+  const lessons = allLessonSlugs.length > 0
+    ? await query<Lesson>(
+      `SELECT id, slug, title, topic, difficulty, estimated_time_minutes, created_at
+         FROM lessons
+         WHERE slug = ANY($1::text[])
+         ORDER BY created_at ASC`,
+      [allLessonSlugs]
+    )
+    : [];
+
+  const lessonBySlug = new Map(lessons.map((lesson) => [lesson.slug, lesson]));
+  const progressMap = new Map<string, { status: string; score: number | null }>();
+
+  if (userId) {
+    const rows = await query<{ lesson_id: string; status: string; score: number | null }>(
+      `SELECT lesson_id, status, score FROM lesson_progress WHERE user_id = $1`,
+      [userId]
+    );
+
+    for (const row of rows) {
+      progressMap.set(row.lesson_id, { status: row.status, score: row.score });
+    }
+  }
+
+  const lessonsWithMeta: CourseLesson[] = await Promise.all(
+    lessons.map(async (lesson) => {
+      const location = await resolveLessonLocation(lesson.slug);
+      const prereqs = await query<{ prerequisite_slug: string }>(
+        `SELECT l2.slug as prerequisite_slug
+         FROM lesson_prerequisites lp
+         JOIN lessons l2 ON l2.id = lp.prerequisite_lesson_id
+         WHERE lp.lesson_id = $1`,
+        [lesson.id]
+      );
+
+      return {
+        ...lesson,
+        prerequisites: prereqs.map((p) => p.prerequisite_slug),
+        progress: progressMap.get(lesson.id) ?? null,
+        courseSlug: location?.courseSlug ?? null,
+        courseTitle: location?.courseTitle ?? null,
+      };
+    })
+  );
+
+  const lessonWithMetaBySlug = new Map(
+    lessonsWithMeta.map((lesson) => [lesson.slug, lesson])
+  );
+
+  return lessonDirectories
+    .map<CourseSummary | null>((course) => {
+      const courseLessons = course.lessonNames
+        .map((lessonSlug) => lessonWithMetaBySlug.get(lessonSlug))
+        .filter((lesson): lesson is CourseLesson => lesson !== undefined);
+
+      const completedCount = courseLessons.filter((lesson) => lesson.progress?.status === 'completed').length;
+      const inProgressCount = courseLessons.filter((lesson) => lesson.progress?.status === 'in_progress').length;
+      const completedSet = new Set(
+        lessonsWithMeta
+          .filter((lesson) => lesson.progress?.status === 'completed')
+          .map((lesson) => lesson.slug)
+      );
+
+      const nextLesson =
+        courseLessons.find(
+          (lesson) =>
+            lesson.progress?.status !== 'completed' &&
+            lesson.prerequisites.every((prerequisite) => completedSet.has(prerequisite))
+        ) ?? courseLessons[0] ?? null;
+
+      return {
+        slug: course.courseName,
+        title: formatCourseTitle(course.courseName),
+        lessonCount: courseLessons.length,
+        completedCount,
+        inProgressCount,
+        completionPercentage:
+          courseLessons.length > 0
+            ? Math.round((completedCount / courseLessons.length) * 100)
+            : 0,
+        nextLesson,
+        lessons: courseLessons,
+      };
+    })
+    .filter((course): course is CourseSummary => Boolean(course));
 }
 
 // ─── Routes ──────────────────────────────────────────────────────────────────
+
+/**
+ * GET /api/lessons/courses
+ * List lesson courses grouped by top-level folder.
+ */
+router.get('/courses', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const userId = await getOptionalUserId(req.headers.authorization);
+    const courses = await loadCourseLessons(userId);
+
+    res.json({ success: true, courses });
+  } catch (err) {
+    next(err);
+  }
+});
 
 /**
  * GET /api/lessons
@@ -36,16 +191,7 @@ interface LessonWithMeta extends Lesson {
  */
 router.get('/', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    let userId: string | null = null;
-    const authHeader = req.headers.authorization;
-    if (authHeader?.startsWith('Bearer ')) {
-      try {
-        const payload = jwt.verify(authHeader.slice(7), process.env.JWT_SECRET!) as JwtPayload;
-        userId = payload.userId;
-      } catch {
-        /* ignore invalid token for public listing */
-      }
-    }
+    const userId = await getOptionalUserId(req.headers.authorization);
 
     const lessons = await query<Lesson>(
       `SELECT id, slug, title, topic, difficulty, estimated_time_minutes, created_at
@@ -98,16 +244,7 @@ router.get('/:slug', async (req: Request, res: Response, next: NextFunction) => 
   const { slug } = req.params;
 
   try {
-    let userId: string | null = null;
-    const authHeader = req.headers.authorization;
-    if (authHeader?.startsWith('Bearer ')) {
-      try {
-        const payload = jwt.verify(authHeader.slice(7), process.env.JWT_SECRET!) as JwtPayload;
-        userId = payload.userId;
-      } catch {
-        /* ignore invalid token for public lesson detail */
-      }
-    }
+    const userId = await getOptionalUserId(req.headers.authorization);
 
     const lesson = await queryOne<Lesson>(
       'SELECT * FROM lessons WHERE slug = $1',
@@ -117,7 +254,8 @@ router.get('/:slug', async (req: Request, res: Response, next: NextFunction) => 
     if (!lesson) return next(createError('Lesson not found', 404, 'LESSON_NOT_FOUND'));
 
     // Load content files from disk
-    const lessonDir = path.join(LESSONS_DIR, slug);
+    const location = await resolveLessonLocation(slug);
+    const lessonDir = location?.lessonDir ?? path.join(LESSONS_DIR, slug);
     const [contentMd, quizJson, scenariosJson, metaJson] = await Promise.allSettled([
       fs.readFile(path.join(lessonDir, 'content.md'), 'utf-8'),
       fs.readFile(path.join(lessonDir, 'quiz.json'), 'utf-8'),
@@ -149,6 +287,8 @@ router.get('/:slug', async (req: Request, res: Response, next: NextFunction) => 
       content: contentMd.status === 'fulfilled' ? contentMd.value : undefined,
       quiz: quizJson.status === 'fulfilled' ? JSON.parse(quizJson.value) : undefined,
       scenarios: scenariosJson.status === 'fulfilled' ? JSON.parse(scenariosJson.value) : undefined,
+      courseSlug: location?.courseSlug ?? null,
+      courseTitle: location?.courseTitle ?? null,
     };
 
     // Merge filesystem metadata

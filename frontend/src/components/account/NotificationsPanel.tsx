@@ -1,8 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Bell, Save } from 'lucide-react';
+
+import { fetchNotificationPreferences, updateNotificationPreferences } from '@/lib/api';
 
 import { SettingCard } from './SettingCard';
 import { SettingSwitch } from './SettingSwitch';
@@ -12,15 +14,54 @@ export function NotificationsPanel() {
   const [achievementEmails, setAchievementEmails] = useState(true);
   const [newCourses, setNewCourses] = useState(true);
   const [productUpdates, setProductUpdates] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    fetchNotificationPreferences()
+      .then((preferences) => {
+        setWeeklySummary(preferences.weekly_summary);
+        setAchievementEmails(preferences.achievement_emails);
+        setNewCourses(preferences.new_courses);
+        setProductUpdates(preferences.product_updates);
+      })
+      .catch(() => {
+        setMessage('Using default notification settings.');
+      });
+  }, []);
+
+  async function handleSave() {
+    setSaving(true);
+    setMessage('');
+
+    try {
+      await updateNotificationPreferences({
+        weekly_summary: weeklySummary,
+        achievement_emails: achievementEmails,
+        new_courses: newCourses,
+        product_updates: productUpdates,
+      });
+
+      setMessage('Notification preferences saved.');
+    } catch {
+      setMessage('Failed to save notification preferences.');
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <SettingCard
       title="Notifications"
       description="Choose which email notifications you'd like to receive from LearnOps."
       action={
-        <button className="inline-flex items-center gap-2 rounded-2xl bg-primary-main px-5 py-3 font-semibold text-white shadow-lg shadow-primary-main/20 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-primary-main/30">
+        <button
+          onClick={handleSave}
+          disabled={saving}
+          className="inline-flex items-center gap-2 rounded-2xl bg-primary-main px-5 py-3 font-semibold text-white shadow-lg shadow-primary-main/20 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-primary-main/30 disabled:opacity-60"
+        >
           <Save className="h-4 w-4" />
-          Save Changes
+          {saving ? 'Saving...' : 'Save Changes'}
         </button>
       }
     >
@@ -78,6 +119,12 @@ export function NotificationsPanel() {
         />
 
       </div>
+
+      {message && (
+        <p className="mt-6 text-sm text-zinc-500">
+          {message}
+        </p>
+      )}
 
       {/*
       =====================================================

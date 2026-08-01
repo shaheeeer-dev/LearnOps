@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { AuthGuard } from '@/components/AuthGuard';
 import { Sidebar } from '@/components/Sidebar';
-import { fetchLessons } from '@/lib/api';
-import type { Lesson } from '@/lib/types';
+import { fetchCourses } from '@/lib/api';
+import type { CourseSummary } from '@/lib/types';
 import { Roadmap } from '@/components/Roadmap';
 
 import {
@@ -20,50 +20,44 @@ import {
 
 
 export default function DashboardPage() {
-  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [courses, setCourses] = useState<CourseSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    fetchLessons()
-      .then(setLessons)
+    fetchCourses()
+      .then(setCourses)
       .catch(() => setError('Failed to load lessons'))
       .finally(() => setLoading(false));
   }, []);
 
-  const lockedSlugs = useMemo(() => {
-    const completed = new Set(
-      lessons
-        .filter((l) => l.progress?.status === 'completed')
-        .map((l) => l.slug)
-    );
+  const completedCount = useMemo(
+    () => courses.reduce((total, course) => total + course.completedCount, 0),
+    [courses]
+  );
 
-    const locked = new Set<string>();
+  const progressCount = useMemo(
+    () => courses.reduce((total, course) => total + course.inProgressCount, 0),
+    [courses]
+  );
 
-    for (const lesson of lessons) {
-      for (const prereq of lesson.prerequisites) {
-        if (!completed.has(prereq)) {
-          locked.add(lesson.slug);
-        }
-      }
-    }
+  const lessonCount = useMemo(
+    () => courses.reduce((total, course) => total + course.lessonCount, 0),
+    [courses]
+  );
 
-    return locked;
-  }, [lessons]);
-
-  const completedCount = lessons.filter(
-    (l) => l.progress?.status === 'completed'
-  ).length;
-
-  const progressCount = lessons.filter(
-    (l) => l.progress?.status === 'in_progress'
-  ).length;
-
-  const lockedCount = lockedSlugs.size;
+  const lockedCount = useMemo(
+    () =>
+      courses.reduce(
+        (total, course) => total + Math.max(course.lessonCount - course.completedCount - course.inProgressCount, 0),
+        0
+      ),
+    [courses]
+  );
 
   const completionPercentage =
-    lessons.length > 0
-      ? Math.round((completedCount / lessons.length) * 100)
+    lessonCount > 0
+      ? Math.round((completedCount / lessonCount) * 100)
       : 0;
 
   const stats = [
@@ -87,31 +81,11 @@ export default function DashboardPage() {
     },
     {
       title: 'Lessons',
-      value: lessons.length,
+      value: lessonCount,
       icon: BookOpen,
       color: 'bg-primary-main/10 text-primary-main',
     },
   ];
-  const nextLesson = useMemo(() => {
-    // Resume the lesson already in progress
-    const inProgress = lessons.find(
-      (lesson) => lesson.progress?.status === 'in_progress'
-    );
-
-    if (inProgress) return inProgress;
-
-    // Otherwise find the first unlocked lesson that isn't completed
-    const nextUnlocked = lessons.find(
-      (lesson) =>
-        lesson.progress?.status !== 'completed' &&
-        !lockedSlugs.has(lesson.slug)
-    );
-
-    if (nextUnlocked) return nextUnlocked;
-
-    // Otherwise fall back to the first lesson
-    return lessons[0] ?? null;
-  }, [lessons, lockedSlugs]);
   return (
     <AuthGuard>
       <div className="min-h-screen bg-zinc-50">
@@ -154,7 +128,7 @@ export default function DashboardPage() {
 
           <section className="mt-10 overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm">
 
-            <div className="flex flex-col gap-10 p-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="p-8">
 
               <div className="max-w-xl">
 
@@ -163,52 +137,79 @@ export default function DashboardPage() {
                 </span>
 
                 <h2 className="mt-5 text-3xl font-bold text-zinc-900">
-                  Linux Fundamentals
+                  Courses
                 </h2>
 
                 <p className="mt-3 text-zinc-600">
-                  Resume where you left off and continue progressing through the Linux curriculum.
+                  Resume where you left off and continue progressing through each learning track.
                 </p>
-
-                <div className="mt-8">
-
-                  <div className="mb-2 flex items-center justify-between text-sm">
-
-                    <span className="font-medium text-zinc-700">
-                      {completedCount} of {lessons.length} lessons completed
-                    </span>
-
-                    <span className="font-semibold text-primary-main">
-                      {completionPercentage}%
-                    </span>
-
-                  </div>
-
-                  <div className="h-3 overflow-hidden rounded-full bg-zinc-100">
-
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-primary-main to-violet-500 transition-all duration-700"
-                      style={{
-                        width: `${completionPercentage}%`,
-                      }}
-                    />
-
-                  </div>
-
-                </div>
 
               </div>
 
-              <Link
-                href={nextLesson ? `/lessons/${nextLesson.slug}` : '#'}
-                className="group flex items-center gap-3 rounded-2xl bg-primary-main px-7 py-4 font-semibold text-white shadow-lg shadow-primary-main/20 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-primary-main/30"
-              >
-                <PlayCircle className="h-5 w-5" />
+              <div className="mt-8 grid gap-6 lg:grid-cols-2">
 
-                {completedCount === 0 ? 'Start Learning' : 'Resume Learning'}
+                {courses.map((course) => {
+                  const nextLesson = course.nextLesson ?? course.lessons[0] ?? null;
+                  const isCompleted = course.completedCount >= course.lessonCount && course.lessonCount > 0;
 
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
+                  return (
+                    <div
+                      key={course.slug}
+                      className="flex flex-col justify-between gap-8 rounded-3xl border border-zinc-200 bg-zinc-50 p-8 shadow-sm"
+                    >
+                      <div>
+                        <h3 className="text-2xl font-bold text-zinc-900">
+                          {course.title}
+                        </h3>
+
+                        <p className="mt-3 text-zinc-600">
+                          Resume where you left off and continue progressing through the {course.title} curriculum.
+                        </p>
+
+                        <div className="mt-8">
+
+                          <div className="mb-2 flex items-center justify-between text-sm">
+
+                            <span className="font-medium text-zinc-700">
+                              {course.completedCount} of {course.lessonCount} lessons completed
+                            </span>
+
+                            <span className="font-semibold text-primary-main">
+                              {course.completionPercentage}%
+                            </span>
+
+                          </div>
+
+                          <div className="h-3 overflow-hidden rounded-full bg-zinc-100">
+
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-primary-main to-violet-500 transition-all duration-700"
+                              style={{
+                                width: `${course.completionPercentage}%`,
+                              }}
+                            />
+
+                          </div>
+
+                        </div>
+
+                      </div>
+
+                      <Link
+                        href={nextLesson ? `/lessons/${nextLesson.slug}` : '#'}
+                        className="group inline-flex items-center gap-3 self-start rounded-2xl bg-primary-main px-7 py-4 font-semibold text-white shadow-lg shadow-primary-main/20 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-primary-main/30"
+                      >
+                        <PlayCircle className="h-5 w-5" />
+
+                        {isCompleted ? 'Review Course' : course.completedCount === 0 ? 'Start Learning' : 'Resume Learning'}
+
+                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                      </Link>
+                    </div>
+                  );
+                })}
+
+              </div>
 
             </div>
 
@@ -218,98 +219,98 @@ export default function DashboardPage() {
 
           <section className="mt-8 rounded-3xl border border-zinc-800 bg-zinc-900 px-10 py-12 text-white">
 
-  <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
 
-    {/* Left Content */}
+              {/* Left Content */}
 
-    <div className="max-w-md">
+              <div className="max-w-md">
 
-      <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-medium text-zinc-200">
-        Coming Soon
-      </span>
+                <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-medium text-zinc-200">
+                  Coming Soon
+                </span>
 
-      <h2 className="mt-4 text-3xl font-bold">
-        More DevOps Courses
-      </h2>
+                <h2 className="mt-4 text-3xl font-bold">
+                  More DevOps Courses
+                </h2>
 
-      <p className="mt-3 text-zinc-400">
-        We&apos;re continuously expanding LearnOps with more production-ready
-        DevOps technologies.
-      </p>
+                <p className="mt-3 text-zinc-400">
+                  We&apos;re continuously expanding LearnOps with more production-ready
+                  DevOps technologies.
+                </p>
 
-    </div>
+              </div>
 
 
-    {/* Technologies */}
+              {/* Technologies */}
 
-    <div className="grid grid-cols-3 gap-x-10 gap-y-8">
+              <div className="grid grid-cols-3 gap-x-10 gap-y-8">
 
-      {[
-          {
-            name: "Shell",
-            icon: "bash",
-          },
-          {
-            name: "Networking",
-            icon: "nginx",
-          },
-          {
-            name: "Git",
-            icon: "git",
-          },
-          {
-            name: "Docker",
-            icon: "docker",
-          },
-          {
-            name: "Jenkins",
-            icon: "jenkins",
-          },
-          {
-            name: "Kubernetes",
-            icon: "kubernetes",
-          },
-          {
-            name: "Terraform",
-            icon: "terraform",
-          },
-          {
-            name: "AWS",
-            icon: "aws",
-          },
-          {
-            name: "Ansible",
-            icon: "ansible",
-          },
-        ].map((course) => (
+                {[
+                  {
+                    name: "Shell",
+                    icon: "bash",
+                  },
+                  {
+                    name: "Networking",
+                    icon: "nginx",
+                  },
+                  {
+                    name: "Git",
+                    icon: "git",
+                  },
+                  {
+                    name: "Docker",
+                    icon: "docker",
+                  },
+                  {
+                    name: "Jenkins",
+                    icon: "jenkins",
+                  },
+                  {
+                    name: "Kubernetes",
+                    icon: "kubernetes",
+                  },
+                  {
+                    name: "Terraform",
+                    icon: "terraform",
+                  },
+                  {
+                    name: "AWS",
+                    icon: "aws",
+                  },
+                  {
+                    name: "Ansible",
+                    icon: "ansible",
+                  },
+                ].map((course) => (
 
-        <div
-          key={course.name}
-          className="flex w-24 flex-col items-center gap-3"
-        >
+                  <div
+                    key={course.name}
+                    className="flex w-24 flex-col items-center gap-3"
+                  >
 
-          <img
-            src={`https://skillicons.dev/icons?i=${course.icon}`}
-            alt={course.name}
-            width={45}
-            height={45}
-          />
+                    <img
+                      src={`https://skillicons.dev/icons?i=${course.icon}`}
+                      alt={course.name}
+                      width={45}
+                      height={45}
+                    />
 
-          <p className="text-sm font-medium text-zinc-200">
-            {course.name}
-          </p>
+                    <p className="text-sm font-medium text-zinc-200">
+                      {course.name}
+                    </p>
 
-        </div>
+                  </div>
 
-      ))}
+                ))}
 
-    </div>
+              </div>
 
-  </div>
+            </div>
 
-</section>
+          </section>
           {/* ================= Roadmap ================= */}
-                <Roadmap />
+          <Roadmap />
         </main>
       </div>
     </AuthGuard>
