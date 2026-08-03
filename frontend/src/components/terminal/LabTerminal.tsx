@@ -25,6 +25,8 @@ interface Props {
   active?: boolean;
   onLabComplete: () => void;
   onSessionEnd: () => void;
+  /** Called after every validate attempt with the latest per-task results. */
+  onTasksUpdate?: (tasks: ValidationTask[]) => void;
 }
 
 export function LabTerminal({
@@ -34,6 +36,7 @@ export function LabTerminal({
   active = true,
   onLabComplete,
   onSessionEnd,
+  onTasksUpdate,
 }: Props) {
   const terminalRef = useRef<HTMLDivElement>(null);
   const socketRef = useRef<Socket | null>(null);
@@ -196,6 +199,10 @@ export function LabTerminal({
       setOutput(res.output);
       setTasks(res.tasks);
       setPassed(res.passed);
+
+      // Propagate per-task results to parent so it can update live checkmarks
+      // in the Lab Objectives panel and Scenarios tab.
+      onTasksUpdate?.(res.tasks);
 
       setShowValidation(true);
 

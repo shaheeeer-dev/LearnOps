@@ -25,11 +25,12 @@ import {
   fetchLessons,
   startLab,
 } from '@/lib/api';
-import type { Lesson } from '@/lib/types';
+import type { Lesson, ValidationTask } from '@/lib/types';
 
 import { LessonHeader } from '@/components/LessonHeader';
 import { LessonTabs } from '@/components/LessonTabs';
 import { Sidebar } from '@/components/Sidebar';
+import { CheckCircle2 } from 'lucide-react';
 
 type Tab = 'learn' | 'quiz' | 'lab' | 'scenarios';
 
@@ -54,6 +55,9 @@ export default function LessonPage() {
   // Auto-open sidebar when score >= 80.
   const [quizPassed, setQuizPassed] = useState(false);
   const [labPassed, setLabPassed] = useState(false);
+  // Per-task validation results — updated after every validate attempt so
+  // both the Lab Objectives panel and Scenarios tab show live checkmarks.
+  const [completedTasks, setCompletedTasks] = useState<ValidationTask[]>([]);
 
   const isMounted = useRef(true);
 
@@ -147,6 +151,19 @@ export default function LessonPage() {
   // Safely access labTasks
   const labTasks = lesson?.labTasks ?? [];
 
+  /**
+   * Returns true when a task string has a matching ValidationTask that passed.
+   * Uses a case-insensitive substring match so minor whitespace/punctuation
+   * differences between the lesson JSON and the validator output don't break it.
+   */
+  const isTaskDone = (task: string) =>
+    completedTasks.some(
+      (t) =>
+        t.passed &&
+        (t.description.toLowerCase().includes(task.toLowerCase()) ||
+          task.toLowerCase().includes(t.description.toLowerCase()))
+    );
+
   return (
     <AuthGuard>
       <div className="min-h-screen bg-zinc-50">
@@ -219,9 +236,13 @@ export default function LessonPage() {
                               className="flex items-start gap-4 rounded-2xl border border-zinc-200 bg-white/70 p-5 backdrop-blur-xl"
                             >
 
-                              <div className="mt-1 h-5 w-5 rounded-md border-2 border-primary-main" />
+                              {isTaskDone(task) ? (
+                                <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-emerald-500" />
+                              ) : (
+                                <div className="mt-1 h-5 w-5 shrink-0 rounded-md border-2 border-primary-main" />
+                              )}
 
-                              <p className="text-sm leading-7 text-zinc-700">
+                              <p className={`text-sm leading-7 ${isTaskDone(task) ? 'text-emerald-700 line-through' : 'text-zinc-700'}`}>
                                 {task}
                               </p>
 
@@ -306,18 +327,26 @@ export default function LessonPage() {
 
                                 <div
                                   key={i}
-                                  className="flex items-start gap-4 rounded-2xl border border-zinc-200 bg-white/70 p-5 shadow-sm transition-all duration-200 hover:border-primary-main/20 hover:shadow-md"
+                                  className={`flex items-start gap-4 rounded-2xl border p-5 shadow-sm transition-all duration-200 ${
+                                    isTaskDone(task)
+                                      ? 'border-emerald-300 bg-emerald-50/60 hover:border-emerald-400'
+                                      : 'border-zinc-200 bg-white/70 hover:border-primary-main/20 hover:shadow-md'
+                                  }`}
                                 >
 
-                                  <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-primary-main">
+                                  {isTaskDone(task) ? (
+                                    <CheckCircle2 className="mt-1 h-6 w-6 shrink-0 text-emerald-500" />
+                                  ) : (
+                                    <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-primary-main">
+                                      <span className="text-xs font-bold text-primary-main">
+                                        {i + 1}
+                                      </span>
+                                    </div>
+                                  )}
 
-                                    <span className="text-xs font-bold text-primary-main">
-                                      {i + 1}
-                                    </span>
-
-                                  </div>
-
-                                  <p className="text-sm leading-7 text-zinc-700">
+                                  <p className={`text-sm leading-7 ${
+                                    isTaskDone(task) ? 'text-emerald-700 line-through' : 'text-zinc-700'
+                                  }`}>
                                     {task}
                                   </p>
 
@@ -357,6 +386,7 @@ export default function LessonPage() {
                             // setLabPassed(score >= 80);
                             handleLabComplete();
                           }}
+                          onTasksUpdate={setCompletedTasks}
                           onSessionEnd={handleSessionEnd}
                         />
                       </section>
@@ -372,6 +402,7 @@ export default function LessonPage() {
 
                     <ScenariosPanel
                       scenarios={lesson.scenarios}
+                      completedTasks={completedTasks}
                     />
 
                   </div>

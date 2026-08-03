@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import type { Scenarios } from '@/lib/types';
+import type { Scenarios, ValidationTask } from '@/lib/types';
 import {
   BriefcaseBusiness,
+  CheckCircle2,
   ChevronDown,
   CircleCheckBig,
   MessageSquareQuote,
@@ -13,10 +14,16 @@ import { AnimatePresence, motion } from 'framer-motion';
 
 interface ScenariosPanelProps {
   scenarios: Scenarios;
+  /**
+   * Per-task results from the most recent lab validation run.
+   * Used to show live checkmarks on the Challenge Lab objectives.
+   */
+  completedTasks?: ValidationTask[];
 }
 
 export function ScenariosPanel({
   scenarios,
+  completedTasks = [],
 }: ScenariosPanelProps) {
   const {
     interviewQuestions,
@@ -28,6 +35,19 @@ export function ScenariosPanel({
     interviewQuestions[0]?.id ?? null
   );
   const [isRootCauseOpen, setIsRootCauseOpen] = useState(false);
+
+  /**
+   * Returns true when this task string matches a passed ValidationTask.
+   * Uses a bidirectional case-insensitive substring match — the task strings
+   * in the lesson JSON are the same descriptions the validator emits.
+   */
+  const isTaskDone = (task: string) =>
+    completedTasks.some(
+      (t) =>
+        t.passed &&
+        (t.description.toLowerCase().includes(task.toLowerCase()) ||
+          task.toLowerCase().includes(t.description.toLowerCase()))
+    );
 
   return (
     <div className="space-y-8">
@@ -444,12 +464,22 @@ export function ScenariosPanel({
 
                 <div
                   key={task}
-                  className="flex items-start gap-4 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-4"
+                  className={`flex items-start gap-4 rounded-xl border px-4 py-4 transition ${
+                    isTaskDone(task)
+                      ? 'border-emerald-300 bg-emerald-50/60'
+                      : 'border-zinc-200 bg-zinc-50'
+                  }`}
                 >
 
-                  <div className="mt-1 h-5 w-5 rounded-md border-2 border-primary-main" />
+                  {isTaskDone(task) ? (
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" />
+                  ) : (
+                    <div className="mt-1 h-5 w-5 shrink-0 rounded-md border-2 border-primary-main" />
+                  )}
 
-                  <p className="text-sm leading-6 text-zinc-700">
+                  <p className={`text-sm leading-6 ${
+                    isTaskDone(task) ? 'text-emerald-700 line-through' : 'text-zinc-700'
+                  }`}>
                     {task}
                   </p>
 
@@ -458,11 +488,6 @@ export function ScenariosPanel({
               ))}
 
             </div>
-
-            {/* TODO:
-                Replace static checkboxes
-                with live backend completion.
-            */}
 
           </div>
 
