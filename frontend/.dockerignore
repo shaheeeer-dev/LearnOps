@@ -2,4 +2,4 @@ node_modules
 .next
 .git
 .env*
-npm-debug.log*
+npm-debug.log
