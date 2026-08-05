@@ -26,18 +26,19 @@ export function ValidationPanel({
   passed,
   onClose,
 }: ValidationPanelProps) {
-  if (!output) return null;
-
-  const passedCount = tasks.filter((task) => task.passed).length;
-
   // Close on Escape, like every other modal in a real product.
   useEffect(() => {
+    if (!output) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [output, onClose]);
+
+  if (!output) return null;
+
+  const passedCount = tasks.filter((task) => task.passed).length;
 
   // document doesn't exist during SSR — this component only ever mounts
   // after a client-side validation run, but guard anyway.

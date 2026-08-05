@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 
 import type { Lesson } from '@/lib/types';
@@ -33,7 +33,6 @@ interface LessonSidebarProps {
 
 export function LessonSidebar({
   lesson,
-  activeTab,
   quizPassed,
   labPassed,
   lessons,
@@ -41,13 +40,13 @@ export function LessonSidebar({
 }: LessonSidebarProps) {
 
   const [open, setOpen] = useState(false);
+  const [prevFinished, setPrevFinished] = useState(false);
 
-  // Auto open when lesson is finished
-  useEffect(() => {
-    if (quizPassed && labPassed) {
-      setOpen(true);
-    }
-  }, [quizPassed, labPassed]);
+  const isFinished = quizPassed && labPassed;
+  if (isFinished && !prevFinished) {
+    setPrevFinished(true);
+    setOpen(true);
+  }
 
   const currentIndex = lessons.findIndex((l) => l.slug === currentSlug);
   const previousLesson = currentIndex > 0 ? lessons[currentIndex - 1] : null;

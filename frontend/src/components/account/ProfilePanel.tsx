@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { Save, User, Mail, FileText } from 'lucide-react';
 
@@ -23,16 +23,19 @@ export function ProfilePanel() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
 
-  useEffect(() => {
-    if (!user) return;
+  const [prevUser, setPrevUser] = useState(user);
 
-    setFullName(user.display_name || '');
-    setEmail(user.email || '');
-    setBio(user.bio || '');
-    setGithub(user.github_username ? `https://github.com/${user.github_username}` : '');
-    setLinkedin(user.linkedin_url || '');
-    setWebsite(user.website_url || '');
-  }, [user]);
+  if (user !== prevUser) {
+    setPrevUser(user);
+    if (user) {
+      setFullName(user.display_name || '');
+      setEmail(user.email || '');
+      setBio(user.bio || '');
+      setGithub(user.github_username ? `https://github.com/${user.github_username}` : '');
+      setLinkedin(user.linkedin_url || '');
+      setWebsite(user.website_url || '');
+    }
+  }
 
   async function handleSave() {
     setSaving(true);

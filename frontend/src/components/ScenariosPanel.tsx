@@ -309,7 +309,7 @@ export function ScenariosPanel({
 
           )}
 
-          {(realWorldScenario as any).expectedFinding && (
+          {realWorldScenario.expectedFinding && (
             <button
               type="button"
               onClick={() => setIsRootCauseOpen(true)}
@@ -372,7 +372,7 @@ export function ScenariosPanel({
 
                   <div className="max-h-[75vh] overflow-y-auto px-6 py-6">
                     <p className="text-sm leading-7 text-zinc-700">
-                      {(realWorldScenario as any).expectedFinding}
+                      {realWorldScenario.expectedFinding}
                     </p>
 
                     <div className="mt-6 rounded-2xl bg-zinc-50 p-5">

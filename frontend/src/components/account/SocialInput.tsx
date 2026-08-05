@@ -1,5 +1,7 @@
 'use client';
 
+import Image from 'next/image';
+
 interface SocialInputProps {
   label: string;
   placeholder: string;
@@ -24,7 +26,7 @@ export function SocialInput({
 
       <div className="group flex items-center gap-4 rounded-2xl border border-zinc-200 bg-white px-4 py-3 transition-all duration-300 hover:border-primary-main/40 focus-within:border-primary-main focus-within:ring-4 focus-within:ring-primary-main/10">
 
-        <img
+        <Image
           src={`https://skillicons.dev/icons?i=${icon}`}
           alt={label}
           width={26}

@@ -65,7 +65,7 @@ export default function AchievementsPage() {
       </div>
 
       <h2 className="mt-8 text-3xl font-bold">
-        We're building something exciting.
+        We&apos;re building something exciting.
       </h2>
 
       <p className="mt-4 max-w-2xl leading-7 text-zinc-400">

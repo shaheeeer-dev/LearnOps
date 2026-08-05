@@ -51,8 +51,6 @@ export function Sidebar() {
     user?.email ||
     'User';
 
-  const avatarLetter = displayName.charAt(0).toUpperCase();
-
   return (
     <aside
       onMouseEnter={() => setExpanded(true)}

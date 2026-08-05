@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import {
   Code2,
   Database,
@@ -7,7 +8,6 @@ import {
   Heart,
   Layers3,
   Rocket,
-  Server,
 } from 'lucide-react';
 
 import { SettingCard } from './SettingCard';
@@ -146,7 +146,7 @@ export function AboutPanel() {
               className="flex flex-col items-center gap-4 rounded-3xl border border-zinc-200 bg-white p-6 transition hover:-translate-y-1 hover:shadow-md"
             >
 
-              <img
+              <Image
                 src={`https://skillicons.dev/icons?i=${tech.icon}`}
                 alt={tech.name}
                 width={52}

@@ -2,7 +2,6 @@
 
 import { Timer } from './Timer';
 import {
-  CheckCircle2,
   Square,
   CircleDot,
 } from 'lucide-react';

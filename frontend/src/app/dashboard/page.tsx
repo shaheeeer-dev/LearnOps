@@ -3,6 +3,7 @@
 import Link from 'next/link';
 
 import { useEffect, useMemo, useState } from 'react';
+import Image from 'next/image';
 import { AuthGuard } from '@/components/AuthGuard';
 import { Sidebar } from '@/components/Sidebar';
 import { fetchCourses } from '@/lib/api';
@@ -12,32 +13,20 @@ import { Roadmap } from '@/components/Roadmap';
 import {
   ArrowRight,
   PlayCircle,
-  BookOpen,
-  CheckCircle2,
-  Lock,
-  Clock3,
 } from 'lucide-react';
 
 
 export default function DashboardPage() {
   const [courses, setCourses] = useState<CourseSummary[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
 
   useEffect(() => {
     fetchCourses()
       .then(setCourses)
-      .catch(() => setError('Failed to load lessons'))
-      .finally(() => setLoading(false));
+      .catch(() => {});
   }, []);
 
   const completedCount = useMemo(
     () => courses.reduce((total, course) => total + course.completedCount, 0),
-    [courses]
-  );
-
-  const progressCount = useMemo(
-    () => courses.reduce((total, course) => total + course.inProgressCount, 0),
     [courses]
   );
 
@@ -46,46 +35,10 @@ export default function DashboardPage() {
     [courses]
   );
 
-  const lockedCount = useMemo(
-    () =>
-      courses.reduce(
-        (total, course) => total + Math.max(course.lessonCount - course.completedCount - course.inProgressCount, 0),
-        0
-      ),
-    [courses]
-  );
-
   const completionPercentage =
     lessonCount > 0
       ? Math.round((completedCount / lessonCount) * 100)
       : 0;
-
-  const stats = [
-    {
-      title: 'Completed',
-      value: completedCount,
-      icon: CheckCircle2,
-      color: 'bg-emerald-100 text-emerald-600',
-    },
-    {
-      title: 'In Progress',
-      value: progressCount,
-      icon: Clock3,
-      color: 'bg-amber-100 text-amber-600',
-    },
-    {
-      title: 'Locked',
-      value: lockedCount,
-      icon: Lock,
-      color: 'bg-rose-100 text-rose-600',
-    },
-    {
-      title: 'Lessons',
-      value: lessonCount,
-      icon: BookOpen,
-      color: 'bg-primary-main/10 text-primary-main',
-    },
-  ];
   return (
     <AuthGuard>
       <div className="min-h-screen bg-zinc-50">
@@ -289,7 +242,7 @@ export default function DashboardPage() {
                     className="flex w-24 flex-col items-center gap-3"
                   >
 
-                    <img
+                    <Image
                       src={`https://skillicons.dev/icons?i=${course.icon}`}
                       alt={course.name}
                       width={45}

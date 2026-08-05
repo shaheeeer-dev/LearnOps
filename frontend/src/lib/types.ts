@@ -78,6 +78,7 @@ export interface Scenarios {
     investigation?: string[];
     solution?: string;
     errorMessage?: string;
+    expectedFinding?: string;
     lesson: string;
   };
   challengeLab: {

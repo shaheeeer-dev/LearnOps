@@ -143,13 +143,6 @@ export default function LessonPage() {
     setContainerId(null);
   };
 
-  const tabs: { id: Tab; label: string }[] = [
-    { id: 'learn', label: 'Learn' },
-    { id: 'quiz', label: 'Quiz' },
-    { id: 'lab', label: 'Lab' },
-    { id: 'scenarios', label: 'Scenarios' },
-  ];
-
   // Safely access labTasks
   const labTasks = lesson?.labTasks ?? [];
 

@@ -13,9 +13,11 @@ import {
 } from "lucide-react";
 
 // ========== Custom scroll‑trigger hook ==========
-function useInView(options = { threshold: 0.1, triggerOnce: true }) {
-  const ref = useRef<HTMLElement>(null);
+function useInView<T extends HTMLElement = HTMLDivElement>(options = { threshold: 0.1, triggerOnce: true }) {
+  const ref = useRef<T>(null);
   const [isInView, setIsInView] = useState(false);
+
+  const { triggerOnce, threshold } = options;
 
   useEffect(() => {
     const current = ref.current;
@@ -24,15 +26,15 @@ function useInView(options = { threshold: 0.1, triggerOnce: true }) {
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         setIsInView(true);
-        if (options.triggerOnce) observer.unobserve(current);
-      } else if (!options.triggerOnce) {
+        if (triggerOnce) observer.unobserve(current);
+      } else if (!triggerOnce) {
         setIsInView(false);
       }
-    }, options);
+    }, { threshold });
 
     observer.observe(current);
     return () => observer.disconnect();
-  }, [options.triggerOnce, options.threshold]);
+  }, [triggerOnce, threshold]);
 
   return { ref, isInView };
 }
@@ -508,7 +510,7 @@ export default function HomePage() {
               <h2 className="mt-6 text-4xl font-bold text-zinc-900 sm:text-5xl">
                 Everything you need.
                 <span className="block bg-gradient-to-r from-primary-main to-purple-500 bg-clip-text text-transparent">
-                  Nothing you don't.
+                  Nothing you don&apos;t.
                 </span>
               </h2>
 
@@ -656,11 +658,11 @@ export default function HomePage() {
 
 // ========== Helper: fade‑up animation wrapper ==========
 function FadeUpSection({ children }: { children: React.ReactNode }) {
-  const { ref, isInView } = useInView({ threshold: 0.15, triggerOnce: true });
+  const { ref, isInView } = useInView<HTMLDivElement>({ threshold: 0.15, triggerOnce: true });
 
   return (
     <div
-      ref={ref as any}
+      ref={ref}
       className={`transition-all duration-700 ease-out ${
         isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
       }`}
@@ -672,7 +674,7 @@ function FadeUpSection({ children }: { children: React.ReactNode }) {
 
 // ========== Hero Section (with dark terminal) ==========
 function HeroSection() {
-  const { ref, isInView } = useInView({
+  const { ref, isInView } = useInView<HTMLElement>({
     threshold: 0.15,
     triggerOnce: true,
   });
@@ -680,7 +682,7 @@ function HeroSection() {
   return (
     <section
       id="hero"
-      ref={ref as any}
+      ref={ref}
       className={`relative overflow-hidden transition-all duration-700 ${
         isInView
           ? "opacity-100 translate-y-0"
@@ -803,7 +805,7 @@ function HeroSection() {
               </p>
 
               <p className="text-zinc-500">
-                Cloning into 'linux-course'...
+                Cloning into &apos;linux-course&apos;...
               </p>
 
               <p>

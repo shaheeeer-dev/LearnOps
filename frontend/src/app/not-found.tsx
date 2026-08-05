@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { SearchX, ArrowLeft, Home, Terminal } from 'lucide-react';
+import { SearchX, ArrowLeft, Home } from 'lucide-react';
 
 export default function NotFound() {
   return (
@@ -25,7 +25,7 @@ export default function NotFound() {
             </h1>
 
             <p className="mt-4 max-w-lg text-zinc-600 leading-relaxed">
-              The page you're looking for might have been scaled down, renamed,
+              The page you&apos;re looking for might have been scaled down, renamed,
               or never existed.
             </p>
 
