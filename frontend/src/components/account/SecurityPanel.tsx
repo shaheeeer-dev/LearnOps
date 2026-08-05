@@ -3,11 +3,8 @@
 import { useState } from 'react';
 
 import {
-  Globe,
   KeyRound,
-  Laptop,
   Lock,
-  LogOut,
   Save,
   ShieldCheck,
 } from 'lucide-react';
@@ -128,107 +125,6 @@ export function SecurityPanel() {
               currentPassword,
               newPassword
             }
-        */}
-
-      </SettingCard>
-
-      {/* ====================================================== */}
-      {/* Current Session */}
-      {/* ====================================================== */}
-
-      <SettingCard
-        title="Current Session"
-        description="Information about your currently signed in device."
-      >
-
-        <div className="flex flex-col gap-6 rounded-3xl border border-zinc-200 bg-zinc-50 p-6 lg:flex-row lg:items-center lg:justify-between">
-
-          <div className="flex items-center gap-5">
-
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-main/10">
-
-              <Laptop className="h-7 w-7 text-primary-main" />
-
-            </div>
-
-            <div>
-
-              <h3 className="font-semibold text-zinc-900">
-                MacBook Pro
-              </h3>
-
-              <p className="mt-1 text-sm text-zinc-500">
-                Chrome • Current Device
-              </p>
-
-            </div>
-
-          </div>
-
-          <div className="flex items-center gap-2 rounded-full bg-emerald-100 px-4 py-2 text-sm font-medium text-emerald-700">
-
-            <Globe className="h-4 w-4" />
-
-            Active Session
-
-          </div>
-
-        </div>
-
-        {/* TODO:
-            Backend:
-            GET /sessions
-
-            Return:
-            device
-            browser
-            os
-            ip
-            lastActive
-        */}
-
-      </SettingCard>
-
-      {/* ====================================================== */}
-      {/* Sign Out */}
-      {/* ====================================================== */}
-
-      <SettingCard
-        title="Sign Out Everywhere"
-        description="End all active sessions on every device except this one."
-      >
-
-        <div className="flex flex-col gap-5 rounded-3xl border border-red-200 bg-red-50 p-6 lg:flex-row lg:items-center lg:justify-between">
-
-          <div>
-
-            <h3 className="font-semibold text-red-700">
-              Remove all other active sessions
-            </h3>
-
-            <p className="mt-2 max-w-xl text-sm leading-6 text-red-600">
-              If you think someone else has access to your account,
-              signing out everywhere will immediately revoke every
-              active session except the one you're currently using.
-            </p>
-
-          </div>
-
-          <button className="inline-flex items-center gap-2 rounded-2xl bg-red-600 px-6 py-3 font-semibold text-white transition hover:bg-red-700">
-
-            <LogOut className="h-4 w-4" />
-
-            Sign Out Everywhere
-
-          </button>
-
-        </div>
-
-        {/* TODO:
-            Backend:
-            DELETE /sessions
-
-            Logout every device except current session.
         */}
 
       </SettingCard>

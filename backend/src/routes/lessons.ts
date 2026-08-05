@@ -61,10 +61,46 @@ async function getOptionalUserId(authHeader?: string): Promise<string | null> {
   }
 }
 
+/** Safely parse a JSON string — returns undefined for empty or malformed input. */
+function safeParseJson(raw: string, label: string): unknown | undefined {
+  const trimmed = raw.trim();
+  if (!trimmed) return undefined;
+  try {
+    return JSON.parse(trimmed);
+  } catch (err) {
+    console.warn(`[lessons] Could not parse ${label}: ${(err as Error).message}`);
+    return undefined;
+  }
+}
+
+const DEFAULT_COURSE_ORDER = [
+  'linux-fundamentals',
+  'shell-scripting',
+  'docker',
+  'kubernetes',
+  'ansible',
+  'terraform',
+  'aws',
+  'jenkins',
+  'git',
+  'python',
+];
+
+function getCourseOrderRank(courseFolder: string): number {
+  const normalized = courseFolder.toLowerCase().replace(/^\d+[-_]?/, '');
+  const index = DEFAULT_COURSE_ORDER.indexOf(normalized);
+  return index !== -1 ? index : 999;
+}
+
 async function loadCourseLessons(userId: string | null) {
-  const courseNames = (await getDirectoryNames(LESSONS_DIR)).sort((a, b) =>
-    formatCourseTitle(a).localeCompare(formatCourseTitle(b))
-  );
+  const courseNames = (await getDirectoryNames(LESSONS_DIR)).sort((a, b) => {
+    const rankA = getCourseOrderRank(a);
+    const rankB = getCourseOrderRank(b);
+    if (rankA !== rankB) {
+      return rankA - rankB;
+    }
+    return formatCourseTitle(a).localeCompare(formatCourseTitle(b));
+  });
 
   const lessonDirectories = await Promise.all(
     courseNames.map(async (courseName) => {
@@ -285,19 +321,21 @@ router.get('/:slug', async (req: Request, res: Response, next: NextFunction) => 
       prerequisites: prereqs.map((p) => p.prerequisite_slug),
       progress,
       content: contentMd.status === 'fulfilled' ? contentMd.value : undefined,
-      quiz: quizJson.status === 'fulfilled' ? JSON.parse(quizJson.value) : undefined,
-      scenarios: scenariosJson.status === 'fulfilled' ? JSON.parse(scenariosJson.value) : undefined,
+      quiz: quizJson.status === 'fulfilled' ? safeParseJson(quizJson.value, 'quiz.json') : undefined,
+      scenarios: scenariosJson.status === 'fulfilled' ? safeParseJson(scenariosJson.value, 'scenarios.json') : undefined,
       courseSlug: location?.courseSlug ?? null,
       courseTitle: location?.courseTitle ?? null,
     };
 
     // Merge filesystem metadata
     if (metaJson.status === 'fulfilled') {
-      const meta = JSON.parse(metaJson.value);
-      Object.assign(lessonData, {
-        learningObjectives: meta.learningObjectives,
-        labTasks: meta.labTasks,
-      });
+      const meta = safeParseJson(metaJson.value, 'metadata.json') as Record<string, unknown> | undefined;
+      if (meta) {
+        Object.assign(lessonData, {
+          learningObjectives: meta.learningObjectives,
+          labTasks: meta.labTasks,
+        });
+      }
     }
 
     res.json({ success: true, lesson: lessonData });

@@ -1,5 +1,5 @@
 -- LearnOps Seed Data
--- Seeds the 3 Phase 1 lessons
+-- Seeds Phase 1 lessons (Linux Fundamentals + Shell Scripting)
 
 INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes, description) VALUES
 (
@@ -28,10 +28,20 @@ INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes,
   'Beginner',
   80,
   'Learn how Linux manages user accounts and groups. Master useradd, usermod, sudo, and sudoers — essential for multi-user systems.'
+),
+(
+  '44444444-4444-4444-4444-444444444444',
+  'lesson-1-Bash-intro',
+  'Introduction to Bash',
+  'Shell Scripting',
+  'Beginner',
+  60,
+  'Get started with Bash scripting: understand the shell environment, write your first scripts, and learn variables, conditionals, and loops.'
 )
 ON CONFLICT (slug) DO NOTHING;
 
 -- Prerequisites: Lesson 2 requires Lesson 1, Lesson 3 requires Lesson 2
+-- Shell Scripting lesson-1 has no prerequisites
 INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id) VALUES
 ('22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111'),
 ('33333333-3333-3333-3333-333333333333', '22222222-2222-2222-2222-222222222222')

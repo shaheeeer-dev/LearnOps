@@ -23,7 +23,8 @@ interface LessonSidebarProps {
 
   labPassed: boolean;
 
-  // All lessons (passed from page.tsx)
+  // Lessons within the same course as the current lesson, in filesystem sort order.
+  // This ensures prev/next navigation never crosses course boundaries.
   lessons: Lesson[];
 
   // Current lesson slug

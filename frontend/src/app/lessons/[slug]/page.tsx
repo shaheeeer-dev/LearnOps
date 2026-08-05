@@ -22,10 +22,10 @@ import {
   checkPrerequisites,
   fetchActiveLab,
   fetchLesson,
-  fetchLessons,
+  fetchCourses,
   startLab,
 } from '@/lib/api';
-import type { Lesson, ValidationTask } from '@/lib/types';
+import type { CourseSummary, Lesson, ValidationTask } from '@/lib/types';
 
 import { LessonHeader } from '@/components/LessonHeader';
 import { LessonTabs } from '@/components/LessonTabs';
@@ -39,7 +39,7 @@ export default function LessonPage() {
   const slug = params.slug as string;
 
   const [lesson, setLesson] = useState<Lesson | null>(null);
-  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [courseLessons, setCourseLessons] = useState<Lesson[]>([]);
   const [locked, setLocked] = useState(false);
   const [missingPrereqs, setMissingPrereqs] = useState<string[]>([]);
   const [tab, setTab] = useState<Tab>('learn');
@@ -66,15 +66,22 @@ export default function LessonPage() {
     setLoading(true);
     setError('');
     try {
-      const [lessonData, prereqData, lessonsData, activeLabData] = await Promise.all([
+      const [lessonData, prereqData, coursesData, activeLabData] = await Promise.all([
         fetchLesson(slug),
         checkPrerequisites(slug),
-        fetchLessons(),
+        fetchCourses(),
         fetchActiveLab(slug),
       ]);
       if (!isMounted.current) return;
       setLesson(lessonData);
-      setLessons(lessonsData);
+
+      // Find the course this lesson belongs to and use its ordered lesson list
+      // so prev/next navigation stays within the same course, in filesystem order.
+      const currentCourse: CourseSummary | undefined = coursesData.find(
+        (c) => c.slug === lessonData.courseSlug
+      );
+      setCourseLessons(currentCourse?.lessons ?? [lessonData]);
+
       setLocked(!prereqData.canAccess);
       setMissingPrereqs(prereqData.missingPrerequisites);
 
@@ -128,11 +135,6 @@ export default function LessonPage() {
   };
 
   const handleLabComplete = useCallback(async () => {
-    try {
-      await fetchLessons(); // refresh the lesson list (if needed)
-    } catch {
-      // ignore – we still reload the lesson below
-    }
     await loadLesson(); // reload the current lesson to update progress
   }, [loadLesson]);
 
@@ -183,7 +185,7 @@ export default function LessonPage() {
               />
 
               <LessonSidebar
-                lessons={lessons}
+                lessons={courseLessons}
                 lesson={lesson}
                 currentSlug={slug}
                 activeTab={tab}

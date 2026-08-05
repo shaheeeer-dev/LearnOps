@@ -7,6 +7,7 @@ export const LESSONS_DIR = path.resolve(
 
 export function formatCourseTitle(folderName: string): string {
     return folderName
+        .replace(/^\d+[-_]?/, '')
         .replace(/[-_]+/g, ' ')
         .replace(/\b\w/g, (char) => char.toUpperCase())
         .trim();
