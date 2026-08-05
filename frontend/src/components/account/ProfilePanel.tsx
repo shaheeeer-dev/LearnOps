@@ -13,18 +13,19 @@ import { SocialInput } from './SocialInput';
 export function ProfilePanel() {
   const { user, refreshUser } = useAuth();
 
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [bio, setBio] = useState('');
-
-  const [github, setGithub] = useState('');
-  const [linkedin, setLinkedin] = useState('');
-  const [website, setWebsite] = useState('');
+  const [fullName, setFullName] = useState(user?.display_name || '');
+  const [email, setEmail] = useState(user?.email || '');
+  const [bio, setBio] = useState(user?.bio || '');
+  const [github, setGithub] = useState(
+    user?.github_username ? `https://github.com/${user.github_username}` : ''
+  );
+  const [linkedin, setLinkedin] = useState(user?.linkedin_url || '');
+  const [website, setWebsite] = useState(user?.website_url || '');
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
 
+  // Sync form fields if the user object changes (e.g., after refreshUser())
   const [prevUser, setPrevUser] = useState(user);
-
   if (user !== prevUser) {
     setPrevUser(user);
     if (user) {

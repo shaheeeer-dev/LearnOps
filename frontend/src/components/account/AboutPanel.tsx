@@ -151,6 +151,7 @@ export function AboutPanel() {
                 alt={tech.name}
                 width={52}
                 height={52}
+                unoptimized
               />
 
               <p className="font-semibold text-zinc-800">

@@ -32,6 +32,7 @@ export function SocialInput({
           width={26}
           height={26}
           className="shrink-0"
+          unoptimized
         />
 
         <input

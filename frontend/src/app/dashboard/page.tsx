@@ -247,6 +247,7 @@ export default function DashboardPage() {
                       alt={course.name}
                       width={45}
                       height={45}
+                      unoptimized
                     />
 
                     <p className="text-sm font-medium text-zinc-200">
