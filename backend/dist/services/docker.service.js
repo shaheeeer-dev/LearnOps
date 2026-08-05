@@ -8,6 +8,7 @@ const dockerode_1 = __importDefault(require("dockerode"));
 const promises_1 = __importDefault(require("fs/promises"));
 const path_1 = __importDefault(require("path"));
 const logger_1 = require("../config/logger");
+const lessons_1 = require("../utils/lessons");
 const docker = new dockerode_1.default({ socketPath: '/var/run/docker.sock' });
 const LAB_IMAGE = process.env.LAB_IMAGE || 'learnops-lab:latest';
 const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
@@ -16,8 +17,8 @@ const inactivityTimers = new Map();
 exports.dockerService = {
     async createLabContainer(opts) {
         const { sessionId, lessonSlug, userId, mode = 'standard' } = opts;
-        const lessonsBase = path_1.default.resolve(process.env.LESSONS_PATH || path_1.default.join(__dirname, '../../lessons'));
-        const lessonDir = path_1.default.join(lessonsBase, lessonSlug);
+        const lessonsBase = path_1.default.resolve(process.env.LESSONS_PATH || lessons_1.LESSONS_DIR);
+        const lessonDir = (await (0, lessons_1.findLessonDirectory)(lessonSlug, lessonsBase)) ?? path_1.default.join(lessonsBase, lessonSlug);
         logger_1.logger.info({ sessionId, lessonSlug, userId }, 'Creating lab container');
         const container = await docker.createContainer({
             Image: LAB_IMAGE,

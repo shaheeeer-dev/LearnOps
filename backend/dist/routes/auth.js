@@ -194,7 +194,11 @@ router.get('/preferences', auth_1.requireAuth, async (req, res, next) => {
  * Update the current user's notification preferences.
  */
 router.patch('/preferences', auth_1.requireAuth, async (req, res, next) => {
-    const { weeklySummary, achievementEmails, newCourses, productUpdates } = req.body;
+    const body = req.body;
+    const weeklySummary = body.weeklySummary ?? body.weekly_summary;
+    const achievementEmails = body.achievementEmails ?? body.achievement_emails;
+    const newCourses = body.newCourses ?? body.new_courses;
+    const productUpdates = body.productUpdates ?? body.product_updates;
     try {
         await ensureNotificationPreferences(req.user.userId);
         const [updated] = await (0, database_1.query)(`UPDATE notification_preferences

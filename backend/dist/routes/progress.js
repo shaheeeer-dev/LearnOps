@@ -37,6 +37,7 @@ const express_1 = require("express");
 const database_1 = require("../config/database");
 const auth_1 = require("../middleware/auth");
 const errorHandler_1 = require("../middleware/errorHandler");
+const lessons_1 = require("../utils/lessons");
 const router = (0, express_1.Router)();
 // ─── Routes ──────────────────────────────────────────────────────────────────
 /**
@@ -126,7 +127,8 @@ router.post('/:lessonSlug/quiz', auth_1.requireAuth, async (req, res, next) => {
         // Load quiz from disk to check answers
         const path = await Promise.resolve().then(() => __importStar(require('path')));
         const fs = await Promise.resolve().then(() => __importStar(require('fs/promises')));
-        const quizPath = path.join(__dirname, '../../lessons', lessonSlug, 'quiz.json');
+        const lessonDir = (await (0, lessons_1.findLessonDirectory)(lessonSlug)) ?? path.join(__dirname, '../../lessons', lessonSlug);
+        const quizPath = path.join(lessonDir, 'quiz.json');
         let quizData;
         try {
             quizData = JSON.parse(await fs.readFile(quizPath, 'utf-8'));

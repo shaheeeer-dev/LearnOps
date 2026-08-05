@@ -13,6 +13,28 @@ const docker = new dockerode_1.default({ socketPath: '/var/run/docker.sock' });
 // Active session streams map (sessionId -> stream)
 const sessions = new Map();
 const sessionContainers = new Map();
+// Which socket currently owns a given session's stream, and the reverse —
+// used so we can clean up every stream a socket opened when it disconnects.
+const sessionOwner = new Map(); // sessionId -> socket.id
+const socketSessions = new Map(); // socket.id -> sessionIds
+function endSession(sessionId) {
+    const stream = sessions.get(sessionId);
+    if (stream) {
+        try {
+            stream.end();
+        }
+        catch {
+            /* ignore */
+        }
+    }
+    sessions.delete(sessionId);
+    sessionContainers.delete(sessionId);
+    const ownerId = sessionOwner.get(sessionId);
+    if (ownerId) {
+        socketSessions.get(ownerId)?.delete(sessionId);
+    }
+    sessionOwner.delete(sessionId);
+}
 function registerTerminalSocket(io) {
     io.on('connection', (socket) => {
         logger_1.logger.info({ socketId: socket.id }, 'WebSocket client connected');
@@ -47,6 +69,15 @@ function registerTerminalSocket(io) {
                     socket.emit('error', { message: 'Lab session is not active' });
                     return;
                 }
+                // Guard against a second live attach for the same session — if one
+                // already exists (reconnect, dev double-mount, network retry),
+                // end it FIRST. Without this, Docker mirrors PTY output to every
+                // attached stream, and two streams writing into the same terminal
+                // interleave mid-byte — which is what corrupts ANSI escape codes
+                // into stray visible fragments like ";34m" or "4l".
+                if (sessions.has(sessionId)) {
+                    endSession(sessionId);
+                }
                 const container = docker.getContainer(containerId);
                 // Attach to container's stdin/stdout/stderr PTY stream
                 const stream = (await container.attach({
@@ -58,6 +89,11 @@ function registerTerminalSocket(io) {
                 }));
                 sessions.set(sessionId, stream);
                 sessionContainers.set(sessionId, containerId);
+                sessionOwner.set(sessionId, socket.id);
+                if (!socketSessions.has(socket.id)) {
+                    socketSessions.set(socket.id, new Set());
+                }
+                socketSessions.get(socket.id).add(sessionId);
                 // Resize PTY to match frontend terminal dimensions
                 if (cols > 0 && rows > 0) {
                     await container.resize({ w: cols, h: rows }).catch(() => { });
@@ -68,8 +104,7 @@ function registerTerminalSocket(io) {
                 });
                 stream.on('end', () => {
                     socket.emit('lab-ended', { reason: 'container_stopped' });
-                    sessions.delete(sessionId);
-                    sessionContainers.delete(sessionId);
+                    endSession(sessionId);
                 });
                 stream.on('error', (err) => {
                     logger_1.logger.error({ err, sessionId }, 'Terminal stream error');
@@ -115,17 +150,24 @@ function registerTerminalSocket(io) {
         });
         // Event: leave-lab
         socket.on('leave-lab', (data) => {
-            const stream = sessions.get(data.sessionId);
-            if (stream) {
-                try {
-                    stream.end();
+            endSession(data.sessionId);
+        });
+        // Event: disconnect — THIS WAS MISSING ENTIRELY. Without it, any socket
+        // that drops (browser reconnect, network blip, tab reload, dev-mode
+        // double-mount, etc.) leaves its container.attach() stream running
+        // forever in the background, still subscribed to the container's PTY
+        // output. If a new socket then joins the same session, you end up with
+        // two live streams both writing into one terminal — the root cause of
+        // the garbled/overlapping output.
+        socket.on('disconnect', () => {
+            const owned = socketSessions.get(socket.id);
+            if (owned) {
+                for (const sessionId of Array.from(owned)) {
+                    endSession(sessionId);
                 }
-                catch {
-                    /* ignore */
-                }
-                sessions.delete(data.sessionId);
-                sessionContainers.delete(data.sessionId);
             }
+            socketSessions.delete(socket.id);
+            logger_1.logger.info({ socketId: socket.id }, 'WebSocket client disconnected');
         });
     });
 }

@@ -127,7 +127,6 @@ async function loadCourseLessons(userId: string | null) {
     )
     : [];
 
-  const lessonBySlug = new Map(lessons.map((lesson) => [lesson.slug, lesson]));
   const progressMap = new Map<string, { status: string; score: number | null }>();
 
   if (userId) {
