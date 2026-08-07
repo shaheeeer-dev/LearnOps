@@ -10,6 +10,7 @@ import { query, queryOne } from '../config/database';
 import { requireAuth, JwtPayload } from '../middleware/auth';
 import { createError } from '../middleware/errorHandler';
 import { LESSONS_DIR, formatCourseTitle, getDirectoryNames, resolveLessonLocation } from '../utils/lessons';
+import { XP, LESSON_TOTAL_XP } from '../utils/xp';
 
 const router = Router();
 
@@ -27,6 +28,7 @@ interface Lesson {
 interface LessonWithMeta extends Lesson {
   prerequisites: string[];
   progress?: { status: string; score: number | null } | null;
+  xp: { quiz: number; lab: number; scenario: number; total: number };
   content?: string;
   quiz?: unknown;
   scenarios?: unknown;
@@ -155,6 +157,7 @@ async function loadCourseLessons(userId: string | null) {
         ...lesson,
         prerequisites: prereqs.map((p) => p.prerequisite_slug),
         progress: progressMap.get(lesson.id) ?? null,
+        xp: { quiz: XP.QUIZ, lab: XP.LAB, scenario: XP.SCENARIO, total: LESSON_TOTAL_XP },
         courseSlug: location?.courseSlug ?? null,
         courseTitle: location?.courseTitle ?? null,
       };
@@ -261,6 +264,7 @@ router.get('/', async (req: Request, res: Response, next: NextFunction) => {
           ...lesson,
           prerequisites: prereqs.map((p) => p.prerequisite_slug),
           progress,
+          xp: { quiz: XP.QUIZ, lab: XP.LAB, scenario: XP.SCENARIO, total: LESSON_TOTAL_XP },
         };
       })
     );
@@ -319,6 +323,7 @@ router.get('/:slug', async (req: Request, res: Response, next: NextFunction) => 
       ...lesson,
       prerequisites: prereqs.map((p) => p.prerequisite_slug),
       progress,
+      xp: { quiz: XP.QUIZ, lab: XP.LAB, scenario: XP.SCENARIO, total: LESSON_TOTAL_XP },
       content: contentMd.status === 'fulfilled' ? contentMd.value : undefined,
       quiz: quizJson.status === 'fulfilled' ? safeParseJson(quizJson.value, 'quiz.json') : undefined,
       scenarios: scenariosJson.status === 'fulfilled' ? safeParseJson(scenariosJson.value, 'scenarios.json') : undefined,

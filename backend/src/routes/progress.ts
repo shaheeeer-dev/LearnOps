@@ -3,6 +3,7 @@ import { query, queryOne } from '../config/database';
 import { requireAuth } from '../middleware/auth';
 import { createError } from '../middleware/errorHandler';
 import { findLessonDirectory } from '../utils/lessons';
+import { XP } from '../utils/xp';
 
 const router = Router();
 
@@ -34,24 +35,60 @@ router.get('/', requireAuth, async (req: Request, res: Response, next: NextFunct
       [req.user!.userId]
     )) as any[];
 
+    // Fetch lessons where user passed a challenge lab (scenarios)
+    const passedChallenges = await query<{ lesson_id: string }>(
+      `SELECT DISTINCT lesson_id FROM lab_submissions
+       WHERE user_id = $1 AND status = 'passed' AND mode = 'challenge'`,
+      [req.user!.userId]
+    );
+    const passedChallengeSet = new Set(passedChallenges.map((c) => c.lesson_id));
+
+    let totalXp = 0;
+    const progressWithXp = progress.map((p) => {
+      let xpEarned = 0;
+
+      // Quiz XP: score >= 80
+      if (p.score != null && p.score >= 80) {
+        xpEarned += XP.QUIZ;
+      }
+
+      // Lab XP: status === 'completed'
+      if (p.status === 'completed') {
+        xpEarned += XP.LAB;
+      }
+
+      // Challenge Lab (Scenario) XP: passed challenge mode submission
+      if (passedChallengeSet.has(p.lesson_id)) {
+        xpEarned += XP.SCENARIO;
+      }
+
+      totalXp += xpEarned;
+
+      return {
+        ...p,
+        xp_earned: xpEarned,
+      };
+    });
+
     const totalLessons = await queryOne<{ count: string }>(
       'SELECT COUNT(*) as count FROM lessons'
     );
 
-    const completed = progress.filter((p: any) => p.status === 'completed').length;
+    const completed = progressWithXp.filter((p: any) => p.status === 'completed').length;
 
     res.json({
       success: true,
       summary: {
         totalLessons: Number(totalLessons?.count || 0),
         completed,
-        inProgress: progress.filter((p: any) => p.status === 'in_progress').length,
+        inProgress: progressWithXp.filter((p: any) => p.status === 'in_progress').length,
         completionPercentage:
           totalLessons && Number(totalLessons.count) > 0
             ? Math.round((completed / Number(totalLessons.count)) * 100)
             : 0,
+        totalXp,
       },
-      progress,
+      progress: progressWithXp,
     });
   } catch (err) {
     next(err);

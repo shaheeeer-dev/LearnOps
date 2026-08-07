@@ -41,6 +41,12 @@ export interface Lesson {
   description?: string;
   prerequisites: string[];
   progress: LessonProgress | null;
+  xp?: {
+    quiz: number;
+    lab: number;
+    scenario: number;
+    total: number;
+  };
   courseSlug?: string | null;
   courseTitle?: string | null;
   content?: string;
@@ -96,6 +102,7 @@ export interface ProgressSummary {
   completed: number;
   inProgress: number;
   completionPercentage: number;
+  totalXp?: number;
 }
 
 export interface ProgressItem {
@@ -107,6 +114,7 @@ export interface ProgressItem {
   estimated_time_minutes: number;
   status: string;
   score: number | null;
+  xp_earned?: number;
   started_at: string | null;
   completed_at: string | null;
   time_spent_minutes: number | null;

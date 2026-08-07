@@ -94,9 +94,24 @@ CREATE TABLE IF NOT EXISTS lab_submissions (
   submitted_at        TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   status              VARCHAR(32) NOT NULL CHECK (status IN ('passed', 'failed')),
   score               INT DEFAULT 0,
+  mode                VARCHAR(32) NOT NULL DEFAULT 'standard'
+                        CHECK (mode IN ('standard', 'challenge')),
   validation_output   TEXT,
   github_commit_url   VARCHAR(512)
 );
+
+-- Runtime migration: add mode column if it doesn't exist (for existing DBs)
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name = 'lab_submissions' AND column_name = 'mode'
+  ) THEN
+    ALTER TABLE lab_submissions
+      ADD COLUMN mode VARCHAR(32) NOT NULL DEFAULT 'standard'
+        CHECK (mode IN ('standard', 'challenge'));
+  END IF;
+END $$;
 
 CREATE INDEX IF NOT EXISTS idx_lab_submissions_user ON lab_submissions (user_id);
 CREATE INDEX IF NOT EXISTS idx_lab_submissions_lesson ON lab_submissions (lesson_id);

@@ -19,11 +19,13 @@ interface ScenariosPanelProps {
    * Used to show live checkmarks on the Challenge Lab objectives.
    */
   completedTasks?: ValidationTask[];
+  xpReward?: number;
 }
 
 export function ScenariosPanel({
   scenarios,
   completedTasks = [],
+  xpReward = 100,
 }: ScenariosPanelProps) {
   const {
     interviewQuestions,
@@ -423,7 +425,7 @@ export function ScenariosPanel({
               </p>
 
               <p className="text-xl font-bold">
-                +150 XP
+                +{xpReward} XP
               </p>
 
               {/* TODO:

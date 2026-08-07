@@ -30,6 +30,7 @@ import type { CourseSummary, Lesson, ValidationTask } from '@/lib/types';
 import { LessonHeader } from '@/components/LessonHeader';
 import { LessonTabs } from '@/components/LessonTabs';
 import { Sidebar } from '@/components/Sidebar';
+import { XpToast, type XpToastNotification } from '@/components/XpToast';
 import { CheckCircle2 } from 'lucide-react';
 
 type Tab = 'learn' | 'quiz' | 'lab' | 'scenarios';
@@ -58,6 +59,16 @@ export default function LessonPage() {
   // Per-task validation results — updated after every validate attempt so
   // both the Lab Objectives panel and Scenarios tab show live checkmarks.
   const [completedTasks, setCompletedTasks] = useState<ValidationTask[]>([]);
+  const [toast, setToast] = useState<XpToastNotification | null>(null);
+
+  const triggerXpToast = (amount: number, title: string, subtitle?: string) => {
+    setToast({
+      id: Date.now().toString(),
+      amount,
+      title,
+      subtitle,
+    });
+  };
 
   const isMounted = useRef(true);
 
@@ -134,9 +145,15 @@ export default function LessonPage() {
     }
   };
 
-  const handleLabComplete = useCallback(async () => {
+  const handleLabComplete = useCallback(async (mode: 'standard' | 'challenge' = 'standard') => {
     await loadLesson(); // reload the current lesson to update progress
-  }, [loadLesson]);
+
+    if (mode === 'challenge') {
+      triggerXpToast(lesson?.xp?.scenario ?? 100, 'Challenge Cleared!', 'DevOps Scenario');
+    } else {
+      triggerXpToast(lesson?.xp?.lab ?? 50, 'Lab Completed!', 'Hands-on Practice');
+    }
+  }, [loadLesson, lesson]);
 
   const handleSessionEnd = () => {
     setSessionId(null);
@@ -197,8 +214,13 @@ export default function LessonPage() {
                   <QuizPanel
                     slug={slug}
                     quiz={lesson.quiz}
+                    xpReward={lesson.xp?.quiz}
                     onComplete={(score) => {
-                      setQuizPassed(score >= 80);
+                      const passed = score >= 80;
+                      setQuizPassed(passed);
+                      if (passed) {
+                        triggerXpToast(lesson.xp?.quiz ?? 30, 'Quiz Passed!', 'Knowledge Verified');
+                      }
                     }}
                   />
                 )}
@@ -374,12 +396,9 @@ export default function LessonPage() {
                           sessionId={sessionId}
                           containerId={containerId}
                           active={tab === 'lab'}
-                          onLabComplete={() => {
+                          onLabComplete={(mode) => {
                             setLabPassed(true);
-                            // TODO:
-                            // Replace with backend score
-                            // setLabPassed(score >= 80);
-                            handleLabComplete();
+                            handleLabComplete(mode);
                           }}
                           onTasksUpdate={setCompletedTasks}
                           onSessionEnd={handleSessionEnd}
@@ -398,6 +417,7 @@ export default function LessonPage() {
                     <ScenariosPanel
                       scenarios={lesson.scenarios}
                       completedTasks={completedTasks}
+                      xpReward={lesson.xp?.scenario}
                     />
 
                   </div>
@@ -406,6 +426,7 @@ export default function LessonPage() {
             </>
           )}
         </main>
+        <XpToast toast={toast} onClose={() => setToast(null)} />
       </div>
     </AuthGuard>
   );

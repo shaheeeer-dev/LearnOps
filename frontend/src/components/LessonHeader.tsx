@@ -24,11 +24,13 @@ export function LessonHeader({
   activeTab,
 }: LessonHeaderProps) {
   const xp =
-    lesson.difficulty === 'Beginner'
-      ? 100
-      : lesson.difficulty === 'Intermediate'
-      ? 180
-      : 250;
+    activeTab === 'quiz'
+      ? lesson.xp?.quiz ?? 30
+      : activeTab === 'lab'
+      ? lesson.xp?.lab ?? 50
+      : activeTab === 'scenarios'
+      ? lesson.xp?.scenario ?? 100
+      : lesson.xp?.total ?? 180;
 
   const hero =
     activeTab === 'lab'

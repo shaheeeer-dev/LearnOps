@@ -177,9 +177,9 @@ router.post('/validate', requireAuth, async (req: Request, res: Response, next: 
     const submissionId = uuidv4();
     const safeOutput = (result.output || '').replace(/\x00/g, '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
     await query(
-      `INSERT INTO lab_submissions (id, user_id, lesson_id, submitted_at, status, score, validation_output)
-       VALUES ($1, $2, $3, NOW(), $4, $5, $6)`,
-      [submissionId, req.user!.userId, session.lesson_id, result.passed ? 'passed' : 'failed', result.score, safeOutput]
+      `INSERT INTO lab_submissions (id, user_id, lesson_id, submitted_at, status, score, mode, validation_output)
+       VALUES ($1, $2, $3, NOW(), $4, $5, $6, $7)`,
+      [submissionId, req.user!.userId, session.lesson_id, result.passed ? 'passed' : 'failed', result.score, validationMode, safeOutput]
     );
 
     let githubCommitUrl: string | null = null;
