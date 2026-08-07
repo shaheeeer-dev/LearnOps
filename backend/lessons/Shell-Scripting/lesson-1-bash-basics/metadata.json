@@ -1,0 +1,28 @@
+{
+  "slug": "lesson-1-bash-basics",
+  "title": "Introduction to Bash",
+  "topic": "Shell Scripting",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 60,
+  "prerequisites": [],
+  "learningObjectives": [
+    "Understand what a shell is and how it interacts with Linux",
+    "Explain the difference between a terminal, shell, and Bash",
+    "Understand why Bash is widely used in DevOps",
+    "Create and execute your first Bash script",
+    "Understand the purpose of the shebang (#!/bin/bash)",
+    "Execute Bash scripts using different methods",
+    "Understand executable permissions and the chmod command",
+    "Understand command exit statuses",
+    "Recognize common environment variables such as HOME, USER, PWD, and PATH"
+  ],
+  "labTasks": [
+    "Create a Bash script named hello.sh",
+    "Add the shebang (#!/bin/bash) to the script",
+    "Print 'Hello LearnOps!' using echo",
+    "Make the script executable using chmod +x",
+    "Run the script using ./hello.sh",
+    "Display the HOME and PATH environment variables",
+    "Display the exit status of the previous command using echo $?"
+  ]
+}
