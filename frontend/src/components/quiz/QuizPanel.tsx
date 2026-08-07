@@ -22,10 +22,11 @@ interface QuizPanelProps {
     xp?: number;
     passingScore?: number;
   };
+  xpReward?: number;
   onComplete?: (score: number) => void;
 }
 
-export function QuizPanel({ slug, quiz, onComplete }: QuizPanelProps) {
+export function QuizPanel({ slug, quiz, xpReward = 30, onComplete }: QuizPanelProps) {
   const questions = quiz.questions;
 
   const [current, setCurrent] = useState(0);
@@ -120,10 +121,10 @@ export function QuizPanel({ slug, quiz, onComplete }: QuizPanelProps) {
   if (finished) {
     return (
       <QuizResult
-        score={score}
+        score={correctAnswers}
         total={questions.length}
         passed={passed}
-        xp={passed ? quiz.xp ?? 100 : 0}
+        xp={passed ? (quiz.xp ?? xpReward) : 0}
         onRetry={handleRetry}
       />
     );

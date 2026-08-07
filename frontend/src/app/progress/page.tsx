@@ -25,6 +25,7 @@ import {
   Star,
   Medal,
   TrendingUp,
+  Rocket,
 } from 'lucide-react';
 
 export default function ProgressPage() {
@@ -54,10 +55,8 @@ export default function ProgressPage() {
     return summary.totalLessons - summary.completed;
   }, [summary]);
 
-  // TODO: Fetch these from a user settings / gamification API
-  const mockXp = useMemo(() => {
-    if (!summary) return 0;
-    return summary.completed * 50 + summary.inProgress * 10;
+  const totalXp = useMemo(() => {
+    return summary?.totalXp ?? 0;
   }, [summary]);
 
   // TODO: Replace with actual streak from backend
@@ -124,7 +123,7 @@ export default function ProgressPage() {
       },
       {
         title: 'Total XP',
-        value: mockXp,
+        value: totalXp,
         subtitle: 'Experience Points',
         icon: Trophy,
         gradient: 'from-rose-400 via-rose-300 to-rose-200',
@@ -134,7 +133,7 @@ export default function ProgressPage() {
         action: 'Keep earning',
       },
     ];
-  }, [summary, remainingLessons, mockXp]);
+  }, [summary, remainingLessons, totalXp]);
 
   const container = {
     hidden: {},
@@ -208,7 +207,7 @@ export default function ProgressPage() {
               <div className="relative flex flex-col gap-10 p-8 lg:flex-row lg:items-center lg:justify-between">
                 <div className="max-w-xl">
                   <span className="inline-flex items-center gap-2 rounded-full bg-primary-main/10 px-4 py-2 text-sm font-medium text-primary-main">
-                    <Sparkles className="h-4 w-4" />
+                    <Rocket className="h-4 w-4" />
                     Progress Overview
                   </span>
 
@@ -224,7 +223,7 @@ export default function ProgressPage() {
                     <span className="font-semibold text-primary-main">
                       {summary?.totalLessons}
                     </span>{' '}
-                    Linux lessons.
+                    lessons.
                   </p>
 
                   {/* SINGLE, beautiful progress bar */}
@@ -418,8 +417,8 @@ export default function ProgressPage() {
                     const statusColor = isCompleted
                       ? 'bg-emerald-100 text-emerald-700'
                       : isInProgress
-                      ? 'bg-amber-100 text-amber-700'
-                      : 'bg-zinc-100 text-zinc-600';
+                        ? 'bg-amber-100 text-amber-700'
+                        : 'bg-zinc-100 text-zinc-600';
 
                     return (
                       <motion.div key={itemData.id} variants={item} whileHover={{ y: -3 }}>
@@ -465,9 +464,12 @@ export default function ProgressPage() {
                                     className="h-full rounded-full bg-gradient-to-r from-primary-main to-violet-500"
                                   />
                                 </div>
-                                {isCompleted && (
-                                  <Gem className="h-4 w-4 text-emerald-500" />
-                                )}
+                                {itemData.xp_earned ? (
+                                  <span className="flex items-center gap-1 text-xs font-semibold text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                                    <Gem className="h-3.5 w-3.5 text-emerald-500" />
+                                    +{itemData.xp_earned} XP
+                                  </span>
+                                ) : null}
                               </div>
                             </div>
 

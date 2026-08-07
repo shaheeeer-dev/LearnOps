@@ -23,7 +23,7 @@ interface Props {
   // visibility), so this tells us when to re-fit + tell the backend our
   // real size again after being hidden.
   active?: boolean;
-  onLabComplete: () => void;
+  onLabComplete: (mode?: 'standard' | 'challenge') => void;
   onSessionEnd: () => void;
   /** Called after every validate attempt with the latest per-task results. */
   onTasksUpdate?: (tasks: ValidationTask[]) => void;
@@ -207,7 +207,7 @@ export function LabTerminal({
       setShowValidation(true);
 
       if (res.passed) {
-        onLabComplete();
+        onLabComplete('standard');
       }
     } catch (err) {
       setPassed(false);
