@@ -201,7 +201,7 @@ router.post('/validate', requireAuth, async (req: Request, res: Response, next: 
 
       const tasksCompleted = result.tasks.filter((t) => t.passed).map((t) => t.description);
 
-      githubCommitUrl = await githubService.pushProgressCommit({
+      const pushResult = await githubService.pushProgressCommit({
         userId: req.user!.userId,
         lessonSlug,
         lessonTitle: lessonInfo?.title ?? lessonSlug,
@@ -209,6 +209,7 @@ router.post('/validate', requireAuth, async (req: Request, res: Response, next: 
         timeSpentMinutes,
         tasksCompleted,
       });
+      githubCommitUrl = pushResult.commitUrl;
 
       if (githubCommitUrl) {
         await query(

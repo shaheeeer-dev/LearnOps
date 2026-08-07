@@ -100,16 +100,3 @@ chgrp developers report.txt
 4. **Use 644 for config files** readable by services
 5. **Always use `-R` carefully** — test on one file first
 
----
-
-## Interactive Lab
-
-Navigate to `/home/learner/workspace/permissions-lab` and complete these tasks:
-
-1. Make `script.sh` executable (`chmod 755`)
-2. Set `report.txt` to 640
-3. Change `report.txt` ownership to `learner:developers`
-4. Secure `secrets.env` with chmod 600
-5. Fix `webroot` permissions from 777 to 755
-
-Use `sudo` when changing ownership of root-owned files.

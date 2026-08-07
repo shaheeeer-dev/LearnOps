@@ -18,7 +18,7 @@
   "labTasks": [
     "Make script.sh executable by the owner",
     "Set report.txt to be readable by owner and group, not others (640)",
-    "Change ownership of report.txt to learner:developers",
+    "Fix shared directory permissions to 770 (owner and group full access, others none)",
     "Secure a secrets.env file so only the owner can read it (600)",
     "Apply correct permissions to a web root directory (755)"
   ]
