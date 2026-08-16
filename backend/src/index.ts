@@ -70,8 +70,8 @@ async function bootstrap() {
   try {
     await connectDB();
     await connectRedis();
-    server.listen(PORT, () => {
-      logger.info(`🚀 LearnOps backend running on http://localhost:${PORT}`);
+    server.listen(PORT, '0.0.0.0', () => {
+      logger.info(`🚀 LearnOps backend running on http://0.0.0.0:${PORT}`);
     });
   } catch (err) {
     logger.error(err, 'Failed to start server');

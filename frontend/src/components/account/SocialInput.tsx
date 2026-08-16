@@ -8,6 +8,8 @@ interface SocialInputProps {
   value: string;
   icon: string;
   onChange: (value: string) => void;
+  disabled?: boolean;
+  disabledNote?: string;
 }
 
 export function SocialInput({
@@ -16,16 +18,29 @@ export function SocialInput({
   value,
   icon,
   onChange,
+  disabled = false,
+  disabledNote,
 }: SocialInputProps) {
   return (
     <div>
+      <div className="flex items-center justify-between mb-2">
+        <label className="block text-sm font-semibold text-zinc-700">
+          {label}
+        </label>
+        {disabled && disabledNote && (
+          <span className="text-xs font-medium text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+            🔒 {disabledNote}
+          </span>
+        )}
+      </div>
 
-      <label className="mb-2 block text-sm font-semibold text-zinc-700">
-        {label}
-      </label>
-
-      <div className="group flex items-center gap-4 rounded-2xl border border-zinc-200 bg-white px-4 py-3 transition-all duration-300 hover:border-primary-main/40 focus-within:border-primary-main focus-within:ring-4 focus-within:ring-primary-main/10">
-
+      <div
+        className={`group flex items-center gap-4 rounded-2xl border px-4 py-3 transition-all duration-300 ${
+          disabled
+            ? 'border-zinc-200 bg-zinc-50 cursor-not-allowed opacity-80'
+            : 'border-zinc-200 bg-white hover:border-primary-main/40 focus-within:border-primary-main focus-within:ring-4 focus-within:ring-primary-main/10'
+        }`}
+      >
         <Image
           src={`https://skillicons.dev/icons?i=${icon}`}
           alt={label}
@@ -38,13 +53,14 @@ export function SocialInput({
         <input
           type="url"
           value={value}
+          disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="w-full bg-transparent text-zinc-800 placeholder:text-zinc-400 focus:outline-none"
+          className={`w-full bg-transparent outline-none ${
+            disabled ? 'text-zinc-500 cursor-not-allowed' : 'text-zinc-800 placeholder:text-zinc-400 focus:outline-none'
+          }`}
         />
-
       </div>
-
     </div>
   );
 }

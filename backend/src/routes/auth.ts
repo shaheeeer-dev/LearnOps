@@ -6,6 +6,8 @@ import { query, queryOne } from '../config/database';
 import { redisSet, redisDel } from '../config/redis';
 import { generateToken, requireAuth } from '../middleware/auth';
 import { createError } from '../middleware/errorHandler';
+import { sendPasswordChangedEmail } from '../services/email.service';
+import { logger } from '../config/logger';
 
 const router = Router();
 
@@ -225,7 +227,7 @@ router.patch('/me', requireAuth, async (req: Request, res: Response, next: NextF
   };
 
   try {
-    const current = await queryOne<DbUser>('SELECT id FROM users WHERE id = $1', [req.user!.userId]);
+    const current = await queryOne<DbUser>('SELECT id, github_id FROM users WHERE id = $1', [req.user!.userId]);
 
     if (!current) return next(createError('User not found', 404, 'NOT_FOUND'));
 
@@ -239,7 +241,10 @@ router.patch('/me', requireAuth, async (req: Request, res: Response, next: NextF
     };
 
     addField('display_name', displayName ?? null);
-    addField('github_username', githubUsername ?? null);
+    // If the account was created/authenticated via GitHub, github_username is managed via OAuth
+    if (!current.github_id) {
+      addField('github_username', githubUsername ?? null);
+    }
     addField('bio', bio ?? null);
     addField('linkedin_url', linkedinUrl ?? null);
     addField('website_url', websiteUrl ?? null);
@@ -264,6 +269,66 @@ router.patch('/me', requireAuth, async (req: Request, res: Response, next: NextF
     next(err);
   }
 });
+
+/**
+ * POST /api/auth/change-password
+ * Change password for email/password authenticated users.
+ */
+router.post('/change-password', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+  const { currentPassword, newPassword } = req.body as {
+    currentPassword?: string;
+    newPassword?: string;
+  };
+
+  if (!currentPassword || !newPassword) {
+    return next(createError('Current password and new password are required', 400, 'VALIDATION_ERROR'));
+  }
+
+  if (newPassword.length < 8) {
+    return next(createError('New password must be at least 8 characters long', 400, 'PASSWORD_TOO_SHORT'));
+  }
+
+  try {
+    const user = await queryOne<DbUser & { password_hash: string | null }>(
+      'SELECT id, email, display_name, password_hash, github_id FROM users WHERE id = $1',
+      [req.user!.userId]
+    );
+
+    if (!user) {
+      return next(createError('User not found', 404, 'NOT_FOUND'));
+    }
+
+    if (!user.password_hash) {
+      return next(
+        createError(
+          'Password management is disabled for GitHub OAuth accounts.',
+          400,
+          'OAUTH_ACCOUNT_NO_PASSWORD'
+        )
+      );
+    }
+
+    const valid = await bcrypt.compare(currentPassword, user.password_hash);
+    if (!valid) {
+      return next(createError('Current password is incorrect', 400, 'INVALID_PASSWORD'));
+    }
+
+    const newHash = await bcrypt.hash(newPassword, 12);
+    await query('UPDATE users SET password_hash = $1 WHERE id = $2', [newHash, user.id]);
+
+    if (user.email) {
+      // Fire-and-forget security notification email
+      sendPasswordChangedEmail(user.email, user.display_name || undefined).catch((err) => {
+        logger.error({ err }, 'Failed to send password changed email');
+      });
+    }
+
+    res.json({ success: true, message: 'Password updated successfully' });
+  } catch (err) {
+    next(err);
+  }
+});
+
 
 /**
  * GET /api/auth/preferences

@@ -108,23 +108,25 @@ export function ProfilePanel() {
         </div>
 
         <div>
-
-          <label className="mb-2 block text-sm font-semibold text-zinc-700">
-            Email
-          </label>
-
-          <div className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3">
-
-            <Mail className="h-5 w-5 text-zinc-400" />
-
-            <input
-              value={email}
-              disabled
-              className="w-full bg-transparent text-zinc-500 outline-none"
-            />
-
+          <div className="flex items-center justify-between mb-2">
+            <label className="block text-sm font-semibold text-zinc-700">
+              Email
+            </label>
+            <span className="text-xs font-medium text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+              🔒 Locked
+            </span>
           </div>
 
+          <div className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3">
+            <Mail className="h-5 w-5 text-zinc-400 shrink-0" />
+            <input
+              value={email || (user?.email ?? '')}
+              disabled
+              readOnly
+              placeholder="No email attached"
+              className="w-full bg-transparent text-zinc-500 outline-none cursor-not-allowed"
+            />
+          </div>
         </div>
 
       </div>
@@ -178,13 +180,14 @@ export function ProfilePanel() {
         </div>
 
         <div className="grid gap-5">
-
           <SocialInput
             label="GitHub"
             icon="github"
             value={github}
             placeholder="https://github.com/username"
             onChange={setGithub}
+            disabled={Boolean(user?.github_id)}
+            disabledNote={user?.github_id ? 'Managed by GitHub OAuth' : undefined}
           />
 
           <SocialInput
@@ -202,7 +205,6 @@ export function ProfilePanel() {
             placeholder="https://yourwebsite.com"
             onChange={setWebsite}
           />
-
         </div>
 
       </div>

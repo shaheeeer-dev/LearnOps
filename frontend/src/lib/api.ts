@@ -145,6 +145,14 @@ export async function updateProfile(input: {
   return data.user;
 }
 
+export async function changePassword(currentPassword: string, newPassword: string) {
+  const { data } = await api.post<{ success: boolean; message: string }>('/auth/change-password', {
+    currentPassword,
+    newPassword,
+  });
+  return data;
+}
+
 export async function fetchNotificationPreferences() {
   const { data } = await api.get<NotificationPreferencesResponse>('/auth/preferences');
   return data.preferences;
