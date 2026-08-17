@@ -6,7 +6,7 @@ import { query, queryOne } from '../config/database';
 import { redisSet, redisDel } from '../config/redis';
 import { generateToken, requireAuth } from '../middleware/auth';
 import { createError } from '../middleware/errorHandler';
-import { sendPasswordChangedEmail } from '../services/email.service';
+import { sendPasswordChangedEmail, sendVerificationCodeEmail } from '../services/email.service';
 import { logger } from '../config/logger';
 
 const router = Router();
@@ -214,22 +214,74 @@ router.get('/me', requireAuth, async (req: Request, res: Response, next: NextFun
 });
 
 /**
+ * POST /api/auth/send-verification-code
+ * Send a 6-digit OTP code to user's registered email for sensitive updates.
+ */
+router.post('/send-verification-code', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const user = await queryOne<DbUser>('SELECT id, email, display_name FROM users WHERE id = $1', [req.user!.userId]);
+
+    if (!user || !user.email) {
+      return next(createError('No email associated with this account', 400, 'NO_EMAIL'));
+    }
+
+    // Generate 6-digit OTP
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 mins
+
+    // Clear old codes & insert new
+    await query('DELETE FROM verification_codes WHERE user_id = $1', [user.id]);
+    await query(
+      'INSERT INTO verification_codes (user_id, code, type, expires_at) VALUES ($1, $2, $3, $4)',
+      [user.id, code, 'profile_update', expiresAt]
+    );
+
+    await sendVerificationCodeEmail(user.email, code, user.display_name || undefined);
+
+    res.json({ success: true, message: `Verification code sent to ${user.email}` });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
  * PATCH /api/auth/me
  * Update the current user's profile fields.
+ * If code is provided, verify OTP before proceeding with sensitive changes.
  */
 router.patch('/me', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
-  const { displayName, githubUsername, bio, linkedinUrl, websiteUrl } = req.body as {
+  const { displayName, githubUsername, bio, linkedinUrl, websiteUrl, verificationCode } = req.body as {
     displayName?: string;
     githubUsername?: string | null;
     bio?: string | null;
     linkedinUrl?: string | null;
     websiteUrl?: string | null;
+    verificationCode?: string;
   };
 
   try {
-    const current = await queryOne<DbUser>('SELECT id, github_id FROM users WHERE id = $1', [req.user!.userId]);
+    const current = await queryOne<DbUser>('SELECT id, email, github_id FROM users WHERE id = $1', [req.user!.userId]);
 
     if (!current) return next(createError('User not found', 404, 'NOT_FOUND'));
+
+    // If user has an email, require 1-time verification code for saving personal settings
+    if (current.email) {
+      if (!verificationCode) {
+        return next(createError('Security verification code is required to save changes', 422, 'OTP_REQUIRED'));
+      }
+
+      const validCode = await queryOne<{ id: string; expires_at: Date }>(
+        'SELECT id, expires_at FROM verification_codes WHERE user_id = $1 AND code = $2 AND expires_at > NOW()',
+        [current.id, verificationCode.trim()]
+      );
+
+      if (!validCode) {
+        return next(createError('Invalid or expired verification code', 400, 'INVALID_OTP'));
+      }
+
+      // Consume OTP code
+      await query('DELETE FROM verification_codes WHERE id = $1', [validCode.id]);
+    }
 
     const fields: string[] = [];
     const values: Array<string | null> = [];
@@ -241,7 +293,7 @@ router.patch('/me', requireAuth, async (req: Request, res: Response, next: NextF
     };
 
     addField('display_name', displayName ?? null);
-    // If the account was created/authenticated via GitHub, github_username is managed via OAuth
+    // If user registered with email (no github_id), they can enter/update github_username. If GitHub user, lock it.
     if (!current.github_id) {
       addField('github_username', githubUsername ?? null);
     }

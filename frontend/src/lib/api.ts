@@ -140,9 +140,15 @@ export async function updateProfile(input: {
   bio?: string | null;
   linkedinUrl?: string | null;
   websiteUrl?: string | null;
+  verificationCode?: string;
 }) {
   const { data } = await api.patch<ProfileUpdateResponse>('/auth/me', input);
   return data.user;
+}
+
+export async function sendVerificationCode() {
+  const { data } = await api.post<{ success: boolean; message: string }>('/auth/send-verification-code');
+  return data;
 }
 
 export async function changePassword(currentPassword: string, newPassword: string) {

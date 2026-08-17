@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Save, User, Mail, FileText } from 'lucide-react';
 
 import { useAuth } from '@/contexts/auth-context';
-import { updateProfile } from '@/lib/api';
+import { sendVerificationCode, updateProfile } from '@/lib/api';
 
 import { SettingCard } from './SettingCard';
 import { SocialInput } from './SocialInput';
@@ -38,7 +38,32 @@ export function ProfilePanel() {
     }
   }
 
-  async function handleSave() {
+  const [otpCode, setOtpCode] = useState('');
+  const [showOtpModal, setShowOtpModal] = useState(false);
+  const [otpSending, setOtpSending] = useState(false);
+
+  async function handleInitiateSave() {
+    setMessage('');
+
+    // If user has an email, send OTP first to secure changes
+    if (user?.email) {
+      setOtpSending(true);
+      try {
+        await sendVerificationCode();
+        setShowOtpModal(true);
+        setMessage('A 6-digit security verification code has been sent to your email.');
+      } catch {
+        setMessage('Failed to send verification code to your email.');
+      } finally {
+        setOtpSending(false);
+      }
+    } else {
+      // Direct save if no email
+      await executeSave();
+    }
+  }
+
+  async function executeSave(codeToVerify?: string) {
     setSaving(true);
     setMessage('');
 
@@ -53,16 +78,25 @@ export function ProfilePanel() {
         bio: bio.trim() || null,
         linkedinUrl: linkedin.trim() || null,
         websiteUrl: website.trim() || null,
+        verificationCode: codeToVerify || undefined,
       });
 
       await refreshUser();
-      setMessage('Profile updated.');
-    } catch {
-      setMessage('Failed to save profile.');
+      setMessage('Profile updated successfully.');
+      setShowOtpModal(false);
+      setOtpCode('');
+    } catch (err: unknown) {
+      const errorMsg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'Failed to save profile settings.';
+      setMessage(errorMsg);
     } finally {
       setSaving(false);
     }
   }
+
+  // Account type checks
+  const isGitHubUser = Boolean(user?.github_id);
 
   return (
     <SettingCard
@@ -70,12 +104,12 @@ export function ProfilePanel() {
       description="Manage your public profile and professional links."
       action={
         <button
-          onClick={handleSave}
-          disabled={saving}
+          onClick={handleInitiateSave}
+          disabled={saving || otpSending}
           className="inline-flex items-center gap-2 rounded-2xl bg-primary-main px-5 py-3 font-semibold text-white shadow-lg shadow-primary-main/20 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-primary-main/30 disabled:opacity-60"
         >
           <Save className="h-4 w-4" />
-          {saving ? 'Saving...' : 'Save Changes'}
+          {otpSending ? 'Sending Code...' : saving ? 'Saving...' : 'Save Changes'}
         </button>
       }
     >
@@ -112,18 +146,25 @@ export function ProfilePanel() {
             <label className="block text-sm font-semibold text-zinc-700">
               Email
             </label>
-            <span className="text-xs font-medium text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
-              🔒 Locked
-            </span>
+            {!isGitHubUser ? (
+              <span className="text-xs font-medium text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+                🔒 Account Email (Locked)
+              </span>
+            ) : (
+              <span className="text-xs font-medium text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                Managed via GitHub OAuth
+              </span>
+            )}
           </div>
 
-          <div className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3">
+          <div className={`flex items-center gap-3 rounded-2xl border border-zinc-200 px-4 py-3 ${!isGitHubUser ? 'bg-zinc-50' : 'bg-zinc-50'}`}>
             <Mail className="h-5 w-5 text-zinc-400 shrink-0" />
             <input
               value={email || (user?.email ?? '')}
-              disabled
-              readOnly
-              placeholder="No email attached"
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={true}
+              readOnly={true}
+              placeholder="Your email"
               className="w-full bg-transparent text-zinc-500 outline-none cursor-not-allowed"
             />
           </div>
@@ -186,8 +227,8 @@ export function ProfilePanel() {
             value={github}
             placeholder="https://github.com/username"
             onChange={setGithub}
-            disabled={Boolean(user?.github_id)}
-            disabledNote={user?.github_id ? 'Managed by GitHub OAuth' : undefined}
+            disabled={isGitHubUser}
+            disabledNote={isGitHubUser ? 'Managed by GitHub OAuth' : undefined}
           />
 
           <SocialInput
@@ -210,42 +251,51 @@ export function ProfilePanel() {
       </div>
 
       {message && (
-        <p className="mt-6 text-sm text-zinc-500">
+        <p className="mt-6 text-sm text-zinc-600 font-medium bg-zinc-50 p-4 rounded-2xl border border-zinc-200">
           {message}
         </p>
       )}
 
-      {/* ------------------------------------------------ */}
-      {/* TODO */}
-      {/* ------------------------------------------------ */}
+      {/* Security Verification Code Modal */}
+      {showOtpModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl border border-zinc-100 animate-in fade-in zoom-in duration-200">
+            <h3 className="text-xl font-bold text-zinc-900">Security Verification</h3>
+            <p className="mt-2 text-sm text-zinc-600">
+              We sent a 6-digit one-time passcode to <strong>{user?.email}</strong>. Enter it below to confirm your settings update.
+            </p>
 
-      {/*
-        TODO (Backend)
+            <div className="mt-6">
+              <input
+                type="text"
+                maxLength={6}
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value.replace(/[^0-9]/g, ''))}
+                placeholder="Enter 6-digit code"
+                className="w-full tracking-widest text-center text-2xl font-mono py-3 rounded-2xl border border-zinc-300 focus:border-primary-main focus:ring-4 focus:ring-primary-main/10 outline-none"
+              />
+            </div>
 
-        GET /me
-
-        Returns:
-        {
-          avatar,
-          fullName,
-          email,
-          bio,
-          github,
-          linkedin,
-          website
-        }
-
-        PATCH /me
-
-        Update:
-        - fullName
-        - bio
-        - github
-        - linkedin
-        - website
-
-        Avatar upload will be implemented separately.
-      */}
+            <div className="mt-6 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setShowOtpModal(false)}
+                className="flex-1 rounded-2xl border border-zinc-200 py-3 font-semibold text-zinc-700 hover:bg-zinc-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => executeSave(otpCode)}
+                disabled={otpCode.length !== 6 || saving}
+                className="flex-1 rounded-2xl bg-primary-main py-3 font-semibold text-white shadow-lg shadow-primary-main/20 transition hover:bg-primary-main/90 disabled:opacity-50"
+              >
+                {saving ? 'Verifying...' : 'Confirm'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </SettingCard>
   );

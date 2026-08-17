@@ -38,6 +38,17 @@ async function migrateSchema(): Promise<void> {
       ADD COLUMN IF NOT EXISTS linkedin_url TEXT,
       ADD COLUMN IF NOT EXISTS website_url TEXT;
 
+    CREATE TABLE IF NOT EXISTS verification_codes (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      code VARCHAR(6) NOT NULL,
+      type VARCHAR(32) NOT NULL DEFAULT 'profile_update',
+      expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_verification_codes_user ON verification_codes(user_id);
+
     CREATE TABLE IF NOT EXISTS notification_preferences (
       user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
       weekly_summary BOOLEAN NOT NULL DEFAULT TRUE,
