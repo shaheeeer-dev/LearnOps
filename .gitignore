@@ -438,3 +438,4 @@ FodyWeavers.xsd
 
 Details/
 .DS_Store
+backend/dist/
