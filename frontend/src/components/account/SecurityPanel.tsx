@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 
 import { useAuth } from '@/contexts/auth-context';
-import { changePassword } from '@/lib/api';
+import { changePassword, sendVerificationCode } from '@/lib/api';
 
 import { SettingCard } from './SettingCard';
 
@@ -31,6 +31,10 @@ export function SecurityPanel() {
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
+  const [otpCode, setOtpCode] = useState('');
+  const [showOtpModal, setShowOtpModal] = useState(false);
+  const [otpSending, setOtpSending] = useState(false);
+
   // Check password strength criteria
   const hasMinLength = newPassword.length >= 8;
   const hasUpperLower = /[a-z]/.test(newPassword) && /[A-Z]/.test(newPassword);
@@ -42,7 +46,7 @@ export function SecurityPanel() {
   // Determine if account is GitHub OAuth only
   const isGitHubAccount = Boolean(user?.github_id);
 
-  async function handleSavePassword(e: React.FormEvent) {
+  async function handleInitiatePasswordChange(e: React.FormEvent) {
     e.preventDefault();
     setStatus(null);
 
@@ -61,17 +65,38 @@ export function SecurityPanel() {
       return;
     }
 
+    if (user?.email) {
+      setOtpSending(true);
+      try {
+        await sendVerificationCode();
+        setShowOtpModal(true);
+        setStatus({ type: 'success', message: `Verification code sent to ${user.email}. Enter code below to finalize.` });
+      } catch {
+        setStatus({ type: 'error', message: 'Failed to send verification code to your email.' });
+      } finally {
+        setOtpSending(false);
+      }
+    } else {
+      await executePasswordChange();
+    }
+  }
+
+  async function executePasswordChange(codeToVerify?: string) {
     setSaving(true);
+    setStatus(null);
+
     try {
-      const res = await changePassword(currentPassword, newPassword);
-      setStatus({ type: 'success', message: res.message || 'Password updated successfully! Confirmation email sent.' });
+      const res = await changePassword(currentPassword, newPassword, codeToVerify);
+      setStatus({ type: 'success', message: res.message || 'Password updated successfully!' });
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
+      setShowOtpModal(false);
+      setOtpCode('');
     } catch (err: unknown) {
       const errorMsg =
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        'Failed to update password. Please check your current password.';
+        'Failed to update password. Please check your current password and code.';
       setStatus({ type: 'error', message: errorMsg });
     } finally {
       setSaving(false);
@@ -112,22 +137,22 @@ export function SecurityPanel() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 relative">
       <SettingCard
         title="Password"
         description="Update your account password to keep your account secure."
         action={
           <button
-            onClick={handleSavePassword}
-            disabled={saving}
+            onClick={handleInitiatePasswordChange}
+            disabled={saving || otpSending}
             className="inline-flex items-center gap-2 rounded-2xl bg-primary-main px-5 py-3 font-semibold text-white shadow-lg shadow-primary-main/20 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-primary-main/30 disabled:opacity-60"
           >
             <Save className="h-4 w-4" />
-            {saving ? 'Saving...' : 'Save Password'}
+            {otpSending ? 'Sending Code...' : saving ? 'Saving...' : 'Save Password'}
           </button>
         }
       >
-        <form onSubmit={handleSavePassword} className="grid gap-6">
+        <form onSubmit={handleInitiatePasswordChange} className="grid gap-6">
           {/* Current Password */}
           <div>
             <label className="mb-2 block text-sm font-semibold text-zinc-700">
@@ -260,6 +285,47 @@ export function SecurityPanel() {
           </div>
         )}
       </SettingCard>
+
+      {/* Security Verification Code Modal */}
+      {showOtpModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl border border-zinc-100 animate-in fade-in zoom-in duration-200">
+            <h3 className="text-xl font-bold text-zinc-900">Security Verification</h3>
+            <p className="mt-2 text-sm text-zinc-600">
+              We sent a 6-digit one-time passcode to <strong>{user?.email}</strong>. Enter it below to confirm your password change.
+            </p>
+
+            <div className="mt-6">
+              <input
+                type="text"
+                maxLength={6}
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value.replace(/[^0-9]/g, ''))}
+                placeholder="Enter 6-digit code"
+                className="w-full tracking-widest text-center text-2xl font-mono py-3 rounded-2xl border border-zinc-300 focus:border-primary-main focus:ring-4 focus:ring-primary-main/10 outline-none"
+              />
+            </div>
+
+            <div className="mt-6 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setShowOtpModal(false)}
+                className="flex-1 rounded-2xl border border-zinc-200 py-3 font-semibold text-zinc-700 hover:bg-zinc-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => executePasswordChange(otpCode)}
+                disabled={otpCode.length !== 6 || saving}
+                className="flex-1 rounded-2xl bg-primary-main py-3 font-semibold text-white shadow-lg shadow-primary-main/20 transition hover:bg-primary-main/90 disabled:opacity-50"
+              >
+                {saving ? 'Verifying...' : 'Confirm'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

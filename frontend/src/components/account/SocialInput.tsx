@@ -28,8 +28,8 @@ export function SocialInput({
           {label}
         </label>
         {disabled && disabledNote && (
-          <span className="text-xs font-medium text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
-            🔒 {disabledNote}
+          <span className="text-xs font-semibold text-primary-main bg-primary-main/10 px-3 py-1 rounded-full border border-primary-main/20">
+            {disabledNote}
           </span>
         )}
       </div>

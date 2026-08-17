@@ -151,10 +151,11 @@ export async function sendVerificationCode() {
   return data;
 }
 
-export async function changePassword(currentPassword: string, newPassword: string) {
+export async function changePassword(currentPassword: string, newPassword: string, verificationCode?: string) {
   const { data } = await api.post<{ success: boolean; message: string }>('/auth/change-password', {
     currentPassword,
     newPassword,
+    verificationCode,
   });
   return data;
 }

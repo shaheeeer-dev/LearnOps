@@ -324,12 +324,13 @@ router.patch('/me', requireAuth, async (req: Request, res: Response, next: NextF
 
 /**
  * POST /api/auth/change-password
- * Change password for email/password authenticated users.
+ * Change password for email/password authenticated users (requires OTP verification).
  */
 router.post('/change-password', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
-  const { currentPassword, newPassword } = req.body as {
+  const { currentPassword, newPassword, verificationCode } = req.body as {
     currentPassword?: string;
     newPassword?: string;
+    verificationCode?: string;
   };
 
   if (!currentPassword || !newPassword) {
@@ -358,6 +359,23 @@ router.post('/change-password', requireAuth, async (req: Request, res: Response,
           'OAUTH_ACCOUNT_NO_PASSWORD'
         )
       );
+    }
+
+    if (user.email) {
+      if (!verificationCode) {
+        return next(createError('Security verification code is required to change password', 422, 'OTP_REQUIRED'));
+      }
+
+      const validCode = await queryOne<{ id: string }>(
+        'SELECT id FROM verification_codes WHERE user_id = $1 AND code = $2 AND expires_at > NOW()',
+        [user.id, verificationCode.trim()]
+      );
+
+      if (!validCode) {
+        return next(createError('Invalid or expired verification code', 400, 'INVALID_OTP'));
+      }
+
+      await query('DELETE FROM verification_codes WHERE id = $1', [validCode.id]);
     }
 
     const valid = await bcrypt.compare(currentPassword, user.password_hash);

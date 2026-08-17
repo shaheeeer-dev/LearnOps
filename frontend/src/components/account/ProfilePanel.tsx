@@ -146,25 +146,19 @@ export function ProfilePanel() {
             <label className="block text-sm font-semibold text-zinc-700">
               Email
             </label>
-            {!isGitHubUser ? (
-              <span className="text-xs font-medium text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
-                🔒 Account Email (Locked)
-              </span>
-            ) : (
-              <span className="text-xs font-medium text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                Managed via GitHub OAuth
-              </span>
-            )}
+            <span className="text-xs font-semibold text-primary-main bg-primary-main/10 px-3 py-1 rounded-full border border-primary-main/20">
+              {isGitHubUser ? 'Managed via GitHub OAuth' : 'Account Email (Locked)'}
+            </span>
           </div>
 
-          <div className={`flex items-center gap-3 rounded-2xl border border-zinc-200 px-4 py-3 ${!isGitHubUser ? 'bg-zinc-50' : 'bg-zinc-50'}`}>
+          <div className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3">
             <Mail className="h-5 w-5 text-zinc-400 shrink-0" />
             <input
               value={email || (user?.email ?? '')}
               onChange={(e) => setEmail(e.target.value)}
               disabled={true}
               readOnly={true}
-              placeholder="Your email"
+              placeholder="No email attached"
               className="w-full bg-transparent text-zinc-500 outline-none cursor-not-allowed"
             />
           </div>
