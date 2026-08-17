@@ -136,6 +136,7 @@ export async function submitQuiz(slug: string, answers: Record<string, string>) 
 
 export async function updateProfile(input: {
   displayName?: string;
+  email?: string | null;
   githubUsername?: string | null;
   bio?: string | null;
   linkedinUrl?: string | null;
@@ -144,6 +145,14 @@ export async function updateProfile(input: {
 }) {
   const { data } = await api.patch<ProfileUpdateResponse>('/auth/me', input);
   return data.user;
+}
+
+export async function checkAvailability(params: { email?: string; githubUsername?: string }) {
+  const { data } = await api.get<{ success: boolean; emailTaken: boolean; githubTaken: boolean }>(
+    '/auth/check-availability',
+    { params }
+  );
+  return data;
 }
 
 export async function sendVerificationCode() {
