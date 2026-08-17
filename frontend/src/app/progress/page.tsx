@@ -149,7 +149,10 @@ export default function ProgressPage() {
     show: { opacity: 1, y: 0, transition: { duration: 0.5 } },
   };
 
-  const circumference = 2 * Math.PI * 58;
+  // --- ENLARGED CIRCLE CALCULATIONS ---
+  // New radius = 90 (was 58)
+  const radius = 90;
+  const circumference = 2 * Math.PI * radius;
   const progress = summary?.completionPercentage ?? 0;
   const offset = circumference - (progress / 100) * circumference;
 
@@ -260,7 +263,7 @@ export default function ProgressPage() {
                   </Link>
                 </div>
 
-                {/* Progress Ring */}
+                {/* ================= ENLARGED PROGRESS RING ================= */}
                 <motion.div
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -268,14 +271,24 @@ export default function ProgressPage() {
                   className="flex justify-center"
                 >
                   <div className="relative">
-                    <svg width="190" height="190" className="-rotate-90">
-                      <circle cx="95" cy="95" r="58" stroke="#e4e4e7" strokeWidth="12" fill="none" />
+                    {/* SVG size: 300x300, center (150,150), radius=90, strokeWidth=14 */}
+                    <svg width="300" height="300" className="-rotate-90">
+                      {/* Background circle */}
+                      <circle
+                        cx="150"
+                        cy="150"
+                        r={radius}
+                        stroke="#e4e4e7"
+                        strokeWidth="14"
+                        fill="none"
+                      />
+                      {/* Animated progress circle */}
                       <motion.circle
-                        cx="95"
-                        cy="95"
-                        r="58"
+                        cx="150"
+                        cy="150"
+                        r={radius}
                         stroke="url(#progressGradient)"
-                        strokeWidth="12"
+                        strokeWidth="14"
                         strokeLinecap="round"
                         fill="none"
                         strokeDasharray={circumference}
@@ -290,16 +303,17 @@ export default function ProgressPage() {
                         </linearGradient>
                       </defs>
                     </svg>
+                    {/* Inner text – enlarged */}
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
                       <motion.h2
                         initial={{ scale: 0.8, opacity: 0 }}
                         animate={{ scale: 1, opacity: 1 }}
                         transition={{ delay: 0.5 }}
-                        className="text-5xl font-bold text-primary-main"
+                        className="text-6xl font-bold text-primary-main"
                       >
                         {summary?.completionPercentage}%
                       </motion.h2>
-                      <p className="mt-1 text-sm font-medium text-zinc-500">Overall</p>
+                      <p className="mt-1 text-base font-medium text-zinc-500">Overall</p>
                     </div>
                   </div>
                 </motion.div>
