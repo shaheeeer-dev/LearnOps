@@ -195,6 +195,39 @@ router.post('/login', async (req: Request, res: Response, next: NextFunction) =>
 });
 
 /**
+ * GET /api/auth/check-availability
+ * Checks if email or github_username is already registered by another user.
+ */
+router.get('/check-availability', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+  const { email, githubUsername } = req.query as { email?: string; githubUsername?: string };
+
+  try {
+    let emailTaken = false;
+    let githubTaken = false;
+
+    if (email && typeof email === 'string' && email.trim().length > 0) {
+      const existingEmail = await queryOne<{ id: string }>(
+        'SELECT id FROM users WHERE LOWER(email) = LOWER($1) AND id != $2',
+        [email.trim(), req.user!.userId]
+      );
+      if (existingEmail) emailTaken = true;
+    }
+
+    if (githubUsername && typeof githubUsername === 'string' && githubUsername.trim().length > 0) {
+      const existingGithub = await queryOne<{ id: string }>(
+        'SELECT id FROM users WHERE LOWER(github_username) = LOWER($1) AND id != $2',
+        [githubUsername.trim(), req.user!.userId]
+      );
+      if (existingGithub) githubTaken = true;
+    }
+
+    res.json({ success: true, emailTaken, githubTaken });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
  * GET /api/auth/me
  * Returns current user profile (requires JWT)
  */
@@ -250,8 +283,9 @@ router.post('/send-verification-code', requireAuth, async (req: Request, res: Re
  * If code is provided, verify OTP before proceeding with sensitive changes.
  */
 router.patch('/me', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
-  const { displayName, githubUsername, bio, linkedinUrl, websiteUrl, verificationCode } = req.body as {
+  const { displayName, email, githubUsername, bio, linkedinUrl, websiteUrl, verificationCode } = req.body as {
     displayName?: string;
+    email?: string | null;
     githubUsername?: string | null;
     bio?: string | null;
     linkedinUrl?: string | null;
@@ -264,7 +298,7 @@ router.patch('/me', requireAuth, async (req: Request, res: Response, next: NextF
 
     if (!current) return next(createError('User not found', 404, 'NOT_FOUND'));
 
-    // If user has an email, require 1-time verification code for saving personal settings
+    // If user already has an email in DB, require 1-time verification code to save any changes
     if (current.email) {
       if (!verificationCode) {
         return next(createError('Security verification code is required to save changes', 422, 'OTP_REQUIRED'));
@@ -293,6 +327,18 @@ router.patch('/me', requireAuth, async (req: Request, res: Response, next: NextF
     };
 
     addField('display_name', displayName ?? null);
+
+    // Allow setting/updating email if user has no email or is updating it
+    if (email !== undefined && email !== current.email) {
+      if (email) {
+        const existing = await queryOne<DbUser>('SELECT id FROM users WHERE email = $1 AND id != $2', [email, current.id]);
+        if (existing) {
+          return next(createError('Email already registered by another account', 409, 'EMAIL_EXISTS'));
+        }
+      }
+      addField('email', email ?? null);
+    }
+
     // If user registered with email (no github_id), they can enter/update github_username. If GitHub user, lock it.
     if (!current.github_id) {
       addField('github_username', githubUsername ?? null);

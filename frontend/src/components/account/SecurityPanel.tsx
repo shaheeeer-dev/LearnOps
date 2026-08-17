@@ -1,6 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   CheckCircle2,
   Eye,
@@ -9,6 +11,7 @@ import {
   Lock,
   Save,
   ShieldCheck,
+  X,
   XCircle,
 } from 'lucide-react';
 
@@ -31,9 +34,40 @@ export function SecurityPanel() {
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
-  const [otpCode, setOtpCode] = useState('');
+  const [otpCode, setOtpCode] = useState(['', '', '', '', '', '']);
   const [showOtpModal, setShowOtpModal] = useState(false);
   const [otpSending, setOtpSending] = useState(false);
+  const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  function handleOtpChange(index: number, value: string) {
+    const cleanValue = value.replace(/[^0-9]/g, '');
+    if (!cleanValue && value !== '') return;
+    const newCode = [...otpCode];
+    newCode[index] = cleanValue.slice(-1);
+    setOtpCode(newCode);
+    if (cleanValue && index < 5) {
+      otpInputRefs.current[index + 1]?.focus();
+    }
+  }
+
+  function handleOtpKeyDown(index: number, e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Backspace' && !otpCode[index] && index > 0) {
+      otpInputRefs.current[index - 1]?.focus();
+    }
+  }
+
+  function handleOtpPaste(e: React.ClipboardEvent<HTMLInputElement>) {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData('text').replace(/[^0-9]/g, '').slice(0, 6);
+    if (!pasted) return;
+    const newCode = ['', '', '', '', '', ''];
+    for (let i = 0; i < pasted.length; i++) {
+      newCode[i] = pasted[i];
+    }
+    setOtpCode(newCode);
+    const nextIndex = Math.min(pasted.length, 5);
+    setTimeout(() => otpInputRefs.current[nextIndex]?.focus(), 0);
+  }
 
   // Check password strength criteria
   const hasMinLength = newPassword.length >= 8;
@@ -69,8 +103,10 @@ export function SecurityPanel() {
       setOtpSending(true);
       try {
         await sendVerificationCode();
+        setOtpCode(['', '', '', '', '', '']);
         setShowOtpModal(true);
         setStatus({ type: 'success', message: `Verification code sent to ${user.email}. Enter code below to finalize.` });
+        setTimeout(() => otpInputRefs.current[0]?.focus(), 100);
       } catch {
         setStatus({ type: 'error', message: 'Failed to send verification code to your email.' });
       } finally {
@@ -92,7 +128,7 @@ export function SecurityPanel() {
       setNewPassword('');
       setConfirmPassword('');
       setShowOtpModal(false);
-      setOtpCode('');
+      setOtpCode(['', '', '', '', '', '']);
     } catch (err: unknown) {
       const errorMsg =
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
@@ -135,6 +171,8 @@ export function SecurityPanel() {
       </div>
     );
   }
+
+  const fullOtpString = otpCode.join('');
 
   return (
     <div className="space-y-6 relative">
@@ -286,45 +324,93 @@ export function SecurityPanel() {
         )}
       </SettingCard>
 
-      {/* Security Verification Code Modal */}
-      {showOtpModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl border border-zinc-100 animate-in fade-in zoom-in duration-200">
-            <h3 className="text-xl font-bold text-zinc-900">Security Verification</h3>
-            <p className="mt-2 text-sm text-zinc-600">
-              We sent a 6-digit one-time passcode to <strong>{user?.email}</strong>. Enter it below to confirm your password change.
-            </p>
-
-            <div className="mt-6">
-              <input
-                type="text"
-                maxLength={6}
-                value={otpCode}
-                onChange={(e) => setOtpCode(e.target.value.replace(/[^0-9]/g, ''))}
-                placeholder="Enter 6-digit code"
-                className="w-full tracking-widest text-center text-2xl font-mono py-3 rounded-2xl border border-zinc-300 focus:border-primary-main focus:ring-4 focus:ring-primary-main/10 outline-none"
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {showOtpModal && (
+            <motion.div
+              className="fixed inset-0 z-[9999] flex items-center justify-center px-4 py-6 sm:px-6"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <motion.div
+                className="absolute inset-0 cursor-default bg-zinc-950/70 backdrop-blur-md"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
               />
-            </div>
-
-            <div className="mt-6 flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setShowOtpModal(false)}
-                className="flex-1 rounded-2xl border border-zinc-200 py-3 font-semibold text-zinc-700 hover:bg-zinc-50"
+              <motion.div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="security-otp-modal-title"
+                initial={{ opacity: 0, y: 30, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 20, scale: 0.96 }}
+                transition={{ duration: 0.22, ease: 'easeOut' }}
+                className="relative z-10 w-full max-w-lg overflow-hidden rounded-3xl border border-white/10 bg-white shadow-2xl"
               >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => executePasswordChange(otpCode)}
-                disabled={otpCode.length !== 6 || saving}
-                className="flex-1 rounded-2xl bg-primary-main py-3 font-semibold text-white shadow-lg shadow-primary-main/20 transition hover:bg-primary-main/90 disabled:opacity-50"
-              >
-                {saving ? 'Verifying...' : 'Confirm'}
-              </button>
-            </div>
-          </div>
-        </div>
+                <div className="flex items-start justify-between border-b border-zinc-200 px-6 py-5">
+                  <div>
+                    <p className="text-sm font-medium uppercase tracking-[0.2em] text-primary-main/80">
+                      Security Verification
+                    </p>
+                    <h4 id="security-otp-modal-title" className="mt-1 text-2xl font-bold text-zinc-900">
+                      Confirm Password Change
+                    </h4>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowOtpModal(false)}
+                    className="rounded-full border border-zinc-200 p-2 text-zinc-500 transition-colors hover:border-zinc-300 hover:text-zinc-900"
+                    aria-label="Close modal"
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
+                <div className="px-6 py-6">
+                  <p className="text-sm leading-7 text-zinc-700">
+                    We sent a 6-digit security passcode to{' '}
+                    <strong>{user?.email}</strong>. Enter the passcode below to confirm changing your password.
+                  </p>
+                  <div className="mt-8 flex justify-between gap-2 sm:gap-3">
+                    {[0, 1, 2, 3, 4, 5].map((index) => (
+                      <input
+                        key={index}
+                        ref={(el) => { otpInputRefs.current[index] = el; }}
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={1}
+                        value={otpCode[index] || ''}
+                        onChange={(e) => handleOtpChange(index, e.target.value)}
+                        onKeyDown={(e) => handleOtpKeyDown(index, e)}
+                        onPaste={handleOtpPaste}
+                        className="h-14 w-12 sm:w-14 rounded-2xl border-2 border-zinc-200 bg-zinc-50/50 text-center font-mono text-2xl font-bold text-zinc-900 shadow-sm transition-all focus:border-primary-main focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary-main/10"
+                      />
+                    ))}
+                  </div>
+                  <div className="mt-8 flex items-center justify-end gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setShowOtpModal(false)}
+                      className="rounded-2xl border border-zinc-200 px-5 py-3 font-semibold text-zinc-700 transition hover:bg-zinc-50"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => executePasswordChange(fullOtpString)}
+                      disabled={fullOtpString.length !== 6 || saving}
+                      className="inline-flex items-center gap-2 rounded-2xl bg-primary-main px-6 py-3 font-semibold text-white shadow-lg shadow-primary-main/20 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary-main/30 disabled:opacity-50"
+                    >
+                      {saving ? 'Verifying...' : 'Confirm Change'}
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
       )}
     </div>
   );
