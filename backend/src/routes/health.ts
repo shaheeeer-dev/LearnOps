@@ -12,14 +12,14 @@ router.get('/', async (_req: Request, res: Response) => {
     await pool.query('SELECT 1');
     dbStatus = 'connected';
   } catch {
-    // ignore
+    // ignore it
   }
 
   try {
     await redisClient.ping();
     redisStatus = 'connected';
   } catch {
-    // ignore
+    // ignore it
   }
 
   const healthy = dbStatus === 'connected' && redisStatus === 'connected';
