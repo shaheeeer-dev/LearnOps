@@ -241,9 +241,11 @@ describe('Lessons routes', () => {
             estimated_time_minutes: 80,
           },
         ])
-        .mockResolvedValueOnce([])
-        .mockResolvedValueOnce([{ prerequisite_slug: 'lesson-1-linux-basics' }])
-        .mockResolvedValueOnce([{ prerequisite_slug: 'lesson-2-linux-permissions' }]);
+        // Single batched prereq query: lesson-1 has none, lesson-2 requires lesson-1, lesson-3 requires lesson-2
+        .mockResolvedValueOnce([
+          { lesson_id: '222', prerequisite_slug: 'lesson-1-linux-basics' },
+          { lesson_id: '333', prerequisite_slug: 'lesson-2-linux-permissions' },
+        ]);
 
       const res = await request(app).get('/api/lessons/courses');
       expect(res.status).toBe(200);

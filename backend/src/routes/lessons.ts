@@ -142,20 +142,33 @@ async function loadCourseLessons(userId: string | null) {
     }
   }
 
+  // Batch-fetch all prerequisites in a single query to avoid N+1 and
+  // to guarantee deterministic ordering (no concurrent query races).
+  const lessonIds = lessons.map((l) => l.id);
+  const allPrereqs = lessonIds.length > 0
+    ? await query<{ lesson_id: string; prerequisite_slug: string }>(
+        `SELECT lp.lesson_id, l2.slug AS prerequisite_slug
+         FROM lesson_prerequisites lp
+         JOIN lessons l2 ON l2.id = lp.prerequisite_lesson_id
+         WHERE lp.lesson_id = ANY($1::uuid[])`,
+        [lessonIds]
+      )
+    : [];
+
+  const prereqsByLessonId = new Map<string, string[]>();
+  for (const row of allPrereqs) {
+    const existing = prereqsByLessonId.get(row.lesson_id) ?? [];
+    existing.push(row.prerequisite_slug);
+    prereqsByLessonId.set(row.lesson_id, existing);
+  }
+
   const lessonsWithMeta: CourseLesson[] = await Promise.all(
     lessons.map(async (lesson) => {
       const location = await resolveLessonLocation(lesson.slug);
-      const prereqs = await query<{ prerequisite_slug: string }>(
-        `SELECT l2.slug as prerequisite_slug
-         FROM lesson_prerequisites lp
-         JOIN lessons l2 ON l2.id = lp.prerequisite_lesson_id
-         WHERE lp.lesson_id = $1`,
-        [lesson.id]
-      );
 
       return {
         ...lesson,
-        prerequisites: prereqs.map((p) => p.prerequisite_slug),
+        prerequisites: prereqsByLessonId.get(lesson.id) ?? [],
         progress: progressMap.get(lesson.id) ?? null,
         xp: { quiz: XP.QUIZ, lab: XP.LAB, scenario: XP.SCENARIO, total: LESSON_TOTAL_XP },
         courseSlug: location?.courseSlug ?? null,
