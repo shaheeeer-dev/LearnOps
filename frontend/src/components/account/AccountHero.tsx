@@ -1,8 +1,16 @@
 'use client';
 
+import Image from 'next/image';
 import { Camera, Pencil, User } from 'lucide-react';
+import { useAuth } from '@/contexts/auth-context';
 
 export function AccountHero() {
+  const { user } = useAuth();
+
+  const name = user?.display_name || user?.github_username || 'Learner';
+  const bio = user?.bio || 'Software Engineering student passionate about Linux, DevOps and building production-ready systems.';
+  const avatar = user?.github_avatar;
+
   return (
     <section className="relative overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm">
 
@@ -20,16 +28,23 @@ export function AccountHero() {
 
           <div className="relative">
 
-            {/* TODO:
-                Replace with user's avatar from backend.
-            */}
-
-            <div className="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-primary-main to-violet-600 shadow-xl shadow-primary-main/20 ring-4 ring-white">
-  <User
-    className="h-11 w-11 text-white"
-    strokeWidth={2.1}
-  />
-</div>
+            <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-primary-main to-violet-600 shadow-xl shadow-primary-main/20 ring-4 ring-white">
+              {avatar ? (
+                <Image
+                  src={avatar}
+                  alt={name}
+                  width={96}
+                  height={96}
+                  className="h-full w-full object-cover"
+                  unoptimized
+                />
+              ) : (
+                <User
+                  className="h-11 w-11 text-white"
+                  strokeWidth={2.1}
+                />
+              )}
+            </div>
 
             <button
               className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border border-white bg-white shadow-md transition hover:scale-105"
@@ -45,17 +60,12 @@ export function AccountHero() {
               Account
             </p>
 
-            {/* TODO: Replace with user's name */}
-
             <h1 className="mt-1 text-4xl font-bold tracking-tight text-zinc-900">
-              Muhammad Shaheer
+              {name}
             </h1>
 
-            {/* TODO: Replace with bio from backend */}
-
             <p className="mt-3 max-w-xl text-zinc-600">
-              Software Engineering student passionate about Linux,
-              DevOps and building production-ready systems.
+              {bio}
             </p>
 
           </div>
@@ -73,17 +83,6 @@ export function AccountHero() {
         </button>
 
       </div>
-
-      {/* TODO:
-          Backend:
-          GET /me
-
-          {
-            avatar,
-            name,
-            bio
-          }
-      */}
 
     </section>
   );
