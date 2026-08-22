@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import {
   Code2,
@@ -10,6 +11,7 @@ import {
   Rocket,
 } from 'lucide-react';
 
+import { fetchAppInfo } from '@/lib/api';
 import { SettingCard } from './SettingCard';
 
 const technologies = [
@@ -40,6 +42,29 @@ const technologies = [
 ];
 
 export function AboutPanel() {
+  const [appInfo, setAppInfo] = useState<{
+    version: string;
+    releaseDate: string;
+    repository: string;
+    documentation: string;
+    backend: string;
+  } | null>(null);
+
+  useEffect(() => {
+    fetchAppInfo()
+      .then((info) => setAppInfo(info))
+      .catch(() => {
+        // Fallback default
+        setAppInfo({
+          version: '1.0.0',
+          releaseDate: '2026-08-20',
+          repository: 'https://github.com/shaheeeer-dev/LearnOps',
+          documentation: 'https://github.com/shaheeeer-dev/LearnOps#readme',
+          backend: 'Express.js + PostgreSQL',
+        });
+      });
+  }, []);
+
   return (
     <div className="space-y-6">
 
@@ -190,7 +215,7 @@ export function AboutPanel() {
             </div>
 
             <p className="mt-4 text-zinc-600">
-              v1.0.0
+              v{appInfo?.version ?? '1.0.0'}
             </p>
 
           </div>
@@ -208,7 +233,7 @@ export function AboutPanel() {
             </div>
 
             <p className="mt-4 text-zinc-600">
-              Express.js + PostgreSQL
+              {appInfo?.backend ?? 'Express.js + PostgreSQL'}
             </p>
 
           </div>
@@ -243,33 +268,20 @@ export function AboutPanel() {
           interactive training.
         </p>
 
-        <button className="mt-8 inline-flex items-center gap-2 rounded-2xl border border-zinc-200 px-6 py-3 font-medium transition hover:bg-zinc-50">
+        <a
+          href={appInfo?.repository ?? 'https://github.com/shaheeeer-dev/LearnOps'}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-8 inline-flex items-center gap-2 rounded-2xl border border-zinc-200 px-6 py-3 font-medium transition hover:bg-zinc-50"
+        >
 
           <Monitor className="h-5 w-5" />
 
           View Project
 
-        </button>
+        </a>
 
       </div>
-
-      {/*
-      ======================================================
-
-      TODO (Backend)
-
-      GET /app-info
-
-      Returns:
-      {
-        version,
-        releaseDate,
-        repository,
-        documentation
-      }
-
-      ======================================================
-      */}
 
     </div>
   );

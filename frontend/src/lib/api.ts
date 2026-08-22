@@ -184,6 +184,30 @@ export function getGitHubLoginUrl() {
   return `${base}/api/auth/github`;
 }
 
+export async function fetchAppInfo() {
+  const { data } = await api.get<{
+    version: string;
+    releaseDate: string;
+    repository: string;
+    documentation: string;
+    backend: string;
+  }>('/health/app-info');
+  return data;
+}
+
+export async function submitLessonFeedback(slug: string, rating: number) {
+  const { data } = await api.post<{ success: boolean; message: string }>(`/lessons/${slug}/feedback`, { rating });
+  return data;
+}
+
+export async function submitScenarioFeedback(slug: string, scenarioId: string, feedback: string) {
+  const { data } = await api.post<{ success: boolean; message: string }>(`/lessons/${slug}/scenarios/feedback`, {
+    scenarioId,
+    feedback,
+  });
+  return data;
+}
+
 // Restore token after page refresh
 if (typeof window !== 'undefined') {
   const token = localStorage.getItem('learnops_token');
