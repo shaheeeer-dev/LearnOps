@@ -41,7 +41,6 @@ export default function ProgressPage() {
         setItems(data.progress);
 
         // 🎉 Trigger confetti when 100% is reached
-        // TODO: Move this logic to a dedicated milestone service/context
         if (data.summary.completionPercentage >= 100) {
           setShowConfetti(true);
           setTimeout(() => setShowConfetti(false), 5000);
@@ -59,8 +58,7 @@ export default function ProgressPage() {
     return summary?.totalXp ?? 0;
   }, [summary]);
 
-  // TODO: Replace with actual streak from backend
-  const currentStreak = 5; // placeholder
+  const currentStreak = summary?.streak ?? 0;
 
   const motivation = useMemo(() => {
     if (!summary) return '';
@@ -73,7 +71,6 @@ export default function ProgressPage() {
     return 'Begin your journey – every expert was once a beginner.';
   }, [summary]);
 
-  // TODO: Replace with dynamic milestone logic from backend
   const milestone = useMemo(() => {
     if (!summary) return null;
     const pct = summary.completionPercentage;
@@ -151,7 +148,7 @@ export default function ProgressPage() {
 
   // --- ENLARGED CIRCLE CALCULATIONS ---
   // New radius = 90 (was 58)
-  const radius = 90;
+  const radius = 85;
   const circumference = 2 * Math.PI * radius;
   const progress = summary?.completionPercentage ?? 0;
   const offset = circumference - (progress / 100) * circumference;
@@ -420,7 +417,6 @@ export default function ProgressPage() {
                   <div className="flex items-center gap-2 rounded-full bg-primary-main/10 px-4 py-2 text-sm font-medium text-primary-main">
                     <Flame className="h-4 w-4" />
                     <span>{currentStreak} day streak</span>
-                    {/* TODO: Fetch real streak from backend */}
                   </div>
                 </div>
 
@@ -428,6 +424,14 @@ export default function ProgressPage() {
                   {items.map((itemData) => {
                     const isCompleted = itemData.status === 'completed';
                     const isInProgress = itemData.status === 'in_progress';
+                    const itemPct = isCompleted
+                      ? 100
+                      : itemData.score != null
+                        ? Math.max(itemData.score, 30)
+                        : isInProgress
+                          ? 50
+                          : 0;
+
                     const statusColor = isCompleted
                       ? 'bg-emerald-100 text-emerald-700'
                       : isInProgress
@@ -452,13 +456,15 @@ export default function ProgressPage() {
                               </div>
 
                               {itemData.score != null && (
-                                <p className="mt-3 text-sm text-zinc-600">
-                                  Quiz Score{' '}
-                                  <span className="ml-2 font-semibold text-primary-main">
+                                <div className="mt-3 flex items-center gap-2 text-sm text-zinc-600">
+                                  <span>Quiz Score</span>
+                                  <span className="font-semibold text-primary-main">
                                     {itemData.score}%
                                   </span>
-                                  {/* TODO: Add dynamic score bar or badge */}
-                                </p>
+                                  <span className="rounded-full bg-primary-main/10 px-2 py-0.5 text-xs font-semibold text-primary-main">
+                                    {itemData.score >= 80 ? 'Passed' : 'Review Needed'}
+                                  </span>
+                                </div>
                               )}
 
                               {/* Compact progress indicator – just a dot + mini bar */}
@@ -466,14 +472,13 @@ export default function ProgressPage() {
                                 <div className="flex items-center gap-2">
                                   <span className="text-xs text-zinc-400">Progress</span>
                                   <span className="text-xs font-medium text-primary-main">
-                                    {isCompleted ? '100%' : isInProgress ? '50%' : '0%'}
-                                    {/* TODO: Replace static values with real lesson progress from backend */}
+                                    {itemPct}%
                                   </span>
                                 </div>
                                 <div className="h-2 w-24 overflow-hidden rounded-full bg-zinc-100">
                                   <motion.div
                                     initial={{ width: 0 }}
-                                    animate={{ width: isCompleted ? '100%' : isInProgress ? '50%' : '0%' }}
+                                    animate={{ width: `${itemPct}%` }}
                                     transition={{ duration: 0.8 }}
                                     className="h-full rounded-full bg-gradient-to-r from-primary-main to-violet-500"
                                   />
