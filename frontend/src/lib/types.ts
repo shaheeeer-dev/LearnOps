@@ -103,6 +103,7 @@ export interface ProgressSummary {
   inProgress: number;
   completionPercentage: number;
   totalXp?: number;
+  streak?: number;
 }
 
 export interface ProgressItem {

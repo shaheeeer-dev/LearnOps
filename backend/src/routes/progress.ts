@@ -70,6 +70,42 @@ router.get('/', requireAuth, async (req: Request, res: Response, next: NextFunct
       };
     });
 
+    // Calculate daily active streak
+    const activityDays = await query<{ activity_date: string }>(
+      `SELECT DISTINCT DATE(started_at) as activity_date
+       FROM (
+         SELECT started_at FROM lesson_progress WHERE user_id = $1
+         UNION ALL
+         SELECT submitted_at as started_at FROM lab_submissions WHERE user_id = $1
+       ) t
+       WHERE started_at IS NOT NULL
+       ORDER BY activity_date DESC`,
+      [req.user!.userId]
+    );
+
+    let streak = 0;
+    if (activityDays.length > 0) {
+      const todayStr = new Date().toISOString().split('T')[0];
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yesterdayStr = yesterday.toISOString().split('T')[0];
+
+      const latestDate = new Date(activityDays[0].activity_date).toISOString().split('T')[0];
+      if (latestDate === todayStr || latestDate === yesterdayStr) {
+        let curr = new Date(latestDate);
+        for (const row of activityDays) {
+          const dStr = new Date(row.activity_date).toISOString().split('T')[0];
+          const currStr = curr.toISOString().split('T')[0];
+          if (dStr === currStr) {
+            streak++;
+            curr.setDate(curr.getDate() - 1);
+          } else {
+            break;
+          }
+        }
+      }
+    }
+
     const totalLessons = await queryOne<{ count: string }>(
       'SELECT COUNT(*) as count FROM lessons'
     );
@@ -87,6 +123,7 @@ router.get('/', requireAuth, async (req: Request, res: Response, next: NextFunct
             ? Math.round((completed / Number(totalLessons.count)) * 100)
             : 0,
         totalXp,
+        streak,
       },
       progress: progressWithXp,
     });
