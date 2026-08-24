@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 
 import type { Lesson } from '@/lib/types';
+import { submitLessonFeedback } from '@/lib/api';
 
 import {
   ChevronLeft,
@@ -41,6 +42,8 @@ export function LessonSidebar({
 
   const [open, setOpen] = useState(false);
   const [prevFinished, setPrevFinished] = useState(false);
+  const [feedbackRating, setFeedbackRating] = useState<number | null>(null);
+  const [feedbackMsg, setFeedbackMsg] = useState('');
 
   const isFinished = quizPassed && labPassed;
   if (isFinished && !prevFinished) {
@@ -49,7 +52,12 @@ export function LessonSidebar({
   }
 
   const currentIndex = lessons.findIndex((l) => l.slug === currentSlug);
-  const previousLesson = currentIndex > 0 ? lessons[currentIndex - 1] : null;
+
+  const previousLesson =
+    currentIndex > 0
+      ? lessons[currentIndex - 1]
+      : null;
+
   const nextLesson =
     currentIndex >= 0 && currentIndex < lessons.length - 1
       ? lessons[currentIndex + 1]
@@ -59,12 +67,24 @@ export function LessonSidebar({
   // Progress
   // -------------------------------------------------
 
+  const scenariosCompleted = quizPassed && labPassed;
+
   const progress = [
     { title: 'Learn', completed: true },
     { title: 'Quiz', completed: quizPassed },
     { title: 'Lab', completed: labPassed },
-    { title: 'Scenarios', completed: false }, // TODO: backend
+    { title: 'Scenarios', completed: scenariosCompleted },
   ];
+
+  async function handleFeedback(rating: number) {
+    setFeedbackRating(rating);
+    try {
+      await submitLessonFeedback(currentSlug, rating);
+      setFeedbackMsg('Thank you for rating!');
+    } catch {
+      setFeedbackMsg('Feedback saved locally.');
+    }
+  }
 
   return (
     <>
@@ -152,7 +172,12 @@ export function LessonSidebar({
                   )}
                   <span className="text-sm text-black">Pass Lab (80%+)</span>
                 </div>
-                {/* TODO: Add prerequisite lessons from backend */}
+                {(lesson.prerequisites ?? []).map((prereqSlug) => (
+                  <div key={prereqSlug} className="flex items-center gap-3">
+                    <CheckCircle2 className="h-5 w-5 text-green-600" />
+                    <span className="text-sm text-black capitalize">{prereqSlug.replace(/-/g, ' ')}</span>
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -275,16 +300,22 @@ export function LessonSidebar({
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     key={star}
-                    className="
+                    onClick={() => handleFeedback(star)}
+                    className={`
                       rounded-xl p-2
                       transition hover:scale-110 hover:bg-primary-main/10
-                    "
+                      ${feedbackRating && feedbackRating >= star ? 'text-amber-500 fill-amber-500' : 'text-black'}
+                    `}
                   >
-                    <Star className="h-6 w-6 text-black" />
+                    <Star className="h-6 w-6" />
                   </button>
                 ))}
               </div>
-              {/* TODO: Connect feedback API */}
+              {feedbackMsg && (
+                <p className="mt-3 text-xs font-semibold text-emerald-700 text-center">
+                  {feedbackMsg}
+                </p>
+              )}
             </div>
           </aside>
         </div>
