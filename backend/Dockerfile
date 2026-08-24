@@ -15,7 +15,7 @@ COPY package*.json ./
 # Reuse node_modules from the builder stage to avoid rebuilding native modules
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
-COPY lessons ./lessons
+COPY ./lessons ./lessons
 
 # Non-root user
 RUN addgroup --system --gid 1001 nodejs \
