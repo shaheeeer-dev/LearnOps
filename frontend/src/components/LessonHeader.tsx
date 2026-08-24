@@ -200,13 +200,6 @@ export function LessonHeader({
 
         )}
 
-        {/* TODO:
-            If future lesson metadata becomes available (quiz questions,
-            lab count, scenario count, estimated completion, etc.),
-            append additional compact cards here instead of changing
-            the existing Duration / Reward / Difficulty layout.
-        */}
-
       </div>
 
     </header>

@@ -51,9 +51,6 @@ export default function LessonPage() {
   const [containerId, setContainerId] = useState<string | null>(null);
   const [startingLab, setStartingLab] = useState(false);
   const [labError, setLabError] = useState('');
-  // TODO:
-  // Replace these with actual quiz/lab scores from backend.
-  // Auto-open sidebar when score >= 80.
   const [quizPassed, setQuizPassed] = useState(false);
   const [labPassed, setLabPassed] = useState(false);
   // Per-task validation results — updated after every validate attempt so

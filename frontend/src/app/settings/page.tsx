@@ -210,16 +210,6 @@ function AccountPageContent() {
 
           </div>
 
-          {/* TODO:
-              Future tabs
-
-              - Appearance
-              - Language
-              - Accessibility
-              - Connected Accounts
-              - API Keys (Enterprise)
-          */}
-
         </main>
 
       </div>

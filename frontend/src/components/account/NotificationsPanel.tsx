@@ -126,25 +126,6 @@ export function NotificationsPanel() {
         </p>
       )}
 
-      {/*
-      =====================================================
-
-      TODO (Backend)
-
-      GET /notification-settings
-
-      {
-        weeklySummary,
-        achievementEmails,
-        newCourses,
-        productUpdates
-      }
-
-      PATCH /notification-settings
-
-      =====================================================
-      */}
-
     </SettingCard>
   );
 }
