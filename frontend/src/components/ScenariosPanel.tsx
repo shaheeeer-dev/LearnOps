@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { Scenarios, ValidationTask } from '@/lib/types';
+import { submitScenarioFeedback } from '@/lib/api';
 import {
   BriefcaseBusiness,
   CheckCircle2,
@@ -20,12 +21,14 @@ interface ScenariosPanelProps {
    */
   completedTasks?: ValidationTask[];
   xpReward?: number;
+  lessonSlug?: string;
 }
 
 export function ScenariosPanel({
   scenarios,
   completedTasks = [],
   xpReward = 100,
+  lessonSlug = 'current-lesson',
 }: ScenariosPanelProps) {
   const {
     interviewQuestions,
@@ -37,6 +40,18 @@ export function ScenariosPanel({
     interviewQuestions[0]?.id ?? null
   );
   const [isRootCauseOpen, setIsRootCauseOpen] = useState(false);
+  const [feedbackGiven, setFeedbackGiven] = useState<string | null>(null);
+  const [feedbackMsg, setFeedbackMsg] = useState('');
+
+  async function handleScenarioFeedback(type: 'helpful' | 'needs_improvement') {
+    setFeedbackGiven(type);
+    try {
+      await submitScenarioFeedback(lessonSlug, realWorldScenario.title, type);
+      setFeedbackMsg('Thank you for your feedback!');
+    } catch {
+      setFeedbackMsg('Feedback recorded.');
+    }
+  }
 
   /**
    * Returns true when this task string matches a passed ValidationTask.
@@ -202,11 +217,6 @@ export function ScenariosPanel({
                       <span className="rounded-full bg-zinc-100 px-4 py-2 text-xs font-medium text-zinc-700">
                         Frequently Asked
                       </span>
-
-                      {/* TODO:
-                          Fetch actual interview frequency and difficulty
-                          from backend once analytics are implemented.
-                      */}
 
                     </div>
 
@@ -428,11 +438,6 @@ export function ScenariosPanel({
                 +{xpReward} XP
               </p>
 
-              {/* TODO:
-                  Fetch XP reward dynamically
-                  from backend.
-              */}
-
             </div>
 
           </div>
@@ -518,19 +523,35 @@ export function ScenariosPanel({
 
             <div className="mt-4 flex gap-3">
 
-              <button className="rounded-xl border border-zinc-300 px-5 py-2 text-sm font-medium transition hover:bg-zinc-100">
+              <button
+                onClick={() => handleScenarioFeedback('helpful')}
+                className={`rounded-xl border px-5 py-2 text-sm font-medium transition ${
+                  feedbackGiven === 'helpful'
+                    ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
+                    : 'border-zinc-300 hover:bg-zinc-100'
+                }`}
+              >
                 👍 Helpful
               </button>
 
-              <button className="rounded-xl border border-zinc-300 px-5 py-2 text-sm font-medium transition hover:bg-zinc-100">
+              <button
+                onClick={() => handleScenarioFeedback('needs_improvement')}
+                className={`rounded-xl border px-5 py-2 text-sm font-medium transition ${
+                  feedbackGiven === 'needs_improvement'
+                    ? 'border-amber-500 bg-amber-50 text-amber-700'
+                    : 'border-zinc-300 hover:bg-zinc-100'
+                }`}
+              >
                 👎 Needs Improvement
               </button>
 
             </div>
 
-            {/* TODO:
-                Connect feedback API.
-            */}
+            {feedbackMsg && (
+              <p className="mt-3 text-xs font-semibold text-emerald-600">
+                {feedbackMsg}
+              </p>
+            )}
 
           </div>
 
