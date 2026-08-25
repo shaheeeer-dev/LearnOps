@@ -184,6 +184,34 @@ export function getGitHubLoginUrl() {
   return `${base}/api/auth/github`;
 }
 
+export async function fetchAvatarUploadSignature(): Promise<{
+  signature: string;
+  timestamp: number;
+  api_key: string;
+  cloud_name: string;
+  folder: string;
+  public_id: string;
+  transformation: string;
+  overwrite: boolean;
+  invalidate: boolean;
+  upload_preset?: string;
+  upload_url: string;
+}> {
+  const { data } = await api.post('/auth/me/avatar');
+  return data;
+}
+
+export async function saveAvatarUrl(avatarUrl: string) {
+  const { data } = await api.patch<{ success: boolean; user: User }>('/auth/me/avatar', { avatarUrl });
+  return data.user;
+}
+
+export async function deleteAvatar() {
+  const { data } = await api.delete<{ success: boolean; user: User }>('/auth/me/avatar');
+  return data.user;
+}
+
+
 export async function fetchAppInfo() {
   const { data } = await api.get<{
     version: string;

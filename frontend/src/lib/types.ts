@@ -4,6 +4,7 @@ export interface User {
   github_id?: string | null;
   github_username?: string | null;
   github_avatar?: string | null;
+  avatar_url?: string | null;
   display_name?: string | null;
   bio?: string | null;
   linkedin_url?: string | null;
