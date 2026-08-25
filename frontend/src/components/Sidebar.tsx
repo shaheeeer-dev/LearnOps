@@ -5,7 +5,6 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import {
-  User,
   BookOpen,
   ChartNoAxesColumn,
   Trophy,
@@ -14,6 +13,7 @@ import {
 } from 'lucide-react';
 
 import { useAuth } from '@/contexts/auth-context';
+import { UserAvatar } from '@/components/UserAvatar';
 
 const menuItems = [
   {
@@ -104,13 +104,8 @@ export function Sidebar() {
           className="group flex items-center rounded-xl p-2 transition hover:bg-zinc-800"
         >
 
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary-main to-violet-600 shadow-lg shadow-primary-main/20">
-
-            <User
-              className="h-5 w-5 text-white"
-              strokeWidth={2.2}
-            />
-
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center">
+            <UserAvatar user={user} size={44} ring />
           </div>
 
           <div

@@ -11,8 +11,11 @@ import {
   User,
 } from 'lucide-react';
 
+import { useAuth } from '@/contexts/auth-context';
+
 import { AuthGuard } from '@/components/AuthGuard';
 import { Sidebar } from '@/components/Sidebar';
+import { UserAvatar } from '@/components/UserAvatar';
 
 import { ProfilePanel } from '@/components/account/ProfilePanel';
 import { NotificationsPanel } from '@/components/account/NotificationsPanel';
@@ -23,6 +26,7 @@ type Tab = 'profile' | 'notifications' | 'security' | 'about';
 
 function AccountPageContent() {
   const searchParams = useSearchParams();
+  const { user } = useAuth();
 
   const initialTab =
     (searchParams.get('tab') as Tab) ?? 'profile';
@@ -91,11 +95,7 @@ function AccountPageContent() {
 
                 <div className="flex items-center gap-4">
 
-                  <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-primary-main to-violet-500 text-3xl font-bold text-white shadow-xl">
-
-                    S
-
-                  </div>
+                  <UserAvatar user={user} size={80} ring />
 
                 </div>
 
