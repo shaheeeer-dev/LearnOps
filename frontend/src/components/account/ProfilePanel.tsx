@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Save, User, Mail, FileText, X, AlertCircle } from 'lucide-react';
+import { Camera, Save, User, Mail, FileText, X, AlertCircle, Trash2 } from 'lucide-react';
 
 import { useAuth } from '@/contexts/auth-context';
-import { checkAvailability, sendVerificationCode, updateProfile } from '@/lib/api';
+import { checkAvailability, deleteAvatar, sendVerificationCode, updateProfile } from '@/lib/api';
+import { UserAvatar } from '@/components/UserAvatar';
+import { AvatarEditor } from './AvatarEditor';
 
 import { SettingCard } from './SettingCard';
 import { SocialInput } from './SocialInput';
@@ -27,6 +29,10 @@ export function ProfilePanel() {
 
   const [emailTaken, setEmailTaken] = useState(false);
   const [githubTaken, setGithubTaken] = useState(false);
+
+  // Avatar editor state
+  const [showEditor, setShowEditor] = useState(false);
+  const [removingAvatar, setRemovingAvatar] = useState(false);
 
   // Sync form fields if the user object changes (e.g., after refreshUser())
   const [prevUser, setPrevUser] = useState(user);
@@ -163,8 +169,29 @@ export function ProfilePanel() {
   const fullOtpString = otpCode.join('');
   const isSaveDisabled = saving || otpSending || emailTaken || githubTaken;
 
+  async function handleRemoveAvatar() {
+    if (!user?.avatar_url) return;
+    setRemovingAvatar(true);
+    try {
+      await deleteAvatar();
+      await refreshUser();
+    } catch {
+      setMessage('Failed to remove avatar.');
+    } finally {
+      setRemovingAvatar(false);
+    }
+  }
+
   return (
     <>
+      {/* Avatar Editor Modal */}
+      <AvatarEditor
+        show={showEditor}
+        currentAvatarUrl={user?.avatar_url}
+        onClose={() => setShowEditor(false)}
+        onSaved={refreshUser}
+      />
+
       <SettingCard
         title="Profile Information"
         description="Manage your public profile and professional links."
@@ -179,6 +206,55 @@ export function ProfilePanel() {
           </button>
         }
       >
+        {/* ------------------------------------------------ */}
+        {/* Avatar Section */}
+        {/* ------------------------------------------------ */}
+
+        <div className="mb-8 flex items-center gap-6">
+          {/* Clickable avatar with camera overlay */}
+          <button
+            type="button"
+            onClick={() => setShowEditor(true)}
+            className="group relative shrink-0 focus:outline-none"
+            aria-label="Change profile picture"
+          >
+            <UserAvatar user={user} size={80} />
+            {/* Camera overlay on hover */}
+            <div className="absolute inset-0 flex items-center justify-center rounded-full bg-zinc-900/60 opacity-0 transition-opacity group-hover:opacity-100 group-focus:opacity-100">
+              <Camera className="h-6 w-6 text-white" />
+            </div>
+          </button>
+
+          <div>
+            <p className="font-semibold text-zinc-900">
+              {user?.display_name || user?.github_username || 'Your Name'}
+            </p>
+            <p className="mt-0.5 text-sm text-zinc-500">Click your photo to change it</p>
+            <div className="mt-2 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setShowEditor(true)}
+                className="text-sm font-medium text-primary-main hover:underline"
+              >
+                Upload photo
+              </button>
+              {user?.avatar_url && (
+                <>
+                  <span className="text-zinc-300">·</span>
+                  <button
+                    type="button"
+                    onClick={handleRemoveAvatar}
+                    disabled={removingAvatar}
+                    className="flex items-center gap-1 text-sm font-medium text-red-500 hover:underline disabled:opacity-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    {removingAvatar ? 'Removing…' : 'Remove photo'}
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
         {/* ------------------------------------------------ */}
         {/* Basic Information */}
         {/* ------------------------------------------------ */}
