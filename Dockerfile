@@ -1,0 +1,26 @@
+FROM node:20-alpine AS builder
+WORKDIR /app
+COPY backend/package*.json ./
+# Install build dependencies needed for native modules (node-gyp)
+RUN apk add --no-cache python3 make g++ gcc libc-dev linux-headers
+RUN npm ci
+COPY backend/ .
+RUN npm run build
+
+FROM node:20-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+
+COPY backend/package*.json ./
+# Reuse node_modules from the builder stage to avoid rebuilding native modules
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/lessons ./lessons
+
+# Non-root user
+RUN addgroup --system --gid 1001 nodejs \
+    && adduser --system --uid 1001 backend
+USER backend
+
+EXPOSE 3000
+CMD ["node", "dist/index.js"]
