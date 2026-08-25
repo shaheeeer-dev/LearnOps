@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS users (
   github_id       VARCHAR(64) UNIQUE,
   github_username VARCHAR(64),
   github_avatar   TEXT,
+  avatar_url      TEXT,
   display_name    VARCHAR(128),
   bio             TEXT,
   linkedin_url    TEXT,
@@ -19,6 +20,17 @@ CREATE TABLE IF NOT EXISTS users (
   created_at      TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at      TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
+
+-- Runtime migration: add avatar_url column if it doesn't exist (for existing DBs)
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name = 'users' AND column_name = 'avatar_url'
+  ) THEN
+    ALTER TABLE users ADD COLUMN avatar_url TEXT;
+  END IF;
+END $$;
 
 CREATE INDEX IF NOT EXISTS idx_users_github_id ON users (github_id);
 CREATE INDEX IF NOT EXISTS idx_users_email ON users (email);
