@@ -8,6 +8,11 @@ import { generateToken, requireAuth } from '../middleware/auth';
 import { createError } from '../middleware/errorHandler';
 import { sendPasswordChangedEmail, sendVerificationCodeEmail } from '../services/email.service';
 import { logger } from '../config/logger';
+import {
+  generateSignedUploadParams,
+  deleteCloudinaryImage,
+  extractPublicIdFromUrl,
+} from '../services/cloudinary.service';
 
 const router = Router();
 
@@ -26,6 +31,7 @@ interface DbUser {
   github_id: string | null;
   github_username: string | null;
   github_avatar: string | null;
+  avatar_url: string | null;
   display_name: string | null;
   bio: string | null;
   linkedin_url: string | null;
@@ -148,7 +154,7 @@ router.post('/register', async (req: Request, res: Response, next: NextFunction)
     const [user] = await query<DbUser>(
       `INSERT INTO users (id, email, password_hash, display_name, created_at)
        VALUES ($1, $2, $3, $4, NOW())
-       RETURNING id, email, github_id, github_username, github_avatar, display_name, bio, linkedin_url, website_url, created_at`,
+       RETURNING id, email, github_id, github_username, github_avatar, avatar_url, display_name, bio, linkedin_url, website_url, created_at`,
       [id, email, hash, displayName || email.split('@')[0]]
     );
 
@@ -174,7 +180,7 @@ router.post('/login', async (req: Request, res: Response, next: NextFunction) =>
 
   try {
     const user = await queryOne<DbUser & { password_hash: string }>(
-      'SELECT id, email, password_hash, github_id, github_username, github_avatar, display_name, bio, linkedin_url, website_url, created_at FROM users WHERE email = $1',
+      'SELECT id, email, password_hash, github_id, github_username, github_avatar, avatar_url, display_name, bio, linkedin_url, website_url, created_at FROM users WHERE email = $1',
       [email]
     );
 
@@ -234,13 +240,108 @@ router.get('/check-availability', requireAuth, async (req: Request, res: Respons
 router.get('/me', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const user = await queryOne<DbUser>(
-      'SELECT id, email, github_id, github_username, github_avatar, display_name, bio, linkedin_url, website_url, created_at FROM users WHERE id = $1',
+      'SELECT id, email, github_id, github_username, github_avatar, avatar_url, display_name, bio, linkedin_url, website_url, created_at FROM users WHERE id = $1',
       [req.user!.userId]
     );
 
     if (!user) return next(createError('User not found', 404, 'NOT_FOUND'));
 
     res.json({ success: true, user: sanitizeUser(user) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * POST /api/auth/me/avatar
+ * Generate signed Cloudinary upload parameters.
+ * The browser uploads the image directly to Cloudinary using these params.
+ */
+router.post('/me/avatar', requireAuth, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
+      return next(createError('Cloudinary is not configured on this server.', 503, 'CLOUDINARY_NOT_CONFIGURED'));
+    }
+    const params = generateSignedUploadParams(req.user!.userId);
+    res.json({ success: true, ...params });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * PATCH /api/auth/me/avatar
+ * Save the Cloudinary URL returned after a successful direct upload.
+ */
+router.patch('/me/avatar', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+  const { avatarUrl } = req.body as { avatarUrl?: string };
+
+  if (!avatarUrl || typeof avatarUrl !== 'string') {
+    return next(createError('avatarUrl is required', 400, 'VALIDATION_ERROR'));
+  }
+
+  // Validate that the URL is from Cloudinary
+  if (!avatarUrl.includes('res.cloudinary.com')) {
+    return next(createError('Invalid avatar URL: must be a Cloudinary URL', 400, 'INVALID_URL'));
+  }
+
+  try {
+    // Fetch current avatar to delete old one from Cloudinary
+    const current = await queryOne<{ avatar_url: string | null }>(
+      'SELECT avatar_url FROM users WHERE id = $1',
+      [req.user!.userId]
+    );
+
+    if (current?.avatar_url && current.avatar_url !== avatarUrl) {
+      const oldPublicId = extractPublicIdFromUrl(current.avatar_url);
+      if (oldPublicId) {
+        deleteCloudinaryImage(oldPublicId).catch(() => {});
+      }
+    }
+
+    await query('UPDATE users SET avatar_url = $1 WHERE id = $2', [avatarUrl, req.user!.userId]);
+
+    const updated = await queryOne<DbUser>(
+      'SELECT id, email, github_id, github_username, github_avatar, avatar_url, display_name, bio, linkedin_url, website_url, created_at FROM users WHERE id = $1',
+      [req.user!.userId]
+    );
+
+    if (!updated) return next(createError('User not found', 404, 'NOT_FOUND'));
+
+    res.json({ success: true, user: sanitizeUser(updated) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * DELETE /api/auth/me/avatar
+ * Remove the user's custom avatar (clears DB and deletes from Cloudinary).
+ */
+router.delete('/me/avatar', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const current = await queryOne<{ avatar_url: string | null }>(
+      'SELECT avatar_url FROM users WHERE id = $1',
+      [req.user!.userId]
+    );
+
+    if (current?.avatar_url) {
+      const publicId = extractPublicIdFromUrl(current.avatar_url);
+      if (publicId) {
+        deleteCloudinaryImage(publicId).catch(() => {});
+      }
+    }
+
+    await query('UPDATE users SET avatar_url = NULL WHERE id = $1', [req.user!.userId]);
+
+    const updated = await queryOne<DbUser>(
+      'SELECT id, email, github_id, github_username, github_avatar, avatar_url, display_name, bio, linkedin_url, website_url, created_at FROM users WHERE id = $1',
+      [req.user!.userId]
+    );
+
+    if (!updated) return next(createError('User not found', 404, 'NOT_FOUND'));
+
+    res.json({ success: true, user: sanitizeUser(updated) });
   } catch (err) {
     next(err);
   }
@@ -356,7 +457,7 @@ router.patch('/me', requireAuth, async (req: Request, res: Response, next: NextF
     }
 
     const updated = await queryOne<DbUser>(
-      'SELECT id, email, github_id, github_username, github_avatar, display_name, bio, linkedin_url, website_url, created_at FROM users WHERE id = $1',
+      'SELECT id, email, github_id, github_username, github_avatar, avatar_url, display_name, bio, linkedin_url, website_url, created_at FROM users WHERE id = $1',
       [req.user!.userId]
     );
 
@@ -517,7 +618,7 @@ router.post('/logout', requireAuth, async (req: Request, res: Response, next: Ne
 
 async function upsertGitHubUser(ghUser: GitHubUser): Promise<DbUser> {
   const existing = await queryOne<DbUser>(
-    'SELECT * FROM users WHERE github_id = $1',
+    'SELECT id, email, github_id, github_username, github_avatar, avatar_url, display_name, bio, linkedin_url, website_url, created_at FROM users WHERE github_id = $1',
     [String(ghUser.id)]
   );
 
@@ -527,7 +628,7 @@ async function upsertGitHubUser(ghUser: GitHubUser): Promise<DbUser> {
       `UPDATE users
        SET github_username = $1, github_avatar = $2, display_name = COALESCE(display_name, $3)
        WHERE id = $4
-       RETURNING *`,
+       RETURNING id, email, github_id, github_username, github_avatar, avatar_url, display_name, bio, linkedin_url, website_url, created_at`,
       [ghUser.login, ghUser.avatar_url, ghUser.name || ghUser.login, existing.id]
     );
 
@@ -540,7 +641,7 @@ async function upsertGitHubUser(ghUser: GitHubUser): Promise<DbUser> {
   const [created] = await query<DbUser>(
     `INSERT INTO users (id, email, github_id, github_username, github_avatar, display_name, created_at)
      VALUES ($1, $2, $3, $4, $5, $6, NOW())
-     RETURNING *`,
+     RETURNING id, email, github_id, github_username, github_avatar, avatar_url, display_name, bio, linkedin_url, website_url, created_at`,
     [id, ghUser.email, String(ghUser.id), ghUser.login, ghUser.avatar_url, ghUser.name || ghUser.login]
   );
 
