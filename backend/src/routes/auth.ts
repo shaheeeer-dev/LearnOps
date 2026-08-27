@@ -6,7 +6,7 @@ import { query, queryOne } from '../config/database';
 import { redisSet, redisDel } from '../config/redis';
 import { generateToken, requireAuth } from '../middleware/auth';
 import { createError } from '../middleware/errorHandler';
-import { sendPasswordChangedEmail, sendVerificationCodeEmail } from '../services/email.service';
+import { sendPasswordChangedEmail, sendVerificationCodeEmail, sendRegistrationVerificationEmail } from '../services/email.service';
 import { logger } from '../config/logger';
 import {
   generateSignedUploadParams,
@@ -124,8 +124,118 @@ router.get('/callback', async (req: Request, res: Response, next: NextFunction) 
 });
 
 /**
+ * POST /api/auth/register-initiate
+ * Step 1 of registration: validate inputs, store pending registration, send OTP.
+ * Does NOT create the user yet — avoids cluttering the users table with unverified emails.
+ */
+router.post('/register-initiate', async (req: Request, res: Response, next: NextFunction) => {
+  const { email, password, displayName } = req.body as {
+    email?: string;
+    password?: string;
+    displayName?: string;
+  };
+
+  if (!email || !password) {
+    return next(createError('email and password are required', 400, 'VALIDATION_ERROR'));
+  }
+
+  if (password.length < 8) {
+    return next(createError('Password must be at least 8 characters', 400, 'PASSWORD_TOO_SHORT'));
+  }
+
+  try {
+    // Reject if email already in use by a verified/active user
+    const existing = await queryOne<DbUser>('SELECT id FROM users WHERE email = $1', [email]);
+    if (existing) {
+      return next(createError('Email already registered', 409, 'EMAIL_EXISTS'));
+    }
+
+    const hash = await bcrypt.hash(password, 12);
+    const name = displayName?.trim() || email.split('@')[0];
+
+    // Generate 6-digit OTP
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 mins
+
+    // Remove any previous pending registration for this email and insert new
+    await query('DELETE FROM pending_registrations WHERE email = $1', [email]);
+    await query(
+      'INSERT INTO pending_registrations (email, password_hash, display_name, code, expires_at) VALUES ($1, $2, $3, $4, $5)',
+      [email, hash, name, code, expiresAt]
+    );
+
+    await sendRegistrationVerificationEmail(email, code, name);
+
+    res.status(200).json({ success: true, message: `Verification code sent to ${email}` });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * POST /api/auth/register-verify
+ * Step 2 of registration: verify OTP, create user, return JWT.
+ */
+router.post('/register-verify', async (req: Request, res: Response, next: NextFunction) => {
+  const { email, code } = req.body as { email?: string; code?: string };
+
+  if (!email || !code) {
+    return next(createError('email and code are required', 400, 'VALIDATION_ERROR'));
+  }
+
+  try {
+    const pending = await queryOne<{
+      id: string;
+      email: string;
+      password_hash: string;
+      display_name: string;
+      expires_at: Date;
+    }>(
+      'SELECT id, email, password_hash, display_name, expires_at FROM pending_registrations WHERE email = $1 AND code = $2',
+      [email, code.trim()]
+    );
+
+    if (!pending) {
+      return next(createError('Invalid verification code', 400, 'INVALID_OTP'));
+    }
+
+    if (new Date(pending.expires_at) < new Date()) {
+      await query('DELETE FROM pending_registrations WHERE id = $1', [pending.id]);
+      return next(createError('Verification code has expired. Please register again.', 400, 'OTP_EXPIRED'));
+    }
+
+    // Double-check email wasn't registered by someone else while waiting
+    const conflict = await queryOne<DbUser>('SELECT id FROM users WHERE email = $1', [email]);
+    if (conflict) {
+      await query('DELETE FROM pending_registrations WHERE id = $1', [pending.id]);
+      return next(createError('Email already registered', 409, 'EMAIL_EXISTS'));
+    }
+
+    // Create the verified user
+    const id = uuidv4();
+    const [user] = await query<DbUser>(
+      `INSERT INTO users (id, email, password_hash, display_name, email_verified, created_at)
+       VALUES ($1, $2, $3, $4, TRUE, NOW())
+       RETURNING id, email, github_id, github_username, github_avatar, avatar_url, display_name, bio, linkedin_url, website_url, created_at`,
+      [id, pending.email, pending.password_hash, pending.display_name]
+    );
+
+    // Clean up pending record
+    await query('DELETE FROM pending_registrations WHERE id = $1', [pending.id]);
+
+    await ensureNotificationPreferences(user.id);
+
+    const token = generateToken({ userId: user.id });
+    res.status(201).json({ success: true, token, user: sanitizeUser(user) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
  * POST /api/auth/register
- * Email + password registration (local dev convenience)
+ * @deprecated Use /register-initiate + /register-verify instead.
+ * Kept for backward compatibility — immediately creates user (email_verified = true).
  */
 router.post('/register', async (req: Request, res: Response, next: NextFunction) => {
   const { email, password, displayName } = req.body as {
@@ -152,8 +262,8 @@ router.post('/register', async (req: Request, res: Response, next: NextFunction)
     const id = uuidv4();
 
     const [user] = await query<DbUser>(
-      `INSERT INTO users (id, email, password_hash, display_name, created_at)
-       VALUES ($1, $2, $3, $4, NOW())
+      `INSERT INTO users (id, email, password_hash, display_name, email_verified, created_at)
+       VALUES ($1, $2, $3, $4, TRUE, NOW())
        RETURNING id, email, github_id, github_username, github_avatar, avatar_url, display_name, bio, linkedin_url, website_url, created_at`,
       [id, email, hash, displayName || email.split('@')[0]]
     );

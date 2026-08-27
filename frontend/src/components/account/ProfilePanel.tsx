@@ -493,7 +493,7 @@ export function ProfileOtpModal({
                 We sent a 6-digit security passcode to{' '}
                 <strong>{userEmail || email}</strong>. Enter the passcode below to authorize your changes.
               </p>
-              <div className="mt-8 flex justify-between gap-2 sm:gap-3">
+              <div className="mt-8 grid grid-cols-6 gap-2 sm:gap-3">
                 {[0, 1, 2, 3, 4, 5].map((index) => (
                   <input
                     key={index}
@@ -505,7 +505,7 @@ export function ProfileOtpModal({
                     onChange={(e) => onChange(index, e.target.value)}
                     onKeyDown={(e) => onKeyDown(index, e)}
                     onPaste={onPaste}
-                    className="h-14 w-12 sm:w-14 rounded-2xl border-2 border-zinc-200 bg-zinc-50/50 text-center font-mono text-2xl font-bold text-zinc-900 shadow-sm transition-all focus:border-primary-main focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary-main/10"
+                    className="h-12 sm:h-14 w-full rounded-2xl border-2 border-zinc-200 bg-zinc-50/50 text-center font-mono text-xl sm:text-2xl font-bold text-zinc-900 shadow-sm transition-all focus:border-primary-main focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary-main/10"
                   />
                 ))}
               </div>

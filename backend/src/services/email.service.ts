@@ -125,3 +125,30 @@ export async function sendVerificationCodeEmail(toEmail: string, code: string, d
   return sendEmail({ to: toEmail, subject, text, html });
 }
 
+/**
+ * Send a 6-digit registration verification email for new account sign-ups
+ */
+export async function sendRegistrationVerificationEmail(toEmail: string, code: string, displayName?: string): Promise<boolean> {
+  const name = displayName || 'there';
+  const subject = `${code} — Verify your LearnOps account`;
+  const text = `Hello ${name},\n\nWelcome to LearnOps! Your account verification code is: ${code}\n\nThis code expires in 15 minutes. If you did not create this account, you can safely ignore this email.\n\n- The LearnOps Team`;
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e4e4e7; border-radius: 16px; background-color: #ffffff;">
+      <h2 style="color: #18181b; margin-top: 0;">Welcome to LearnOps 🚀</h2>
+      <p style="color: #3f3f46; font-size: 15px;">Hello <strong>${name}</strong>,</p>
+      <p style="color: #3f3f46; font-size: 15px; line-height: 1.5;">
+        Thanks for signing up! Enter the 6-digit code below to verify your email address and activate your account:
+      </p>
+      <div style="background-color: #f4f4f5; padding: 20px; border-radius: 12px; text-align: center; margin: 24px 0;">
+        <span style="font-family: monospace; font-size: 36px; font-weight: bold; letter-spacing: 10px; color: #4f46e5;">${code}</span>
+      </div>
+      <p style="color: #71717a; font-size: 13px;">
+        This code is valid for <strong>15 minutes</strong>. If you didn't create this account, you can safely ignore this email.
+      </p>
+      <hr style="border: none; border-top: 1px solid #e4e4e7; margin: 24px 0;" />
+      <p style="color: #a1a1aa; font-size: 12px; margin: 0;">LearnOps DevOps Platform &bull; Account Verification</p>
+    </div>
+  `;
+
+  return sendEmail({ to: toEmail, subject, text, html });
+}

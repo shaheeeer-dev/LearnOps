@@ -2,20 +2,21 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { ArrowRight, Monitor } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, CheckCircle2, Monitor, RefreshCw } from 'lucide-react';
 
 import { useAuth } from '@/contexts/auth-context';
-import { getGitHubLoginUrl } from '@/lib/api';
+import { getGitHubLoginUrl, registerInitiate, registerVerify, storeToken } from '@/lib/api';
 
 type AuthMode = 'login' | 'register';
+type RegisterStep = 'form' | 'verify';
 
 interface AuthFormProps {
   mode: AuthMode;
 }
 
 export function AuthForm({ mode }: AuthFormProps) {
-  const { login, register, user, loading } = useAuth();
+  const { login, refreshUser, user, loading } = useAuth();
   const router = useRouter();
 
   const [email, setEmail] = useState('');
@@ -24,61 +25,193 @@ export function AuthForm({ mode }: AuthFormProps) {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  // Registration-only state
+  const [registerStep, setRegisterStep] = useState<RegisterStep>('form');
+  const [otpCode, setOtpCode] = useState(['', '', '', '', '', '']);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
   useEffect(() => {
-    if (!loading && user) {
-      router.replace('/dashboard');
-    }
+    if (!loading && user) router.replace('/dashboard');
   }, [loading, user, router]);
 
-  if (!loading && user) {
-    return null;
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const t = setTimeout(() => setResendCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendCooldown]);
+
+  useEffect(() => {
+    if (registerStep === 'verify') {
+      setTimeout(() => otpInputRefs.current[0]?.focus(), 80);
+    }
+  }, [registerStep]);
+
+  if (!loading && user) return null;
+
+  // OTP handlers
+  function handleOtpChange(index: number, value: string) {
+    const clean = value.replace(/[^0-9]/g, '');
+    if (!clean && value !== '') return;
+    const next = [...otpCode];
+    next[index] = clean.slice(-1);
+    setOtpCode(next);
+    if (clean && index < 5) otpInputRefs.current[index + 1]?.focus();
   }
 
-  const title = mode === 'login' ? 'Welcome back' : 'Create your account';
-  const subtitle =
-    mode === 'login'
-      ? 'Continue your DevOps journey.'
-      : 'Start learning DevOps with interactive labs.';
-  const submitLabel = mode === 'login' ? 'Sign in' : 'Create account';
+  function handleOtpKeyDown(index: number, e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Backspace' && !otpCode[index] && index > 0) {
+      otpInputRefs.current[index - 1]?.focus();
+    }
+  }
 
+  function handleOtpPaste(e: React.ClipboardEvent<HTMLInputElement>) {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData('text').replace(/[^0-9]/g, '').slice(0, 6);
+    if (!pasted) return;
+    const next = ['', '', '', '', '', ''];
+    for (let i = 0; i < pasted.length; i++) next[i] = pasted[i];
+    setOtpCode(next);
+    setTimeout(() => otpInputRefs.current[Math.min(pasted.length, 5)]?.focus(), 0);
+  }
+
+  // Step 1: send OTP
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setSubmitting(true);
-
     try {
       if (mode === 'login') {
         await login(email, password);
       } else {
-        await register(email, password, displayName || undefined);
+        await registerInitiate(email, password, displayName || undefined);
+        setOtpCode(['', '', '', '', '', '']);
+        setRegisterStep('verify');
+        setResendCooldown(60);
       }
     } catch (err: unknown) {
-      const msg =
-        err &&
-        typeof err === 'object' &&
-        'response' in err
-          ? (err as {
-              response?: {
-                data?: {
-                  error?: string;
-                  message?: string;
-                };
-              };
-            }).response?.data?.error ||
-            (err as {
-              response?: {
-                data?: {
-                  message?: string;
-                };
-              };
-            }).response?.data?.message
-          : null;
-
-      setError(msg || 'Authentication failed. Please try again.');
+      setError(extractErrorMessage(err) || 'Something went wrong. Please try again.');
     } finally {
       setSubmitting(false);
     }
   };
+
+  // Step 2: verify OTP
+  const handleVerify = async () => {
+    const code = otpCode.join('');
+    if (code.length !== 6) return;
+    setError('');
+    setSubmitting(true);
+    try {
+      const result = await registerVerify(email, code);
+      storeToken(result.token);
+      await refreshUser();
+      router.replace('/dashboard');
+    } catch (err: unknown) {
+      setError(extractErrorMessage(err) || 'Invalid or expired code. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // Resend OTP
+  const handleResend = async () => {
+    if (resendCooldown > 0) return;
+    setError('');
+    setSubmitting(true);
+    try {
+      await registerInitiate(email, password, displayName || undefined);
+      setOtpCode(['', '', '', '', '', '']);
+      setResendCooldown(60);
+      setTimeout(() => otpInputRefs.current[0]?.focus(), 80);
+    } catch (err: unknown) {
+      setError(extractErrorMessage(err) || 'Failed to resend code.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // OTP step UI
+  if (mode === 'register' && registerStep === 'verify') {
+    const fullCode = otpCode.join('');
+    return (
+      <div className="flex h-screen w-full max-w-md flex-col justify-center px-6 overflow-hidden mx-auto">
+        <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl shadow-zinc-200/60">
+          <div className="mb-6 flex items-start gap-3">
+            <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-main/10">
+              <CheckCircle2 className="h-5 w-5 text-primary-main" />
+            </div>
+            <div>
+              <span className="inline-block rounded-full bg-primary-main/10 px-3 py-1 text-xs font-medium text-primary-main">
+                Step 2 of 2
+              </span>
+              <h1 className="mt-2 text-2xl font-bold text-zinc-900">Verify your email</h1>
+              <p className="mt-1 text-sm text-zinc-500">
+                We sent a 6-digit code to{' '}
+                <span className="font-semibold text-zinc-800">{email}</span>
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-6 gap-2 sm:gap-3">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <input
+                key={i}
+                ref={(el) => { otpInputRefs.current[i] = el; }}
+                type="text"
+                inputMode="numeric"
+                maxLength={1}
+                value={otpCode[i] || ''}
+                onChange={(e) => handleOtpChange(i, e.target.value)}
+                onKeyDown={(e) => handleOtpKeyDown(i, e)}
+                onPaste={handleOtpPaste}
+                className="h-12 sm:h-14 w-full rounded-2xl border-2 border-zinc-200 bg-zinc-50/50 text-center font-mono text-xl sm:text-2xl font-bold text-zinc-900 shadow-sm transition-all focus:border-primary-main focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary-main/10"
+              />
+            ))}
+          </div>
+
+          {error && (
+            <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-600">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={handleVerify}
+            disabled={fullCode.length !== 6 || submitting}
+            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary-main py-2.5 font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-main/90 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {submitting ? 'Verifying...' : (
+              <>Confirm &amp; Create Account <ArrowRight size={18} /></>
+            )}
+          </button>
+
+          <div className="mt-5 flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => { setRegisterStep('form'); setError(''); }}
+              className="text-sm text-zinc-500 hover:text-zinc-700 transition-colors"
+            >
+              ← Back
+            </button>
+            <button
+              type="button"
+              onClick={handleResend}
+              disabled={resendCooldown > 0 || submitting}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-main hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <RefreshCw size={13} />
+              {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend code'}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Login / Register step 1 form
+  const submitLabel = mode === 'login' ? 'Sign in' : 'Send Verification Code';
 
   return (
     <div className="flex h-screen w-full max-w-md flex-col justify-center px-6 overflow-hidden mx-auto">
@@ -87,16 +220,23 @@ export function AuthForm({ mode }: AuthFormProps) {
           <span className="inline-flex rounded-full bg-primary-main/10 px-3 py-1 text-sm font-medium text-primary-main">
             LearnOps
           </span>
-          <h1 className="mt-3 text-3xl font-bold text-zinc-900">{title}</h1>
-          <p className="mt-1 text-zinc-600">{subtitle}</p>
+          {mode === 'register' && (
+            <span className="ml-2 inline-flex rounded-full bg-zinc-100 px-3 py-1 text-sm font-medium text-zinc-500">
+              Step 1 of 2
+            </span>
+          )}
+          <h1 className="mt-3 text-3xl font-bold text-zinc-900">
+            {mode === 'login' ? 'Welcome back' : 'Create your account'}
+          </h1>
+          <p className="mt-1 text-zinc-600">
+            {mode === 'login' ? 'Continue your DevOps journey.' : 'Start learning DevOps with interactive labs.'}
+          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === 'register' && (
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-zinc-700">
-                Display Name
-              </label>
+              <label className="mb-1.5 block text-sm font-medium text-zinc-700">Display Name</label>
               <input
                 type="text"
                 value={displayName}
@@ -108,9 +248,7 @@ export function AuthForm({ mode }: AuthFormProps) {
           )}
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-zinc-700">
-              Email
-            </label>
+            <label className="mb-1.5 block text-sm font-medium text-zinc-700">Email</label>
             <input
               required
               type="email"
@@ -122,9 +260,7 @@ export function AuthForm({ mode }: AuthFormProps) {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-zinc-700">
-              Password
-            </label>
+            <label className="mb-1.5 block text-sm font-medium text-zinc-700">Password</label>
             <input
               required
               minLength={8}
@@ -148,10 +284,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-main py-2.5 font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-main/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? 'Please wait...' : (
-              <>
-                {submitLabel}
-                <ArrowRight size={18} />
-              </>
+              <>{submitLabel} <ArrowRight size={18} /></>
             )}
           </button>
         </form>
@@ -174,20 +307,14 @@ export function AuthForm({ mode }: AuthFormProps) {
           {mode === 'login' ? (
             <>
               Don&apos;t have an account?{' '}
-              <Link
-                href="/register"
-                className="font-semibold text-primary-main hover:underline"
-              >
+              <Link href="/register" className="font-semibold text-primary-main hover:underline">
                 Create one
               </Link>
             </>
           ) : (
             <>
               Already have an account?{' '}
-              <Link
-                href="/login"
-                className="font-semibold text-primary-main hover:underline"
-              >
+              <Link href="/login" className="font-semibold text-primary-main hover:underline">
                 Sign in
               </Link>
             </>
@@ -196,13 +323,18 @@ export function AuthForm({ mode }: AuthFormProps) {
       </div>
 
       <p className="mt-6 text-center text-sm text-zinc-500">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 transition-colors hover:text-primary-main"
-        >
+        <Link href="/" className="inline-flex items-center gap-2 transition-colors hover:text-primary-main">
           ← Back to LearnOps
         </Link>
       </p>
     </div>
   );
+}
+
+function extractErrorMessage(err: unknown): string | null {
+  if (err && typeof err === 'object' && 'response' in err) {
+    const r = (err as { response?: { data?: { error?: string; message?: string } } }).response;
+    return r?.data?.error || r?.data?.message || null;
+  }
+  return null;
 }

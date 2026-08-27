@@ -60,6 +60,22 @@ export async function register(email: string, password: string, displayName?: st
   return data;
 }
 
+export async function registerInitiate(email: string, password: string, displayName?: string) {
+  const { data } = await api.post<{ success: boolean; message: string }>(
+    '/auth/register-initiate',
+    { email, password, displayName }
+  );
+  return data;
+}
+
+export async function registerVerify(email: string, code: string) {
+  const { data } = await api.post<{ success: boolean; token: string; user: User }>(
+    '/auth/register-verify',
+    { email, code }
+  );
+  return data;
+}
+
 export async function fetchMe() {
   const { data } = await api.get<{ success: boolean; user: User }>('/auth/me');
   return data.user;

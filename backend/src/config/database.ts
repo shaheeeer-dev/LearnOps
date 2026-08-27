@@ -74,6 +74,23 @@ async function migrateSchema(): Promise<void> {
     CREATE TRIGGER notification_preferences_updated_at
       BEFORE UPDATE ON notification_preferences
       FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+    ALTER TABLE users
+      ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT TRUE;
+
+    -- Mark all existing email users as already verified (grandfathered in)
+    UPDATE users SET email_verified = TRUE WHERE email_verified IS NOT DISTINCT FROM TRUE;
+
+    CREATE TABLE IF NOT EXISTS pending_registrations (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      email TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      display_name TEXT NOT NULL,
+      code VARCHAR(6) NOT NULL,
+      expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_pending_reg_email ON pending_registrations(email);
   `);
 }
 

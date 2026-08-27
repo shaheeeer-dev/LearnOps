@@ -372,7 +372,7 @@ export function SecurityPanel() {
                     We sent a 6-digit security passcode to{' '}
                     <strong>{user?.email}</strong>. Enter the passcode below to confirm changing your password.
                   </p>
-                  <div className="mt-8 flex justify-between gap-2 sm:gap-3">
+                  <div className="mt-8 grid grid-cols-6 gap-2 sm:gap-3">
                     {[0, 1, 2, 3, 4, 5].map((index) => (
                       <input
                         key={index}
@@ -384,7 +384,7 @@ export function SecurityPanel() {
                         onChange={(e) => handleOtpChange(index, e.target.value)}
                         onKeyDown={(e) => handleOtpKeyDown(index, e)}
                         onPaste={handleOtpPaste}
-                        className="h-14 w-12 sm:w-14 rounded-2xl border-2 border-zinc-200 bg-zinc-50/50 text-center font-mono text-2xl font-bold text-zinc-900 shadow-sm transition-all focus:border-primary-main focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary-main/10"
+                        className="h-12 sm:h-14 w-full rounded-2xl border-2 border-zinc-200 bg-zinc-50/50 text-center font-mono text-xl sm:text-2xl font-bold text-zinc-900 shadow-sm transition-all focus:border-primary-main focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary-main/10"
                       />
                     ))}
                   </div>
