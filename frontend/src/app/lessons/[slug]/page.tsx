@@ -1,9 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useParams } from 'next/navigation';
-import { AuthGuard } from '@/components/AuthGuard';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import dynamic from 'next/dynamic';
+import { useAuth } from '@/contexts/auth-context';
 import { LessonSidebar } from '@/components/LessonSidebar';
 
 const LabTerminal = dynamic(
@@ -31,19 +32,73 @@ import { LessonHeader } from '@/components/LessonHeader';
 import { LessonTabs } from '@/components/LessonTabs';
 import { Sidebar } from '@/components/Sidebar';
 import { XpToast, type XpToastNotification } from '@/components/XpToast';
-import { CheckCircle2 } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Lock } from 'lucide-react';
 
 type Tab = 'learn' | 'quiz' | 'lab' | 'scenarios';
 
-export default function LessonPage() {
+function GuestLockPanel({
+  title,
+  description,
+  slug,
+  tab,
+}: {
+  title: string;
+  description: string;
+  slug: string;
+  tab: string;
+}) {
+  const loginUrl = `/login?redirect=${encodeURIComponent(`/lessons/${slug}?tab=${tab}`)}`;
+  const registerUrl = `/register?redirect=${encodeURIComponent(`/lessons/${slug}?tab=${tab}`)}`;
+
+  return (
+    <div className="mt-8 overflow-hidden rounded-3xl border border-zinc-200 bg-white p-10 text-center shadow-md">
+      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600">
+        <Lock className="h-8 w-8" />
+      </div>
+      <h3 className="mt-6 text-2xl font-bold text-zinc-900">{title}</h3>
+      <p className="mx-auto mt-2 max-w-lg text-zinc-600">{description}</p>
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+        <Link
+          href={loginUrl}
+          className="inline-flex items-center gap-2 rounded-2xl bg-primary-main px-6 py-3 font-semibold text-white shadow-lg shadow-primary-main/20 transition hover:-translate-y-0.5"
+        >
+          Sign In to Unlock
+          <ArrowRight className="h-4 w-4" />
+        </Link>
+        <Link
+          href={registerUrl}
+          className="rounded-2xl border border-zinc-200 bg-zinc-50 px-6 py-3 font-semibold text-zinc-700 transition hover:bg-zinc-100"
+        >
+          Create Free Account
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function LessonPageContent() {
   const params = useParams();
+  const searchParams = useSearchParams();
+  const router = useRouter();
   const slug = params.slug as string;
+  const { user } = useAuth();
+  const isGuest = !user;
+
+  const initialTab = (searchParams.get('tab') as Tab) || 'learn';
+  const [tab, setTab] = useState<Tab>(initialTab);
+
+  const handleTabChange = (nextTab: Tab) => {
+    if (isGuest && nextTab !== 'learn') {
+      router.push(`/login?redirect=${encodeURIComponent(`/lessons/${slug}?tab=${nextTab}`)}`);
+      return;
+    }
+    setTab(nextTab);
+  };
 
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [courseLessons, setCourseLessons] = useState<Lesson[]>([]);
   const [locked, setLocked] = useState(false);
   const [missingPrereqs, setMissingPrereqs] = useState<string[]>([]);
-  const [tab, setTab] = useState<Tab>('learn');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -174,40 +229,47 @@ export default function LessonPage() {
     );
 
   return (
-    <AuthGuard>
-      <div className="min-h-screen bg-zinc-50">
-        <Sidebar />
+    <div className="min-h-screen bg-zinc-50">
+      <Sidebar />
 
-        <main className="ml-20 min-h-screen px-10 py-10 transition-all duration-300">
-          {loading && <p className="mt-8 text-zinc-500">Loading lesson...</p>}
-          {error && <p className="mt-8 text-red-400">{error}</p>}
+      <main className="ml-20 min-h-screen px-10 py-10 transition-all duration-300">
+        {loading && <p className="mt-8 text-zinc-500">Loading lesson...</p>}
+        {error && <p className="mt-8 text-red-400">{error}</p>}
 
-          {lesson && (
-            <>
-              <LessonHeader
-                lesson={lesson}
-                locked={locked}
-                missingPrereqs={missingPrereqs}
-                activeTab={tab}
-              />
+        {lesson && (
+          <>
+            <LessonHeader
+              lesson={lesson}
+              locked={locked}
+              missingPrereqs={missingPrereqs}
+              activeTab={tab}
+            />
 
-              <LessonSidebar
-                lessons={courseLessons}
-                lesson={lesson}
-                currentSlug={slug}
-                activeTab={tab}
-                quizPassed={quizPassed}
-                labPassed={labPassed}
-              />
+            <LessonSidebar
+              lessons={courseLessons}
+              lesson={lesson}
+              currentSlug={slug}
+              activeTab={tab}
+              quizPassed={quizPassed}
+              labPassed={labPassed}
+            />
 
-              <LessonTabs activeTab={tab} locked={locked} onChange={setTab} />
+            <LessonTabs activeTab={tab} locked={locked} isGuest={isGuest} onChange={handleTabChange} />
 
-              <div className="mt-8">
-                {tab === 'learn' && lesson.content && (
-                  <MarkdownContent content={lesson.content} />
-                )}
+            <div className="mt-8">
+              {tab === 'learn' && lesson.content && (
+                <MarkdownContent content={lesson.content} />
+              )}
 
-                {tab === 'quiz' && lesson.quiz && (
+              {tab === 'quiz' && (
+                isGuest ? (
+                  <GuestLockPanel
+                    title="Sign In to Access Quiz"
+                    description="Verify your understanding with interactive quizzes and earn XP points by signing in to your account."
+                    slug={slug}
+                    tab="quiz"
+                  />
+                ) : lesson.quiz ? (
                   <QuizPanel
                     slug={slug}
                     quiz={lesson.quiz}
@@ -220,211 +282,168 @@ export default function LessonPage() {
                       }
                     }}
                   />
-                )}
+                ) : null
+              )}
 
-                {tab === 'lab' && !locked && !sessionId && (
-                  <div className="space-y-8">
-                    {/* ── Lab NOT started – start UI ── */}
-                    <section className="overflow-hidden rounded-[32px] border border-white/20 bg-white/60 shadow-xl backdrop-blur-3xl">
+              {tab === 'lab' && (
+                isGuest ? (
+                  <GuestLockPanel
+                    title="Sign In to Launch Interactive Lab"
+                    description="Access real, isolated Linux and DevOps container terminals to practice commands directly in your browser."
+                    slug={slug}
+                    tab="lab"
+                  />
+                ) : !locked && !sessionId ? (
+                <div className="space-y-8">
+                  <section className="overflow-hidden rounded-[32px] border border-white/20 bg-white/60 shadow-xl backdrop-blur-3xl">
+                    <div className="border-b border-zinc-200/70 px-8 py-6">
+                      <h3 className="text-2xl font-bold text-zinc-900">
+                        Lab Objectives
+                      </h3>
+                      <p className="mt-2 text-sm text-zinc-600">
+                        Review tasks below then start the interactive terminal session.
+                      </p>
+                    </div>
+                    <div className="p-8">
+                      {labTasks.length > 0 ? (
+                        labTasks.map((task, i) => (
+                          <div
+                            key={i}
+                            className="flex items-start gap-4 rounded-2xl border border-zinc-200 bg-white/70 p-5 backdrop-blur-xl"
+                          >
+                            {isTaskDone(task) ? (
+                              <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-emerald-500" />
+                            ) : (
+                              <div className="mt-1 h-5 w-5 shrink-0 rounded-md border-2 border-primary-main" />
+                            )}
+                            <p className={`text-sm leading-7 ${isTaskDone(task) ? 'text-emerald-700 line-through' : 'text-zinc-700'}`}>
+                              {task}
+                            </p>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="rounded-2xl border border-dashed border-zinc-300 bg-white/60 p-8 text-center text-zinc-500">
+                          No lab tasks found.
+                        </div>
+                      )}
+                      {labError && (
+                        <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-600">
+                          {labError}
+                        </div>
+                      )}
+                      <button
+                        onClick={handleStartLab}
+                        disabled={startingLab}
+                        className="mt-4 rounded-2xl bg-primary-main px-8 py-4 font-semibold text-white transition hover:scale-[1.02] disabled:opacity-50"
+                      >
+                        {startingLab
+                          ? 'Launching Container...'
+                          : 'Start Interactive Lab'}
+                      </button>
+                    </div>
+                  </section>
+                </div>
+              ) : null)}
 
-                      <div className="border-b border-zinc-200/70 px-8 py-6">
-
-                        <h3 className="text-2xl font-bold text-zinc-900">
+              {!isGuest && !locked && sessionId && (
+                <div className={tab === 'lab' ? 'space-y-8' : 'hidden'}>
+                  <div className="grid h-[calc(100vh-14rem)] grid-cols-12 gap-6">
+                    <section className="col-span-4 overflow-hidden rounded-[28px] border border-white/20 bg-white/60 shadow-xl backdrop-blur-3xl">
+                      <div className="border-b border-zinc-200/70 px-7 py-6">
+                        <h3 className="text-xl font-bold text-zinc-900">
                           Lab Objectives
                         </h3>
-
-                        <p className="mt-2 text-zinc-600">
-                          Finish every objective before validating your solution.
+                        <p className="mt-2 text-sm text-zinc-600">
+                          Complete every task before validating your solution.
                         </p>
-
                       </div>
-
-                      <div className="space-y-4 p-8">
-
+                      <div className="h-[calc(100%-92px)] overflow-y-auto p-6">
                         {labTasks.length > 0 ? (
-
-                          labTasks.map((task) => (
-
-                            <div
-                              key={task}
-                              className="flex items-start gap-4 rounded-2xl border border-zinc-200 bg-white/70 p-5 backdrop-blur-xl"
-                            >
-
-                              {isTaskDone(task) ? (
-                                <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-emerald-500" />
-                              ) : (
-                                <div className="mt-1 h-5 w-5 shrink-0 rounded-md border-2 border-primary-main" />
-                              )}
-
-                              <p className={`text-sm leading-7 ${isTaskDone(task) ? 'text-emerald-700 line-through' : 'text-zinc-700'}`}>
-                                {task}
-                              </p>
-
-                            </div>
-
-                          ))
-
+                          <div className="space-y-4">
+                            {labTasks.map((task, i) => (
+                              <div
+                                key={i}
+                                className={`flex items-start gap-4 rounded-2xl border p-5 shadow-sm transition-all duration-200 ${
+                                  isTaskDone(task)
+                                    ? 'border-emerald-300 bg-emerald-50/60 hover:border-emerald-400'
+                                    : 'border-zinc-200 bg-white/70 hover:border-primary-main/20 hover:shadow-md'
+                                }`}
+                              >
+                                {isTaskDone(task) ? (
+                                  <CheckCircle2 className="mt-1 h-6 w-6 shrink-0 text-emerald-500" />
+                                ) : (
+                                  <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-primary-main">
+                                    <span className="text-xs font-bold text-primary-main">
+                                      {i + 1}
+                                    </span>
+                                  </div>
+                                )}
+                                <p className={`text-sm leading-7 ${
+                                  isTaskDone(task) ? 'text-emerald-700 line-through' : 'text-zinc-700'
+                                }`}>
+                                  {task}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
                         ) : (
-
-                          <div className="rounded-2xl border border-dashed border-zinc-300 bg-white/60 p-8 text-center text-zinc-500">
-
-                            No lab tasks found.
-
+                          <div className="flex h-full items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-white/60">
+                            <p className="text-sm text-zinc-500">
+                              No lab tasks available.
+                            </p>
                           </div>
-
                         )}
-
-                        {labError && (
-
-                          <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-600">
-
-                            {labError}
-
-                          </div>
-
-                        )}
-
-                        <button
-                          onClick={handleStartLab}
-                          disabled={startingLab}
-                          className="mt-4 rounded-2xl bg-primary-main px-8 py-4 font-semibold text-white transition hover:scale-[1.02] disabled:opacity-50"
-                        >
-                          {startingLab
-                            ? 'Launching Container...'
-                            : 'Start Interactive Lab'}
-                        </button>
-
                       </div>
-
+                    </section>
+                    <section className="col-span-8 overflow-hidden rounded-[28px] border border-white/20 bg-white/50 shadow-xl backdrop-blur-3xl">
+                      <LabTerminal
+                        lessonSlug={slug}
+                        sessionId={sessionId}
+                        containerId={containerId}
+                        active={tab === 'lab'}
+                        onLabComplete={(mode) => {
+                          setLabPassed(true);
+                          handleLabComplete(mode);
+                        }}
+                        onTasksUpdate={setCompletedTasks}
+                        onSessionEnd={handleSessionEnd}
+                      />
                     </section>
                   </div>
-                )}
+                </div>
+              )}
 
-                {/*
-                  IMPORTANT: this block is NOT gated on `tab === 'lab'` anymore.
-                  It stays mounted for the entire time a lab session is active —
-                  switching tabs only toggles visibility via the `hidden` class.
-                  Previously this whole tree unmounted when you left the Lab tab,
-                  which destroyed the xterm instance + socket every time and
-                  recreated them on return, causing the wrapping/overlap bug
-                  (fresh terminal state vs. the shell's PTY, which doesn't reset).
-                */}
-                {!locked && sessionId && (
-                  <div className={tab === 'lab' ? 'space-y-8' : 'hidden'}>
-                    <div className="grid h-[calc(100vh-14rem)] grid-cols-12 gap-6">
-                      {/* Left – Lab Tasks */}
-                      <section className="col-span-4 overflow-hidden rounded-[28px] border border-white/20 bg-white/60 shadow-xl backdrop-blur-3xl">
-
-                        {/* Header */}
-
-                        <div className="border-b border-zinc-200/70 px-7 py-6">
-
-                          <h3 className="text-xl font-bold text-zinc-900">
-                            Lab Objectives
-                          </h3>
-
-                          <p className="mt-2 text-sm text-zinc-600">
-                            Complete every task before validating your solution.
-                          </p>
-
-                        </div>
-
-                        {/* Tasks */}
-
-                        <div className="h-[calc(100%-92px)] overflow-y-auto p-6">
-
-                          {labTasks.length > 0 ? (
-
-                            <div className="space-y-4">
-
-                              {labTasks.map((task, i) => (
-
-                                <div
-                                  key={i}
-                                  className={`flex items-start gap-4 rounded-2xl border p-5 shadow-sm transition-all duration-200 ${
-                                    isTaskDone(task)
-                                      ? 'border-emerald-300 bg-emerald-50/60 hover:border-emerald-400'
-                                      : 'border-zinc-200 bg-white/70 hover:border-primary-main/20 hover:shadow-md'
-                                  }`}
-                                >
-
-                                  {isTaskDone(task) ? (
-                                    <CheckCircle2 className="mt-1 h-6 w-6 shrink-0 text-emerald-500" />
-                                  ) : (
-                                    <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-primary-main">
-                                      <span className="text-xs font-bold text-primary-main">
-                                        {i + 1}
-                                      </span>
-                                    </div>
-                                  )}
-
-                                  <p className={`text-sm leading-7 ${
-                                    isTaskDone(task) ? 'text-emerald-700 line-through' : 'text-zinc-700'
-                                  }`}>
-                                    {task}
-                                  </p>
-
-                                </div>
-
-                              ))}
-
-                            </div>
-
-                          ) : (
-
-                            <div className="flex h-full items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-white/60">
-
-                              <p className="text-sm text-zinc-500">
-                                No lab tasks available.
-                              </p>
-
-                            </div>
-
-                          )}
-
-                        </div>
-
-                      </section>
-
-                      {/* Right – Terminal */}
-                      <section className="col-span-8 overflow-hidden rounded-[28px] border border-white/20 bg-white/50 shadow-xl backdrop-blur-3xl">
-                        <LabTerminal
-                          lessonSlug={slug}
-                          sessionId={sessionId}
-                          containerId={containerId}
-                          active={tab === 'lab'}
-                          onLabComplete={(mode) => {
-                            setLabPassed(true);
-                            handleLabComplete(mode);
-                          }}
-                          onTasksUpdate={setCompletedTasks}
-                          onSessionEnd={handleSessionEnd}
-                        />
-                      </section>
-                    </div>
-                  </div>
-                )}
-
-                {tab === 'scenarios' && lesson.scenarios && (
+              {tab === 'scenarios' && (
+                isGuest ? (
+                  <GuestLockPanel
+                    title="Sign In to Access Real-World Scenarios"
+                    description="Practice real incident debugging and interview scenarios by signing in to your account."
+                    slug={slug}
+                    tab="scenarios"
+                  />
+                ) : lesson.scenarios ? (
                   <div className="space-y-8">
-                    {/* ------------------------------------------------------------ */}
-                    {/* Scenarios */}
-                    {/* ------------------------------------------------------------ */}
-
                     <ScenariosPanel
                       scenarios={lesson.scenarios}
                       completedTasks={completedTasks}
                       xpReward={lesson.xp?.scenario}
                     />
-
                   </div>
-                )}
-              </div>
-            </>
-          )}
-        </main>
-        <XpToast toast={toast} onClose={() => setToast(null)} />
-      </div>
-    </AuthGuard>
+                ) : null
+              )}
+            </div>
+          </>
+        )}
+      </main>
+      <XpToast toast={toast} onClose={() => setToast(null)} />
+    </div>
+  );
+}
+
+export default function LessonPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-zinc-50 flex items-center justify-center text-zinc-500">Loading...</div>}>
+      <LessonPageContent />
+    </Suspense>
   );
 }

@@ -4,7 +4,6 @@ import Link from 'next/link';
 
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { AuthGuard } from '@/components/AuthGuard';
 import { Sidebar } from '@/components/Sidebar';
 import { fetchCourses } from '@/lib/api';
 import type { CourseSummary } from '@/lib/types';
@@ -16,7 +15,10 @@ import {
 } from 'lucide-react';
 
 
+import { useAuth } from '@/contexts/auth-context';
+
 export default function DashboardPage() {
+  const { user } = useAuth();
   const [courses, setCourses] = useState<CourseSummary[]>([]);
 
   useEffect(() => {
@@ -39,32 +41,33 @@ export default function DashboardPage() {
     lessonCount > 0
       ? Math.round((completedCount / lessonCount) * 100)
       : 0;
+
   return (
-    <AuthGuard>
-      <div className="min-h-screen bg-zinc-50">
-        <Sidebar />
+    <div className="min-h-screen bg-zinc-50">
+      <Sidebar />
 
-        <main className="ml-20 min-h-screen px-10 py-10 transition-all duration-300">
+      <main className="ml-20 min-h-screen px-10 py-10 transition-all duration-300">
 
-          {/* ================= Header ================= */}
+        {/* ================= Header ================= */}
 
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
 
-            <div>
-              <p className="text-sm font-semibold text-primary-main">
-                Welcome back 👋
-              </p>
+          <div>
+            <p className="text-sm font-semibold text-primary-main">
+              {user ? 'Welcome back 👋' : 'Explore DevOps Learning Paths 🚀'}
+            </p>
 
-              <h1 className="mt-2 text-4xl font-bold tracking-tight text-zinc-900">
-                Continue your DevOps journey.
-              </h1>
+            <h1 className="mt-2 text-4xl font-bold tracking-tight text-zinc-900">
+              {user ? 'Continue your DevOps journey.' : 'Master DevOps with Hands-on Labs.'}
+            </h1>
 
-              <p className="mt-3 max-w-2xl text-zinc-600">
-                Pick up where you left off and continue mastering Linux through
-                interactive lessons, quizzes and real hands-on labs.
-              </p>
-            </div>
+            <p className="mt-3 max-w-2xl text-zinc-600">
+              Pick up where you left off and continue mastering Linux through
+              interactive lessons, quizzes and real hands-on labs.
+            </p>
+          </div>
 
+          {user ? (
             <div className="rounded-2xl border border-zinc-200 bg-white px-6 py-4 shadow-sm">
               <p className="text-sm text-zinc-500">
                 Overall Progress
@@ -74,30 +77,39 @@ export default function DashboardPage() {
                 {completionPercentage}%
               </h2>
             </div>
+          ) : (
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-2 rounded-2xl bg-primary-main px-6 py-3 font-semibold text-white shadow-lg shadow-primary-main/20 transition hover:-translate-y-0.5"
+            >
+              Sign In / Register
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          )}
 
-          </div>
+        </div>
 
-          {/* ================= Continue Learning ================= */}
+        {/* ================= Continue Learning ================= */}
 
-          <section className="mt-10 overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm">
+        <section className="mt-10 overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm">
 
-            <div className="p-8">
+          <div className="p-8">
 
-              <div className="max-w-xl">
+            <div className="max-w-xl">
 
-                <span className="inline-flex rounded-full bg-primary-main/10 px-4 py-2 text-sm font-medium text-primary-main">
-                  Continue Learning
-                </span>
+              <span className="inline-flex rounded-full bg-primary-main/10 px-4 py-2 text-sm font-medium text-primary-main">
+                Continue Learning
+              </span>
 
-                <h2 className="mt-5 text-3xl font-bold text-zinc-900">
-                  Courses
-                </h2>
+              <h2 className="mt-5 text-3xl font-bold text-zinc-900">
+                Courses
+              </h2>
 
-                <p className="mt-3 text-zinc-600">
-                  Resume where you left off and continue progressing through each learning track.
-                </p>
+              <p className="mt-3 text-zinc-600">
+                Resume where you left off and continue progressing through each learning track.
+              </p>
 
-              </div>
+            </div>
 
               <div className="mt-8 grid gap-6 lg:grid-cols-2">
 
@@ -267,6 +279,5 @@ export default function DashboardPage() {
           <Roadmap />
         </main>
       </div>
-    </AuthGuard>
   );
 }

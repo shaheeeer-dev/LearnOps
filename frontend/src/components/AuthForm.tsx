@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2, Monitor, RefreshCw } from 'lucide-react';
 
@@ -18,6 +18,8 @@ interface AuthFormProps {
 export function AuthForm({ mode }: AuthFormProps) {
   const { login, refreshUser, user, loading } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTarget = searchParams.get('redirect') || '/dashboard';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -32,8 +34,8 @@ export function AuthForm({ mode }: AuthFormProps) {
   const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => {
-    if (!loading && user) router.replace('/dashboard');
-  }, [loading, user, router]);
+    if (!loading && user) router.replace(redirectTarget);
+  }, [loading, user, router, redirectTarget]);
 
   useEffect(() => {
     if (resendCooldown <= 0) return;
@@ -106,7 +108,7 @@ export function AuthForm({ mode }: AuthFormProps) {
       const result = await registerVerify(email, code);
       storeToken(result.token);
       await refreshUser();
-      router.replace('/dashboard');
+      router.replace(redirectTarget);
     } catch (err: unknown) {
       setError(extractErrorMessage(err) || 'Invalid or expired code. Please try again.');
     } finally {

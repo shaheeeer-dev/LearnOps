@@ -262,9 +262,13 @@ describe('Lessons routes', () => {
   });
 
   describe('GET /api/lessons/:slug/check-prerequisites', () => {
-    it('returns 401 without auth token', async () => {
+    it('allows unauthenticated access for guests', async () => {
+      const { queryOne } = require('../src/config/database');
+      (queryOne as jest.Mock).mockResolvedValueOnce({ id: 'lesson-222' });
+
       const res = await request(app).get('/api/lessons/lesson-2-linux-permissions/check-prerequisites');
-      expect(res.status).toBe(401);
+      expect(res.status).toBe(200);
+      expect(res.body.canAccess).toBe(true);
     });
 
     it('returns canAccess=true when no prerequisites exist', async () => {

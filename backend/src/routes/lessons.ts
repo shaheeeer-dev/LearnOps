@@ -363,12 +363,14 @@ router.get('/:slug', async (req: Request, res: Response, next: NextFunction) => 
 
 /**
  * GET /api/lessons/:slug/check-prerequisites
- * Check if authenticated user has completed all prerequisites for a lesson
+ * Check if user has completed all prerequisites for a lesson (optional auth for guests)
  */
-router.get('/:slug/check-prerequisites', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+router.get('/:slug/check-prerequisites', async (req: Request, res: Response, next: NextFunction) => {
   const { slug } = req.params;
 
   try {
+    const userId = await getOptionalUserId(req.headers.authorization);
+
     const lesson = await queryOne<Lesson>('SELECT id FROM lessons WHERE slug = $1', [slug]);
     if (!lesson) return next(createError('Lesson not found', 404, 'LESSON_NOT_FOUND'));
 
@@ -380,7 +382,7 @@ router.get('/:slug/check-prerequisites', requireAuth, async (req: Request, res: 
       [lesson.id]
     );
 
-    if (prereqs.length === 0) {
+    if (prereqs.length === 0 || !userId) {
       return res.json({ success: true, canAccess: true, missingPrerequisites: [] });
     }
 
@@ -388,7 +390,7 @@ router.get('/:slug/check-prerequisites', requireAuth, async (req: Request, res: 
     const completedRows = await query<{ lesson_id: string }>(
       `SELECT lesson_id FROM lesson_progress
        WHERE user_id = $1 AND lesson_id = ANY($2::uuid[]) AND status = 'completed'`,
-      [req.user!.userId, prereqs.map((p) => p.prerequisite_id)]
+      [userId, prereqs.map((p) => p.prerequisite_id)]
     );
     const completedIds = new Set(completedRows.map((r) => r.lesson_id));
     const missing = prereqs

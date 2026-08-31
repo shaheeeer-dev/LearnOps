@@ -10,6 +10,7 @@ import {
   Trophy,
   Settings,
   LogOut,
+  LogIn,
 } from 'lucide-react';
 
 import { useAuth } from '@/contexts/auth-context';
@@ -45,11 +46,9 @@ export function Sidebar() {
 
   const [expanded, setExpanded] = useState(false);
 
-  const displayName =
-    user?.display_name ||
-    user?.github_username ||
-    user?.email ||
-    'User';
+  const displayName = user
+    ? user.display_name || user.github_username || user.email || 'User'
+    : 'Guest User';
 
   return (
     <aside
@@ -100,7 +99,7 @@ export function Sidebar() {
       <div className="border-b border-zinc-800 p-2">
 
         <Link
-          href="/settings?tab=profile"
+          href={user ? '/settings?tab=profile' : '/login'}
           className="group flex items-center rounded-xl p-2 transition hover:bg-zinc-800"
         >
 
@@ -121,7 +120,7 @@ export function Sidebar() {
             </p>
 
             <p className="truncate text-xs text-zinc-500">
-              DevOps Learner
+              {user ? 'DevOps Learner' : 'Sign in to track progress'}
             </p>
 
           </div>
@@ -171,33 +170,54 @@ export function Sidebar() {
               </Link>
             );
           })}
-                  </div>
+        </div>
       </nav>
 
       {/* Bottom */}
 
       <div className="border-t border-zinc-800 p-3">
 
-        <button
-          onClick={logout}
-          className="flex w-full items-center rounded-xl px-4 py-3 text-zinc-400 transition-all duration-200 hover:bg-red-500/10 hover:text-red-400"
-        >
-          <LogOut
-            size={20}
-            className="shrink-0"
-          />
-
-          <span
-            className={`ml-4 whitespace-nowrap transition-all duration-200 ${
-              expanded
-                ? 'opacity-100'
-                : 'pointer-events-none opacity-0'
-            }`}
+        {user ? (
+          <button
+            onClick={logout}
+            className="flex w-full items-center rounded-xl px-4 py-3 text-zinc-400 transition-all duration-200 hover:bg-red-500/10 hover:text-red-400"
           >
-            Log out
-          </span>
+            <LogOut
+              size={20}
+              className="shrink-0"
+            />
 
-        </button>
+            <span
+              className={`ml-4 whitespace-nowrap transition-all duration-200 ${
+                expanded
+                  ? 'opacity-100'
+                  : 'pointer-events-none opacity-0'
+              }`}
+            >
+              Log out
+            </span>
+          </button>
+        ) : (
+          <Link
+            href="/login"
+            className="flex w-full items-center rounded-xl px-4 py-3 text-primary-main bg-primary-main/10 transition-all duration-200 hover:bg-primary-main hover:text-white"
+          >
+            <LogIn
+              size={20}
+              className="shrink-0"
+            />
+
+            <span
+              className={`ml-4 whitespace-nowrap font-semibold transition-all duration-200 ${
+                expanded
+                  ? 'opacity-100'
+                  : 'pointer-events-none opacity-0'
+              }`}
+            >
+              Sign In
+            </span>
+          </Link>
+        )}
 
       </div>
 

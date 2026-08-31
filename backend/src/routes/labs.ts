@@ -1,13 +1,24 @@
 import { Router, Request, Response, NextFunction } from 'express';
+import jwt from 'jsonwebtoken';
 import { v4 as uuidv4 } from 'uuid';
 import { query, queryOne } from '../config/database';
-import { requireAuth } from '../middleware/auth';
+import { requireAuth, JwtPayload } from '../middleware/auth';
 import { createError } from '../middleware/errorHandler';
 import { dockerService } from '../services/docker.service';
 import { validationService } from '../services/validation.service';
 import { githubService } from '../services/github.service';
 
 const router = Router();
+
+async function getOptionalUserId(authHeader?: string): Promise<string | null> {
+  if (!authHeader?.startsWith('Bearer ')) return null;
+  try {
+    const payload = jwt.verify(authHeader.slice(7), process.env.JWT_SECRET!) as JwtPayload;
+    return payload.userId;
+  } catch {
+    return null;
+  }
+}
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface LabSession {
@@ -105,12 +116,17 @@ router.post('/start', requireAuth, async (req: Request, res: Response, next: Nex
  */
 /**
  * GET /api/labs/active/:lessonSlug
- * Return the user's running lab session for a lesson (if any)
+ * Return the user's running lab session for a lesson (if any, supports optional auth for guests)
  */
-router.get('/active/:lessonSlug', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+router.get('/active/:lessonSlug', async (req: Request, res: Response, next: NextFunction) => {
   const { lessonSlug } = req.params;
 
   try {
+    const userId = await getOptionalUserId(req.headers.authorization);
+    if (!userId) {
+      return res.json({ success: true, active: false, session: null });
+    }
+
     const lesson = await queryOne<{ id: string }>(
       'SELECT id FROM lessons WHERE slug = $1',
       [lessonSlug]
@@ -123,7 +139,7 @@ router.get('/active/:lessonSlug', requireAuth, async (req: Request, res: Respons
        WHERE user_id = $1 AND lesson_id = $2 AND status = 'running' AND container_id IS NOT NULL
        ORDER BY started_at DESC
        LIMIT 1`,
-      [req.user!.userId, lesson.id]
+      [userId, lesson.id]
     );
 
     if (!session) {
