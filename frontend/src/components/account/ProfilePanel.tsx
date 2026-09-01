@@ -79,16 +79,18 @@ export function ProfilePanel() {
   }
 
   // Handle URL parameters for OAuth status/errors
-  useEffect(() => {
-    const statusParam = searchParams.get('status');
-    const errorParam = searchParams.get('error');
+  const statusParam = searchParams.get('status');
+  const errorParam = searchParams.get('error');
 
-    if (statusParam === 'github_linked') {
-      setMessage('GitHub account linked successfully!');
-    } else if (errorParam === 'github_already_linked') {
-      setErrorMessage('This GitHub account is already linked to another LearnOps user.');
-    }
-  }, [searchParams]);
+  const oauthMessage =
+    statusParam === 'github_linked' ? 'GitHub account linked successfully!' : '';
+  const oauthErrorMessage =
+    errorParam === 'github_already_linked'
+      ? 'This GitHub account is already linked to another LearnOps user.'
+      : '';
+
+  const displayMessage = message || oauthMessage;
+  const displayErrorMessage = errorMessage || oauthErrorMessage;
 
   // Debounced real-time DB check for email availability
   useEffect(() => {
@@ -505,17 +507,17 @@ export function ProfilePanel() {
           </div>
         </div>
 
-        {message && (
+        {displayMessage && (
           <p className="mt-6 text-sm text-emerald-700 font-semibold bg-emerald-50 p-4 rounded-2xl border border-emerald-200 flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
-            {message}
+            {displayMessage}
           </p>
         )}
 
-        {errorMessage && (
+        {displayErrorMessage && (
           <p className="mt-6 text-sm text-red-700 font-semibold bg-red-50 p-4 rounded-2xl border border-red-200 flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
-            {errorMessage}
+            {displayErrorMessage}
           </p>
         )}
       </SettingCard>

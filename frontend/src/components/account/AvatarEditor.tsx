@@ -88,7 +88,7 @@ const MAX_SIZE_MB = 5;
 
 // ─── Component ─────────────────────────────────────────────────────────────────
 
-export function AvatarEditor({ show, currentAvatarUrl, onClose, onSaved }: AvatarEditorProps) {
+export function AvatarEditor({ show, onClose, onSaved }: AvatarEditorProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Image source for the cropper (data URL)
