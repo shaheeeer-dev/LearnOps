@@ -200,6 +200,17 @@ export function getGitHubLoginUrl() {
   return `${base}/api/auth/github`;
 }
 
+export function getGitHubConnectUrl() {
+  const base = API_URL.replace(/\/api$/, '');
+  const token = getStoredToken();
+  return `${base}/api/auth/github?action=link&token=${encodeURIComponent(token || '')}`;
+}
+
+export async function unlinkGitHub() {
+  const { data } = await api.delete<{ success: boolean; user: User }>('/auth/github');
+  return data.user;
+}
+
 export async function fetchAvatarUploadSignature(): Promise<{
   signature: string;
   timestamp: number;

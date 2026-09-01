@@ -2,11 +2,43 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Camera, Save, User, Mail, FileText, X, AlertCircle, Trash2 } from 'lucide-react';
+import {
+  Camera,
+  Save,
+  User,
+  Mail,
+  FileText,
+  X,
+  AlertCircle,
+  Trash2,
+  CheckCircle2,
+  ExternalLink,
+  Unlink,
+} from 'lucide-react';
+
+function GitHubIcon({ className = 'h-5 w-5' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+      />
+    </svg>
+  );
+}
 
 import { useAuth } from '@/contexts/auth-context';
-import { checkAvailability, deleteAvatar, sendVerificationCode, updateProfile } from '@/lib/api';
+import {
+  checkAvailability,
+  deleteAvatar,
+  getGitHubConnectUrl,
+  sendVerificationCode,
+  unlinkGitHub,
+  updateProfile,
+} from '@/lib/api';
 import { UserAvatar } from '@/components/UserAvatar';
 import { AvatarEditor } from './AvatarEditor';
 
@@ -14,21 +46,20 @@ import { SettingCard } from './SettingCard';
 import { SocialInput } from './SocialInput';
 
 export function ProfilePanel() {
+  const searchParams = useSearchParams();
   const { user, refreshUser } = useAuth();
 
   const [fullName, setFullName] = useState(user?.display_name || '');
   const [email, setEmail] = useState(user?.email || '');
   const [bio, setBio] = useState(user?.bio || '');
-  const [github, setGithub] = useState(
-    user?.github_username ? `https://github.com/${user.github_username}` : ''
-  );
   const [linkedin, setLinkedin] = useState(user?.linkedin_url || '');
   const [website, setWebsite] = useState(user?.website_url || '');
   const [saving, setSaving] = useState(false);
+  const [unlinking, setUnlinking] = useState(false);
   const [message, setMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
   const [emailTaken, setEmailTaken] = useState(false);
-  const [githubTaken, setGithubTaken] = useState(false);
 
   // Avatar editor state
   const [showEditor, setShowEditor] = useState(false);
@@ -42,33 +73,38 @@ export function ProfilePanel() {
       setFullName(user.display_name || '');
       setEmail(user.email || '');
       setBio(user.bio || '');
-      setGithub(user.github_username ? `https://github.com/${user.github_username}` : '');
       setLinkedin(user.linkedin_url || '');
       setWebsite(user.website_url || '');
     }
   }
 
-  // Debounced real-time DB check for email / github availability
+  // Handle URL parameters for OAuth status/errors
   useEffect(() => {
-    const extractedGithub = github
-      ? github.replace(/^https?:\/\/(www\.)?github\.com\//i, '').split('/')[0].trim()
-      : '';
+    const statusParam = searchParams.get('status');
+    const errorParam = searchParams.get('error');
 
+    if (statusParam === 'github_linked') {
+      setMessage('GitHub account linked successfully!');
+    } else if (errorParam === 'github_already_linked') {
+      setErrorMessage('This GitHub account is already linked to another LearnOps user.');
+    }
+  }, [searchParams]);
+
+  // Debounced real-time DB check for email availability
+  useEffect(() => {
     const timer = setTimeout(async () => {
       try {
         const res = await checkAvailability({
           email: email !== user?.email ? email : undefined,
-          githubUsername: extractedGithub !== user?.github_username ? extractedGithub : undefined,
         });
         setEmailTaken(res.emailTaken);
-        setGithubTaken(res.githubTaken);
       } catch {
         /* ignore */
       }
     }, 400);
 
     return () => clearTimeout(timer);
-  }, [email, github, user?.email, user?.github_username]);
+  }, [email, user?.email]);
 
   const [otpCode, setOtpCode] = useState(['', '', '', '', '', '']);
   const [showOtpModal, setShowOtpModal] = useState(false);
@@ -109,7 +145,8 @@ export function ProfilePanel() {
 
   async function handleInitiateSave() {
     setMessage('');
-    if (emailTaken || githubTaken) return;
+    setErrorMessage('');
+    if (emailTaken) return;
 
     // If user has an email, send OTP first to secure changes
     if (user?.email) {
@@ -121,7 +158,7 @@ export function ProfilePanel() {
         setMessage('A 6-digit security verification code has been sent to your email.');
         setTimeout(() => otpInputRefs.current[0]?.focus(), 100);
       } catch {
-        setMessage('Failed to send verification code to your email.');
+        setErrorMessage('Failed to send verification code to your email.');
       } finally {
         setOtpSending(false);
       }
@@ -134,16 +171,12 @@ export function ProfilePanel() {
   async function executeSave(codeToVerify?: string) {
     setSaving(true);
     setMessage('');
+    setErrorMessage('');
 
     try {
-      const githubUsername = github
-        ? github.replace(/^https?:\/\/(www\.)?github\.com\//i, '').split('/')[0].trim()
-        : null;
-
       await updateProfile({
         displayName: fullName.trim() || undefined,
         email: email.trim() || null,
-        githubUsername: githubUsername || null,
         bio: bio.trim() || null,
         linkedinUrl: linkedin.trim() || null,
         websiteUrl: website.trim() || null,
@@ -158,16 +191,40 @@ export function ProfilePanel() {
       const errorMsg =
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
         'Failed to save profile settings.';
-      setMessage(errorMsg);
+      setErrorMessage(errorMsg);
     } finally {
       setSaving(false);
     }
   }
 
+  function handleConnectGitHub() {
+    window.location.href = getGitHubConnectUrl();
+  }
+
+  async function handleUnlinkGitHub() {
+    setUnlinking(true);
+    setMessage('');
+    setErrorMessage('');
+
+    try {
+      await unlinkGitHub();
+      await refreshUser();
+      setMessage('GitHub account disconnected successfully.');
+    } catch (err: unknown) {
+      const errorMsg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'Failed to disconnect GitHub account.';
+      setErrorMessage(errorMsg);
+    } finally {
+      setUnlinking(false);
+    }
+  }
+
   // Account type checks
   const isGitHubUser = Boolean(user?.github_id);
+  const isGitHubConnected = Boolean(user?.github_username);
   const fullOtpString = otpCode.join('');
-  const isSaveDisabled = saving || otpSending || emailTaken || githubTaken;
+  const isSaveDisabled = saving || otpSending || emailTaken;
 
   async function handleRemoveAvatar() {
     if (!user?.avatar_url) return;
@@ -176,7 +233,7 @@ export function ProfilePanel() {
       await deleteAvatar();
       await refreshUser();
     } catch {
-      setMessage('Failed to remove avatar.');
+      setErrorMessage('Failed to remove avatar.');
     } finally {
       setRemovingAvatar(false);
     }
@@ -194,7 +251,7 @@ export function ProfilePanel() {
 
       <SettingCard
         title="Profile Information"
-        description="Manage your public profile and professional links."
+        description="Manage your public profile, connected accounts, and professional links."
         action={
           <button
             onClick={handleInitiateSave}
@@ -255,6 +312,7 @@ export function ProfilePanel() {
             </div>
           </div>
         </div>
+
         {/* ------------------------------------------------ */}
         {/* Basic Information */}
         {/* ------------------------------------------------ */}
@@ -290,12 +348,13 @@ export function ProfilePanel() {
             </div>
 
             <div
-              className={`flex items-center gap-3 rounded-2xl border px-4 py-3 ${emailTaken
+              className={`flex items-center gap-3 rounded-2xl border px-4 py-3 ${
+                emailTaken
                   ? 'border-red-300 bg-red-50/40'
                   : isGitHubUser && !user?.email
                     ? 'border-zinc-200 transition focus-within:border-primary-main focus-within:ring-4 focus-within:ring-primary-main/10'
                     : 'border-zinc-200 bg-zinc-50'
-                }`}
+              }`}
             >
               <Mail className="h-5 w-5 text-zinc-400 shrink-0" />
               <input
@@ -304,8 +363,9 @@ export function ProfilePanel() {
                 disabled={Boolean(user?.email)}
                 readOnly={Boolean(user?.email)}
                 placeholder={isGitHubUser ? 'Add your email address' : 'No email attached'}
-                className={`w-full bg-transparent outline-none ${user?.email ? 'text-zinc-500 cursor-not-allowed' : 'text-zinc-800'
-                  }`}
+                className={`w-full bg-transparent outline-none ${
+                  user?.email ? 'text-zinc-500 cursor-not-allowed' : 'text-zinc-800'
+                }`}
               />
             </div>
             {emailTaken && (
@@ -329,7 +389,7 @@ export function ProfilePanel() {
             <div className="flex items-start gap-3 p-4">
               <FileText className="mt-1 h-5 w-5 text-zinc-400" />
               <textarea
-                rows={5}
+                rows={4}
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 placeholder="Tell everyone about yourself..."
@@ -340,35 +400,90 @@ export function ProfilePanel() {
         </div>
 
         {/* ------------------------------------------------ */}
-        {/* Professional Links */}
+        {/* Connected Accounts & Professional Links */}
         {/* ------------------------------------------------ */}
 
         <div className="mt-10">
           <div className="mb-5">
             <h3 className="text-lg font-bold text-zinc-900">
-              Professional Links
+              Connected Accounts & Links
             </h3>
             <p className="mt-1 text-sm text-zinc-500">
-              Showcase your developer profiles.
+              Link your authentic GitHub account and showcase your social profiles.
             </p>
           </div>
 
           <div className="grid gap-5">
+            {/* GitHub Connection Card */}
             <div>
-              <SocialInput
-                label="GitHub"
-                icon="github"
-                value={github}
-                placeholder="https://github.com/username"
-                onChange={setGithub}
-                disabled={isGitHubUser}
-                disabledNote={isGitHubUser ? 'Managed via GitHub OAuth' : undefined}
-              />
-              {githubTaken && (
-                <p className="mt-2 text-xs font-medium text-red-600 flex items-center gap-1">
-                  <AlertCircle className="h-3.5 w-3.5" />
-                  This GitHub username is already linked to another account.
-                </p>
+              <label className="mb-2 block text-sm font-semibold text-zinc-700">
+                GitHub Connection
+              </label>
+              {isGitHubConnected ? (
+                <div className="rounded-2xl border border-zinc-200 bg-zinc-50/50 p-4 transition-all">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-white shadow-sm">
+                        <GitHubIcon className="h-6 w-6" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-zinc-900">GitHub</span>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
+                            <CheckCircle2 className="h-3 w-3" />
+                            Connected
+                          </span>
+                        </div>
+                        <a
+                          href={`https://github.com/${user?.github_username}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-0.5 flex items-center gap-1 text-sm text-zinc-500 hover:text-primary-main hover:underline"
+                        >
+                          @{user?.github_username}
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </div>
+                    </div>
+
+                    {user?.email && (
+                      <button
+                        type="button"
+                        onClick={handleUnlinkGitHub}
+                        disabled={unlinking}
+                        className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-700 shadow-sm transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                      >
+                        <Unlink className="h-4 w-4" />
+                        {unlinking ? 'Disconnecting...' : 'Disconnect'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-dashed border-zinc-300 bg-zinc-50/30 p-5 transition-all hover:border-zinc-400">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-white shadow-md">
+                        <GitHubIcon className="h-6 w-6" />
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-zinc-900">Connect your GitHub Account</h4>
+                        <p className="text-sm text-zinc-500">
+                          Authenticate with GitHub to verify your identity and link your account.
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleConnectGitHub}
+                      className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-zinc-800 hover:-translate-y-0.5 active:translate-y-0"
+                    >
+                      <GitHubIcon className="h-4 w-4" />
+                      Connect GitHub
+                    </button>
+                  </div>
+                </div>
               )}
             </div>
 
@@ -391,8 +506,16 @@ export function ProfilePanel() {
         </div>
 
         {message && (
-          <p className="mt-6 text-sm text-zinc-600 font-medium bg-zinc-50 p-4 rounded-2xl border border-zinc-200">
+          <p className="mt-6 text-sm text-emerald-700 font-semibold bg-emerald-50 p-4 rounded-2xl border border-emerald-200 flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
             {message}
+          </p>
+        )}
+
+        {errorMessage && (
+          <p className="mt-6 text-sm text-red-700 font-semibold bg-red-50 p-4 rounded-2xl border border-red-200 flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            {errorMessage}
           </p>
         )}
       </SettingCard>

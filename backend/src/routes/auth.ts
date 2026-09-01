@@ -1,3 +1,4 @@
+import jwt from 'jsonwebtoken';
 import { Router, Request, Response, NextFunction } from 'express';
 import axios from 'axios';
 import bcrypt from 'bcryptjs';
@@ -54,27 +55,47 @@ interface NotificationPreferences {
 /**
  * GET /api/auth/github
  * Redirects browser to GitHub OAuth consent screen
+ * Supports ?action=link&token=... to link GitHub account to existing user
  */
-router.get('/github', (_req: Request, res: Response) => {
+router.get('/github', (req: Request, res: Response) => {
   const { clientId, callbackUrl } = getGitHubOAuthConfig();
+  const { action, token } = req.query;
+
+  let state = '';
+  if (action === 'link' && typeof token === 'string') {
+    try {
+      const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { userId: string };
+      state = `link:${decoded.userId}`;
+    } catch {
+      // Invalid token, fallback to standard auth
+    }
+  }
+
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: callbackUrl,
     scope: 'user:email public_repo',
   });
+
+  if (state) {
+    params.set('state', state);
+  }
+
   res.redirect(`https://github.com/login/oauth/authorize?${params}`);
 });
 
 /**
  * GET /api/auth/callback
- * GitHub redirects here with `code`. Exchange for access token, upsert user, return JWT.
+ * GitHub redirects here with `code`. Exchange for access token, upsert user or link account, return JWT.
  */
 router.get('/callback', async (req: Request, res: Response, next: NextFunction) => {
-  const { code } = req.query;
+  const { code, state } = req.query;
 
   if (!code || typeof code !== 'string') {
     return next(createError('Missing OAuth code', 400, 'MISSING_CODE'));
   }
+
+  const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3001';
 
   try {
     const { clientId, clientSecret, callbackUrl } = getGitHubOAuthConfig();
@@ -103,21 +124,102 @@ router.get('/callback', async (req: Request, res: Response, next: NextFunction) 
     });
     const ghUser = githubUserRes.data;
 
-    // 3. Upsert user in database
+    // 3. Handle linking to an existing account if state is link:<userId>
+    if (typeof state === 'string' && state.startsWith('link:')) {
+      const targetUserId = state.slice(5);
+
+      const targetUser = await queryOne<DbUser>('SELECT id FROM users WHERE id = $1', [targetUserId]);
+      if (targetUser) {
+        // Check if this GitHub ID is already associated with ANOTHER account
+        const existingOwner = await queryOne<{ id: string }>(
+          'SELECT id FROM users WHERE github_id = $1 AND id != $2',
+          [String(ghUser.id), targetUserId]
+        );
+
+        if (existingOwner) {
+          return res.redirect(`${frontendUrl}/settings?tab=profile&error=github_already_linked`);
+        }
+
+        // Link GitHub account to current user
+        const [updatedUser] = await query<DbUser>(
+          `UPDATE users
+           SET github_id = $1, github_username = $2, github_avatar = $3
+           WHERE id = $4
+           RETURNING id, email, github_id, github_username, github_avatar, avatar_url, display_name, bio, linkedin_url, website_url, created_at`,
+          [String(ghUser.id), ghUser.login, ghUser.avatar_url, targetUserId]
+        );
+
+        await redisSet(`gh_token:${updatedUser.id}`, accessToken, 8 * 60 * 60);
+
+        const jwtToken = generateToken({
+          userId: updatedUser.id,
+          githubUsername: updatedUser.github_username ?? undefined,
+        });
+
+        return res.redirect(`${frontendUrl}/auth/callback?token=${jwtToken}&status=github_linked`);
+      }
+    }
+
+    // 4. Default: Upsert user in database (Login / Register via GitHub)
     const user = await upsertGitHubUser(ghUser);
 
-    // 4. Store GitHub token in Redis (encrypted key, 8h TTL)
+    // Store GitHub token in Redis (encrypted key, 8h TTL)
     await redisSet(`gh_token:${user.id}`, accessToken, 8 * 60 * 60);
 
-    // 5. Issue JWT
-    const jwt = generateToken({
+    // Issue JWT
+    const jwtToken = generateToken({
       userId: user.id,
       githubUsername: user.github_username ?? undefined,
     });
 
-    // 6. Redirect frontend with token
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3001';
-    res.redirect(`${frontendUrl}/auth/callback?token=${jwt}`);
+    // Redirect frontend with token
+    res.redirect(`${frontendUrl}/auth/callback?token=${jwtToken}`);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * DELETE /api/auth/github
+ * Unlink GitHub account from the user profile.
+ * Only allowed if user has a password set.
+ */
+router.delete('/github', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const user = await queryOne<DbUser & { password_hash: string | null }>(
+      'SELECT id, password_hash FROM users WHERE id = $1',
+      [req.user!.userId]
+    );
+
+    if (!user) {
+      return next(createError('User not found', 404, 'NOT_FOUND'));
+    }
+
+    if (!user.password_hash) {
+      return next(
+        createError(
+          'Cannot disconnect GitHub account because your account was created with GitHub and has no password set.',
+          400,
+          'OAUTH_PRIMARY_AUTH'
+        )
+      );
+    }
+
+    await query(
+      'UPDATE users SET github_id = NULL, github_username = NULL, github_avatar = NULL WHERE id = $1',
+      [user.id]
+    );
+
+    await redisDel(`gh_token:${user.id}`);
+
+    const updated = await queryOne<DbUser>(
+      'SELECT id, email, github_id, github_username, github_avatar, avatar_url, display_name, bio, linkedin_url, website_url, created_at FROM users WHERE id = $1',
+      [user.id]
+    );
+
+    if (!updated) return next(createError('User not found', 404, 'NOT_FOUND'));
+
+    res.json({ success: true, user: sanitizeUser(updated) });
   } catch (err) {
     next(err);
   }
@@ -550,10 +652,6 @@ router.patch('/me', requireAuth, async (req: Request, res: Response, next: NextF
       addField('email', email ?? null);
     }
 
-    // If user registered with email (no github_id), they can enter/update github_username. If GitHub user, lock it.
-    if (!current.github_id) {
-      addField('github_username', githubUsername ?? null);
-    }
     addField('bio', bio ?? null);
     addField('linkedin_url', linkedinUrl ?? null);
     addField('website_url', websiteUrl ?? null);

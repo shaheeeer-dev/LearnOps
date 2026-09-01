@@ -12,9 +12,17 @@ function CallbackHandler() {
 
   useEffect(() => {
     const token = searchParams.get('token');
+    const status = searchParams.get('status');
+
     if (token) {
       storeToken(token);
-      refreshUser().then(() => router.replace('/dashboard'));
+      refreshUser().then(() => {
+        if (status === 'github_linked') {
+          router.replace('/settings?tab=profile&status=github_linked');
+        } else {
+          router.replace('/dashboard');
+        }
+      });
     } else {
       router.replace('/login?error=oauth_failed');
     }
