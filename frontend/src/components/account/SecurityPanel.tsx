@@ -72,10 +72,24 @@ export function SecurityPanel() {
   // Check password strength criteria
   const hasMinLength = newPassword.length >= 8;
   const hasUpperLower = /[a-z]/.test(newPassword) && /[A-Z]/.test(newPassword);
-  const hasNumberOrSymbol = /[0-9!@#$%^&*()]/.test(newPassword);
+  const hasNumberOrSymbol = /[0-9!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]/.test(newPassword);
   const passwordsMatch = newPassword.length > 0 && newPassword === confirmPassword;
 
-  const strengthScore = [hasMinLength, hasUpperLower, hasNumberOrSymbol].filter(Boolean).length;
+  const criteriaMet = [hasMinLength, hasUpperLower, hasNumberOrSymbol].filter(Boolean).length;
+
+  let strengthLabel: 'Weak' | 'Medium' | 'Strong' = 'Weak';
+  let strengthClass = 'w-1/3 bg-red-500';
+
+  if (hasMinLength && criteriaMet === 3) {
+    strengthLabel = 'Strong';
+    strengthClass = 'w-full bg-emerald-500';
+  } else if (hasMinLength || criteriaMet >= 2) {
+    strengthLabel = 'Medium';
+    strengthClass = 'w-2/3 bg-amber-500';
+  } else {
+    strengthLabel = 'Weak';
+    strengthClass = 'w-1/3 bg-red-500';
+  }
 
   // Determine if account is GitHub OAuth only
   const isGitHubAccount = Boolean(user?.github_id);
@@ -244,17 +258,11 @@ export function SecurityPanel() {
                 <div className="flex items-center gap-2">
                   <div className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-100">
                     <div
-                      className={`h-full transition-all duration-300 ${
-                        strengthScore === 1
-                          ? 'w-1/3 bg-red-500'
-                          : strengthScore === 2
-                          ? 'w-2/3 bg-amber-500'
-                          : 'w-full bg-emerald-500'
-                      }`}
+                      className={`h-full transition-all duration-300 ${strengthClass}`}
                     />
                   </div>
                   <span className="text-xs font-semibold text-zinc-500">
-                    {strengthScore === 1 ? 'Weak' : strengthScore === 2 ? 'Medium' : 'Strong'}
+                    {strengthLabel}
                   </span>
                 </div>
 
