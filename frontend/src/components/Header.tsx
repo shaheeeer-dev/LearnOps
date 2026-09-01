@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   LogIn,
   UserPlus,
+  ArrowRight,
 } from 'lucide-react';
 
 import { useAuth } from '@/contexts/auth-context';
@@ -164,11 +165,11 @@ export function Header() {
             // ── Unauthenticated ──
             <>
               <Link
-                href="/register"
+                href="/dashboard"
                 className="group inline-flex items-center gap-2 rounded-xl bg-primary-main px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary-main/20 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary-main/30"
               >
                 Get Started
-                <UserPlus className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
 
               <div

@@ -10,6 +10,7 @@ import {
   ChartNoAxesColumn,
   Puzzle,
   Monitor,
+  ArrowRight,
 } from "lucide-react";
 
 // ========== Custom scroll‑trigger hook ==========
@@ -744,6 +745,18 @@ function HeroSection() {
               </div>
             ))}
 
+          </div>
+
+          {/* Primary Call-to-Action */}
+
+          <div className="mt-10">
+            <Link
+              href="/dashboard"
+              className="group inline-flex items-center gap-3 rounded-2xl bg-primary-main px-8 py-4 text-base font-semibold text-white shadow-xl shadow-primary-main/25 transition-all hover:-translate-y-0.5 hover:bg-primary-main/90"
+            >
+              Start Learning Lessons
+              <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+            </Link>
           </div>
 
           {/* Stats */}
