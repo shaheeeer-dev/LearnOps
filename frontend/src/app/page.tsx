@@ -49,7 +49,7 @@ export default function HomePage() {
       <HeroSection />
 
       {/* ================= TECHNOLOGIES ================= */}
-<FadeUpSection>
+      <FadeUpSection>
         <section id="technologies" className="mx-auto max-w-7xl px-6 py-24">
           <div className="text-center">
             <span className="text-sm font-semibold uppercase tracking-wider text-primary-main">
@@ -174,11 +174,10 @@ export default function HomePage() {
 
                       <div
                         key={item}
-                        className={`rounded-xl px-4 py-3 text-sm ${
-                          i === 0
-                            ? "bg-primary-main text-white"
-                            : "bg-white text-zinc-700"
-                        }`}
+                        className={`rounded-xl px-4 py-3 text-sm ${i === 0
+                          ? "bg-primary-main text-white"
+                          : "bg-white text-zinc-700"
+                          }`}
                       >
                         {item}
                       </div>
@@ -402,11 +401,10 @@ export default function HomePage() {
                       </div>
 
                       <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                          course.available
-                            ? "bg-emerald-100 text-emerald-700"
-                            : "bg-orange-100 text-orange-700"
-                        }`}
+                        className={`rounded-full px-3 py-1 text-xs font-semibold ${course.available
+                          ? "bg-emerald-100 text-emerald-700"
+                          : "bg-orange-100 text-orange-700"
+                          }`}
                       >
                         {course.available ? "Available" : "Coming Soon"}
                       </span>
@@ -475,11 +473,10 @@ export default function HomePage() {
 
                     <Link
                       href="/dashboard"
-                      className={`mt-8 flex items-center justify-center rounded-xl py-4 font-semibold transition ${
-                        course.available
-                          ? "bg-primary-main text-white hover:bg-primary-main/90"
-                          : "cursor-not-allowed bg-zinc-200 text-zinc-500"
-                      }`}
+                      className={`mt-8 flex items-center justify-center rounded-xl py-4 font-semibold transition ${course.available
+                        ? "bg-primary-main text-white hover:bg-primary-main/90"
+                        : "cursor-not-allowed bg-zinc-200 text-zinc-500"
+                        }`}
                     >
                       {course.available ? "Start Learning →" : "Coming Soon"}
                     </Link>
@@ -613,8 +610,8 @@ export default function HomePage() {
             <div>
               <h4 className="text-sm font-semibold text-zinc-800">About</h4>
               <ul className="mt-4 space-y-2.5 text-sm text-zinc-600">
-                <li><Link href="#" className="hover:text-primary-main transition-colors">Our mission</Link></li>
-                <li><Link href="#" className="hover:text-primary-main transition-colors">Open source</Link></li>
+                <li><Link href="/about" className="hover:text-primary-main transition-colors">Our mission</Link></li>
+                <li><Link href="/open-source" className="hover:text-primary-main transition-colors">Open source</Link></li>
                 <li><Link href="#" className="hover:text-primary-main transition-colors">Contributing</Link></li>
               </ul>
             </div>
@@ -629,7 +626,7 @@ export default function HomePage() {
             <div>
               <h4 className="text-sm font-semibold text-zinc-800">Support</h4>
               <ul className="mt-4 space-y-2.5 text-sm text-zinc-600">
-                <li><Link href="#" className="hover:text-primary-main transition-colors">FAQ</Link></li>
+                <li><Link href="/faq" className="hover:text-primary-main transition-colors">FAQ</Link></li>
                 <li><Link href="#" className="hover:text-primary-main transition-colors">Report an issue</Link></li>
                 <li><Link href="#" className="hover:text-primary-main transition-colors">Give feedback</Link></li>
               </ul>
@@ -664,9 +661,8 @@ function FadeUpSection({ children }: { children: React.ReactNode }) {
   return (
     <div
       ref={ref}
-      className={`transition-all duration-700 ease-out ${
-        isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-      }`}
+      className={`transition-all duration-700 ease-out ${isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
+        }`}
     >
       {children}
     </div>
@@ -684,11 +680,10 @@ function HeroSection() {
     <section
       id="hero"
       ref={ref}
-      className={`relative overflow-hidden transition-all duration-700 ${
-        isInView
-          ? "opacity-100 translate-y-0"
-          : "opacity-0 translate-y-10"
-      }`}
+      className={`relative overflow-hidden transition-all duration-700 ${isInView
+        ? "opacity-100 translate-y-0"
+        : "opacity-0 translate-y-10"
+        }`}
     >
       {/* Background */}
       <div className="absolute inset-0 -z-10 overflow-hidden">

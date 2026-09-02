@@ -52,9 +52,8 @@ export function Header() {
     return (
       <Link
         href={href}
-        className={`text-sm font-medium transition-colors ${
-          active ? 'text-primary-main' : 'text-zinc-600 hover:text-zinc-900'
-        }`}
+        className={`text-sm font-medium transition-colors ${active ? 'text-primary-main' : 'text-zinc-600 hover:text-zinc-900'
+          }`}
       >
         {label}
       </Link>
@@ -67,6 +66,13 @@ export function Header() {
     { href: '#dashboard-preview', label: 'Dashboard' },
     { href: '#learning-paths', label: 'Curriculum' },
     { href: '#why-learnops', label: 'Why LearnOps' },
+  ];
+
+  const publicLinks = [
+    { href: '/', label: 'Home' },
+    { href: '/about', label: 'About' },
+    { href: '/open-source', label: 'Open Source' },
+    { href: '/faq', label: 'FAQ' },
   ];
 
   return (
@@ -87,22 +93,41 @@ export function Header() {
 
         {/* Navigation */}
         <nav className="hidden items-center gap-8 lg:flex">
-          {pathname === '/'
-            ? sectionLinks.map((item) => (
-                <a
+          {pathname === '/' ? (
+            sectionLinks.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                className="text-sm font-medium text-zinc-600 transition hover:text-zinc-900"
+              >
+                {item.label}
+              </a>
+            ))
+          ) : user ? (
+            <>
+              {navLink('/dashboard', 'Lessons')}
+              {navLink('/progress', 'Progress')}
+            </>
+          ) : (
+            publicLinks.map((item) => {
+              const active =
+                pathname === item.href ||
+                (item.href !== '/' && pathname.startsWith(item.href + '/'));
+
+              return (
+                <Link
                   key={item.label}
                   href={item.href}
-                  className="text-sm font-medium text-zinc-600 transition hover:text-zinc-900"
+                  className={`text-sm font-medium transition-colors ${active
+                      ? 'text-primary-main'
+                      : 'text-zinc-600 hover:text-zinc-900'
+                    }`}
                 >
                   {item.label}
-                </a>
-              ))
-            : user && (
-                <>
-                  {navLink('/dashboard', 'Lessons')}
-                  {navLink('/progress', 'Progress')}
-                </>
-              )}
+                </Link>
+              );
+            })
+          )}
         </nav>
 
         {/* Right Side */}
