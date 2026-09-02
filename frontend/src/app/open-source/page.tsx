@@ -481,7 +481,7 @@ export default function OpenSourcePage() {
                                     </div>
 
                                     <h2 className="mt-5 text-2xl font-bold text-zinc-900 sm:text-3xl">
-                                        What's being built?
+                                        What&apos;s being built?
                                     </h2>
 
                                     <p className="mt-3 text-base leading-7 text-zinc-600">

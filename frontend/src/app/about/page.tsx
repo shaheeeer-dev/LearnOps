@@ -179,7 +179,7 @@ export default function AboutPage() {
                                     <h2 className="mt-5 text-3xl font-bold leading-tight tracking-tight text-zinc-900 sm:text-4xl md:text-5xl">
                                         DevOps knowledge is everywhere.
                                         <span className="mt-1 block bg-gradient-to-r from-primary-main to-purple-500 bg-clip-text text-transparent sm:mt-0">
-                                            Practical experience isn't.
+                                            Practical experience isn&apos;t.
                                         </span>
                                     </h2>
 
@@ -192,13 +192,13 @@ export default function AboutPage() {
 
                                         <p>
                                             The result is often the same: you understand what a
-                                            command does, but you haven't had enough opportunities
+                                            command does, but you haven&apos;t had enough opportunities
                                             to actually use it.
                                         </p>
 
                                         <p>
                                             Setting up practice environments can also be difficult,
-                                            especially when you're just starting out.
+                                            especially when you&apos;re just starting out.
                                         </p>
                                     </div>
                                 </div>

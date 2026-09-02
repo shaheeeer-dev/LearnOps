@@ -210,7 +210,7 @@ export default function FAQPage() {
                         <h1 className="mt-5 text-4xl font-black leading-[1.08] tracking-tight text-zinc-900 sm:text-5xl md:text-6xl lg:text-7xl">
                             Questions?
                             <span className="mt-1 block bg-gradient-to-r from-primary-main via-blue-600 to-purple-500 bg-clip-text text-transparent">
-                                We've got answers.
+                                We&apos;ve got answers.
                             </span>
                         </h1>
 
@@ -303,7 +303,7 @@ export default function FAQPage() {
                                 </h2>
 
                                 <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-zinc-400 sm:text-base sm:leading-7">
-                                    If you couldn't find what you were looking
+                                    If you couldn&apos;t find what you were looking
                                     for, get in touch or let us know what needs
                                     to be explained better.
                                 </p>
