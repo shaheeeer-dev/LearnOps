@@ -11,10 +11,18 @@ import {
   Cloud,
   Workflow,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 
 import { motion } from 'framer-motion';
 
-const roadmap = [
+type RoadmapItem = {
+  title: string;
+  status: string;
+  active: boolean;
+  icon: LucideIcon;
+};
+
+const roadmap: RoadmapItem[] = [
   {
     title: 'Linux Fundamentals',
     status: 'Current Course',
@@ -133,7 +141,6 @@ export function Roadmap() {
                       <TimelineCard
                         item={item}
                         Icon={Icon}
-                        isLeft={true}
                       />
                     )}
                   </div>
@@ -141,11 +148,10 @@ export function Roadmap() {
                   {/* CENTER DOT */}
                   <div className="relative z-20 flex flex-col items-center">
                     <div
-                      className={`flex h-12 w-12 items-center justify-center rounded-full border-4 ${
-                        item.active
+                      className={`flex h-12 w-12 items-center justify-center rounded-full border-4 ${item.active
                           ? 'border-primary-main bg-primary-main text-white shadow-lg shadow-primary-main/30'
                           : 'border-primary-main bg-white text-primary-main'
-                      }`}
+                        }`}
                     >
                       <Icon className="h-5 w-5" />
                     </div>
@@ -157,7 +163,6 @@ export function Roadmap() {
                       <TimelineCard
                         item={item}
                         Icon={Icon}
-                        isLeft={false}
                       />
                     )}
                   </div>
@@ -199,11 +204,10 @@ export function Roadmap() {
                   {/* Dot on the left */}
                   <div className="relative z-10 flex flex-col items-center">
                     <div
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-4 ${
-                        item.active
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-4 ${item.active
                           ? 'border-primary-main bg-primary-main text-white shadow-lg shadow-primary-main/30'
                           : 'border-primary-main bg-white text-primary-main'
-                      }`}
+                        }`}
                     >
                       <Icon className="h-4 w-4" />
                     </div>
@@ -212,26 +216,23 @@ export function Roadmap() {
                   {/* Card on the right */}
                   <div className="flex-1">
                     <div
-                      className={`w-full rounded-3xl border p-5 transition-all duration-300 ${
-                        item.active
+                      className={`w-full rounded-3xl border p-5 transition-all duration-300 ${item.active
                           ? 'border-primary-main bg-gradient-to-br from-primary-main to-violet-600 text-white shadow-xl shadow-primary-main/20'
                           : 'border-zinc-200 bg-white hover:border-primary-main/30'
-                      }`}
+                        }`}
                     >
                       <div className="flex items-start justify-between">
                         <div
-                          className={`rounded-2xl p-2 ${
-                            item.active
+                          className={`rounded-2xl p-2 ${item.active
                               ? 'bg-white/15'
                               : 'bg-primary-main/10'
-                          }`}
+                            }`}
                         >
                           <Icon
-                            className={`h-5 w-5 ${
-                              item.active
+                            className={`h-5 w-5 ${item.active
                                 ? 'text-white'
                                 : 'text-primary-main'
-                            }`}
+                              }`}
                           />
                         </div>
                         {item.active && (
@@ -241,20 +242,18 @@ export function Roadmap() {
                         )}
                       </div>
                       <h3
-                        className={`mt-4 text-xl font-bold ${
-                          item.active
+                        className={`mt-4 text-xl font-bold ${item.active
                             ? 'text-white'
                             : 'text-zinc-900'
-                        }`}
+                          }`}
                       >
                         {item.title}
                       </h3>
                       <p
-                        className={`mt-1 text-sm ${
-                          item.active
+                        className={`mt-1 text-sm ${item.active
                             ? 'text-white/80'
                             : 'text-zinc-500'
-                        }`}
+                          }`}
                       >
                         {item.status}
                       </p>
@@ -274,34 +273,29 @@ export function Roadmap() {
 function TimelineCard({
   item,
   Icon,
-  isLeft,
 }: {
-  item: any;
-  Icon: any;
-  isLeft: boolean;
+  item: RoadmapItem;
+  Icon: LucideIcon;
 }) {
   return (
     <div
-      className={`group w-full max-w-sm rounded-3xl border p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${
-        item.active
+      className={`group w-full max-w-sm rounded-3xl border p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${item.active
           ? 'border-primary-main bg-gradient-to-br from-primary-main to-violet-600 text-white shadow-xl shadow-primary-main/20'
           : 'border-zinc-200 bg-white hover:border-primary-main/30'
-      }`}
+        }`}
     >
       <div className="flex items-start justify-between">
         <div
-          className={`rounded-2xl p-3 transition-transform duration-300 group-hover:rotate-6 ${
-            item.active
+          className={`rounded-2xl p-3 transition-transform duration-300 group-hover:rotate-6 ${item.active
               ? 'bg-white/15'
               : 'bg-primary-main/10'
-          }`}
+            }`}
         >
           <Icon
-            className={`h-6 w-6 ${
-              item.active
+            className={`h-6 w-6 ${item.active
                 ? 'text-white'
                 : 'text-primary-main'
-            }`}
+              }`}
           />
         </div>
         {item.active && (
@@ -311,20 +305,18 @@ function TimelineCard({
         )}
       </div>
       <h3
-        className={`mt-6 text-2xl font-bold ${
-          item.active
+        className={`mt-6 text-2xl font-bold ${item.active
             ? 'text-white'
             : 'text-zinc-900 group-hover:text-primary-main'
-        }`}
+          }`}
       >
         {item.title}
       </h3>
       <p
-        className={`mt-2 text-sm ${
-          item.active
+        className={`mt-2 text-sm ${item.active
             ? 'text-white/80'
             : 'text-zinc-500'
-        }`}
+          }`}
       >
         {item.status}
       </p>
