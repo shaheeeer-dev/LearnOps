@@ -160,7 +160,7 @@ export default function ProgressPage() {
       <div className="min-h-screen bg-gradient-to-br from-zinc-50 via-white to-zinc-100">
         <Sidebar />
 
-        <main className="ml-20 min-h-screen px-8 py-10 lg:px-12">
+        <main className="ml-0 min-h-screen px-4 py-20 sm:px-6 sm:py-10 md:ml-20 md:px-8 lg:px-12">
           <motion.div variants={container} initial="hidden" animate="show">
             {/* ================= HEADER ================= */}
             <motion.div

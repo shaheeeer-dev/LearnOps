@@ -61,7 +61,7 @@ function AccountPageContent() {
 
         <Sidebar />
 
-        <main className="ml-20 min-h-screen px-10 py-10">
+        <main className="ml-0 min-h-screen px-4 py-20 sm:px-6 sm:py-10 md:ml-20 md:px-10">
 
           {/* ================================================= */}
           {/* Header */}
@@ -139,15 +139,15 @@ function AccountPageContent() {
 
                     <Icon
                       className={`relative z-10 h-5 w-5 ${activeTab === tab.id
-                          ? 'text-white'
-                          : 'text-zinc-500'
+                        ? 'text-white'
+                        : 'text-zinc-500'
                         }`}
                     />
 
                     <span
                       className={`relative z-10 ${activeTab === tab.id
-                          ? 'text-white'
-                          : 'text-zinc-700'
+                        ? 'text-white'
+                        : 'text-zinc-700'
                         }`}
                     >
                       {tab.label}

@@ -14,7 +14,7 @@ export default function AchievementsPage() {
 
         <Sidebar />
 
-        <main className="ml-20 min-h-screen px-10 py-10">
+        <main className="ml-0 min-h-screen px-4 py-20 sm:px-6 sm:py-10 md:ml-20 md:px-10">
 
           {/* ================= Hero ================= */}
 
@@ -32,7 +32,7 @@ export default function AchievementsPage() {
 
                 <div>
 
-                  <h1 className="text-4xl font-bold tracking-tight text-zinc-900">
+                  <h1 className="text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">
                     Achievements are coming soon.
                   </h1>
 
@@ -48,45 +48,45 @@ export default function AchievementsPage() {
             </div>
 
           </section>
-        {/* ================= Coming Soon ================= */}
+          {/* ================= Coming Soon ================= */}
 
-<section className="mt-8 overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900 text-white shadow-sm">
+          <section className="mt-8 overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900 text-white shadow-sm">
 
-  <div className="relative">
+            <div className="relative">
 
-    <div className="absolute inset-0 bg-gradient-to-br from-primary-main/10 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-br from-primary-main/10 via-transparent to-transparent" />
 
-    <div className="relative flex flex-col items-center px-10 py-20 text-center">
+              <div className="relative flex flex-col items-center px-10 py-20 text-center">
 
-      <div className="flex h-24 w-24 items-center justify-center rounded-full bg-white/10">
+                <div className="flex h-24 w-24 items-center justify-center rounded-full bg-white/10">
 
-        <Rocket className="h-11 w-11" />
+                  <Rocket className="h-11 w-11" />
 
-      </div>
+                </div>
 
-      <h2 className="mt-8 text-3xl font-bold">
-        We&apos;re building something exciting.
-      </h2>
+                <h2 className="mt-8 text-3xl font-bold">
+                  We&apos;re building something exciting.
+                </h2>
 
-      <p className="mt-4 max-w-2xl leading-7 text-zinc-400">
-        Earn achievements by completing lessons, solving labs,
-        scoring high in quizzes, maintaining learning streaks,
-        and reaching important milestones throughout your DevOps journey.
-      </p>
+                <p className="mt-4 max-w-2xl leading-7 text-zinc-400">
+                  Earn achievements by completing lessons, solving labs,
+                  scoring high in quizzes, maintaining learning streaks,
+                  and reaching important milestones throughout your DevOps journey.
+                </p>
 
-      <div className="mt-10 rounded-2xl border border-white/10 bg-white/5 px-6 py-4 backdrop-blur-sm">
+                <div className="mt-10 rounded-2xl border border-white/10 bg-white/5 px-6 py-4 backdrop-blur-sm">
 
-        <p className="font-medium text-primary-main">
-          Available in a future LearnOps update.
-        </p>
+                  <p className="font-medium text-primary-main">
+                    Available in a future LearnOps update.
+                  </p>
 
-      </div>
+                </div>
 
-    </div>
+              </div>
 
-  </div>
+            </div>
 
-</section>
+          </section>
 
         </main>
 
