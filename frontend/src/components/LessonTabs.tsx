@@ -25,8 +25,8 @@ export function LessonTabs({
   onChange,
 }: LessonTabsProps) {
   return (
-    <nav className="mt-8 border-b border-zinc-200">
-      <div className="flex gap-8">
+    <nav className="mt-8 overflow-x-auto border-b border-zinc-200">
+      <div className="flex min-w-max gap-6 sm:gap-8">
         {tabs.map((tab) => {
           const isInteractiveTab = tab.id !== 'learn';
           const isTabLocked = (locked || isGuest) && isInteractiveTab;
@@ -36,11 +36,10 @@ export function LessonTabs({
             <button
               key={tab.id}
               onClick={() => onChange(tab.id)}
-              className={`relative flex items-center gap-1.5 pb-4 text-sm font-semibold transition-all duration-200 ${
-                active
+              className={`relative flex items-center gap-1.5 pb-4 text-sm font-semibold transition-all duration-200 ${active
                   ? 'text-primary-main'
                   : 'text-zinc-500 hover:text-zinc-900'
-              }`}
+                }`}
             >
               <span>{tab.label}</span>
               {isTabLocked && (

@@ -12,6 +12,8 @@ import {
   LogIn,
   UserPlus,
   ArrowRight,
+  Menu,
+  X,
 } from 'lucide-react';
 
 import { useAuth } from '@/contexts/auth-context';
@@ -21,6 +23,7 @@ export function Header() {
   const pathname = usePathname();
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const closeTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const displayName =
@@ -75,9 +78,15 @@ export function Header() {
     { href: '/faq', label: 'FAQ' },
   ];
 
+  const mobileLinks = pathname === '/'
+    ? sectionLinks
+    : user
+      ? [{ href: '/dashboard', label: 'Lessons' }, { href: '/progress', label: 'Progress' }]
+      : publicLinks;
+
   return (
     <header className="sticky top-0 z-50 border-b border-zinc-200 bg-white/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-3">
           <Image
@@ -119,8 +128,8 @@ export function Header() {
                   key={item.label}
                   href={item.href}
                   className={`text-sm font-medium transition-colors ${active
-                      ? 'text-primary-main'
-                      : 'text-zinc-600 hover:text-zinc-900'
+                    ? 'text-primary-main'
+                    : 'text-zinc-600 hover:text-zinc-900'
                     }`}
                 >
                   {item.label}
@@ -131,7 +140,7 @@ export function Header() {
         </nav>
 
         {/* Right Side */}
-        <div className="flex items-center gap-3">
+        <div className="hidden items-center gap-3 sm:flex">
           {loading ? (
             <span className="text-sm text-zinc-500">Loading…</span>
           ) : user ? (
@@ -232,7 +241,50 @@ export function Header() {
             </>
           )}
         </div>
+
+        <button
+          type="button"
+          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={mobileMenuOpen}
+          onClick={() => setMobileMenuOpen((open) => !open)}
+          className="flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-200 text-zinc-700 sm:hidden"
+        >
+          {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
       </div>
+
+      {mobileMenuOpen && (
+        <div className="border-t border-zinc-200 bg-white px-4 py-4 shadow-lg sm:hidden">
+          <nav className="flex flex-col gap-1">
+            {mobileLinks.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-lg px-3 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-100"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+          <div className="mt-3 border-t border-zinc-100 pt-3">
+            {user ? (
+              <button
+                onClick={() => { logout(); setMobileMenuOpen(false); }}
+                className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+              >
+                <LogOut className="h-4 w-4" />
+                Log out
+              </button>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <Link href="/login" onClick={() => setMobileMenuOpen(false)} className="rounded-lg border border-zinc-200 px-3 py-3 text-center text-sm font-medium text-zinc-700">Sign In</Link>
+                <Link href="/register" onClick={() => setMobileMenuOpen(false)} className="rounded-lg bg-primary-main px-3 py-3 text-center text-sm font-semibold text-white">Register</Link>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </header>
   );
 }

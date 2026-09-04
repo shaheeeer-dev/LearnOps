@@ -27,39 +27,39 @@ export function LessonHeader({
     activeTab === 'quiz'
       ? lesson.xp?.quiz ?? 30
       : activeTab === 'lab'
-      ? lesson.xp?.lab ?? 50
-      : activeTab === 'scenarios'
-      ? lesson.xp?.scenario ?? 100
-      : lesson.xp?.total ?? 180;
+        ? lesson.xp?.lab ?? 50
+        : activeTab === 'scenarios'
+          ? lesson.xp?.scenario ?? 100
+          : lesson.xp?.total ?? 180;
 
   const hero =
     activeTab === 'lab'
       ? {
-          badge: 'Interactive DevOps Lab',
-          title: 'Practice inside a real Linux container.',
-          description:
-            'Every lesson launches an isolated Ubuntu environment where you complete real engineering tasks instead of solving fake coding exercises.',
-        }
+        badge: 'Interactive DevOps Lab',
+        title: 'Practice inside a real Linux container.',
+        description:
+          'Every lesson launches an isolated Ubuntu environment where you complete real engineering tasks instead of solving fake coding exercises.',
+      }
       : activeTab === 'scenarios'
-      ? {
+        ? {
           badge: 'Real Engineering Experience',
           title: 'Think like a DevOps Engineer.',
           description:
             'Every lesson includes interview preparation, production incidents and enterprise-style challenge labs designed to simulate real engineering work.',
         }
-      : activeTab === 'quiz'
-      ? {
-          badge: 'Knowledge Assessment',
-          title: lesson.title,
-          description:
-            'Test your understanding through carefully designed questions that reinforce important DevOps concepts.',
-        }
-      : {
-          badge: lesson.topic,
-          title: lesson.title,
-          description:
-            'Learn through interactive explanations, hands-on labs, quizzes and real DevOps scenarios.',
-        };
+        : activeTab === 'quiz'
+          ? {
+            badge: 'Knowledge Assessment',
+            title: lesson.title,
+            description:
+              'Test your understanding through carefully designed questions that reinforce important DevOps concepts.',
+          }
+          : {
+            badge: lesson.topic,
+            title: lesson.title,
+            description:
+              'Learn through interactive explanations, hands-on labs, quizzes and real DevOps scenarios.',
+          };
 
   const stats = [
     {
@@ -86,11 +86,11 @@ export function LessonHeader({
 
       <div className="absolute inset-0 bg-gradient-to-br from-primary-main/10 via-primary-main/[0.03] to-transparent" />
 
-      <div className="relative px-8 py-8">
+      <div className="relative px-5 py-6 sm:px-8 sm:py-8">
 
         {/* ================= Hero ================= */}
 
-        <div className="flex items-start justify-between gap-8">
+        <div className="flex items-start justify-between gap-4 sm:gap-8">
 
           {/* Fixed height keeps every tab exactly the same height */}
 
@@ -100,7 +100,7 @@ export function LessonHeader({
               {hero.badge}
             </p>
 
-            <h1 className="mt-4 text-4xl font-bold tracking-tight text-zinc-900">
+            <h1 className="mt-4 text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">
               {hero.title}
             </h1>
 
@@ -129,7 +129,7 @@ export function LessonHeader({
         {/* ================= Lesson Details ================= */}
 
         <div className="mt-6 flex flex-wrap gap-3">
-                    {stats.map((stat) => {
+          {stats.map((stat) => {
             const Icon = stat.icon;
 
             return (

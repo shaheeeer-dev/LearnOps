@@ -119,14 +119,14 @@ export function LessonSidebar({
 
           <aside
             className="
-              absolute right-6 top-6 bottom-6
-              w-[410px] overflow-y-auto
+              absolute right-3 top-3 bottom-3
+              w-[calc(100vw-1.5rem)] max-w-[410px] overflow-y-auto
               rounded-[34px]
               border border-white/30
               bg-white/15
               backdrop-blur-[35px] backdrop-saturate-200
               shadow-[0_20px_80px_rgba(0,0,0,0.18)]
-              p-7
+              p-5 sm:p-7
             "
           >
             {/* Header */}
@@ -142,7 +142,7 @@ export function LessonSidebar({
               >
                 <ChevronRight className="h-5 w-5 text-black" />
               </button>
-              
+
             </div>
 
             {/* ─── Next Lesson Prerequisites ─── */}
