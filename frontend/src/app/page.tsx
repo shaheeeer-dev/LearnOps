@@ -380,7 +380,7 @@ export default function HomePage() {
                             <h4 className="text-sm font-semibold text-white">Learning</h4>
                             <ul className="mt-4 space-y-2.5 text-sm text-zinc-400">
                                 <li><Link href="/dashboard" className="hover:text-primary-main transition-colors">All lessons</Link></li>
-                                <li><Link href="#" className="hover:text-primary-main transition-colors">Learning paths</Link></li>
+                                <li><Link href="/dashboard#learning-journey" className="hover:text-primary-main transition-colors">Learning paths</Link></li>
                                 <li><Link href="#" className="hover:text-primary-main transition-colors">Quizzes</Link></li>
                             </ul>
                         </div>

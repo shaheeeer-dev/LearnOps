@@ -5,14 +5,18 @@ import {
   SquareTerminal,
   Globe,
   GitBranch,
+  Server,
   Container,
-  Boxes,
-  Blocks,
-  Cloud,
   Workflow,
+  Cloud,
+  Blocks,
+  Boxes,
+  BarChart3,
+  ShieldCheck,
+  Settings,
+  Rocket,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-
 import { motion } from 'framer-motion';
 
 type RoadmapItem = {
@@ -20,6 +24,8 @@ type RoadmapItem = {
   status: string;
   active: boolean;
   icon: LucideIcon;
+  description: string;
+  topics: string[];
 };
 
 const roadmap: RoadmapItem[] = [
@@ -28,142 +34,355 @@ const roadmap: RoadmapItem[] = [
     status: 'Current Course',
     active: true,
     icon: Terminal,
+    description:
+      'Build a strong foundation in Linux systems, administration, and troubleshooting.',
+    topics: [
+      'Filesystem',
+      'Permissions',
+      'Users & Groups',
+      'Processes',
+      'Services',
+      'SSH',
+      'Logs',
+      'Storage',
+    ],
   },
   {
     title: 'Shell Scripting',
     status: 'Coming Soon',
     active: false,
     icon: SquareTerminal,
+    description:
+      'Automate repetitive tasks and system operations using Bash scripting.',
+    topics: [
+      'Bash',
+      'Variables',
+      'Conditions',
+      'Loops',
+      'Functions',
+      'Pipes',
+      'awk',
+      'sed',
+    ],
   },
   {
-    title: 'Networking',
+    title: 'Networking Fundamentals',
     status: 'Coming Soon',
     active: false,
     icon: Globe,
+    description:
+      'Understand how systems communicate across networks and the internet.',
+    topics: [
+      'TCP/IP',
+      'OSI',
+      'IP Addressing',
+      'DNS',
+      'HTTP',
+      'TCP/UDP',
+      'Routing',
+      'Firewalls',
+    ],
   },
   {
-    title: 'Git',
+    title: 'Git & GitHub',
     status: 'Coming Soon',
     active: false,
     icon: GitBranch,
+    description:
+      'Learn modern version control and collaborative software development workflows.',
+    topics: [
+      'Git',
+      'Branches',
+      'Merge',
+      'Rebase',
+      'Conflicts',
+      'Pull Requests',
+      'Issues',
+      'Workflows',
+    ],
   },
   {
-    title: 'Docker',
+    title: 'Web Servers & Nginx',
+    status: 'Coming Soon',
+    active: false,
+    icon: Server,
+    description:
+      'Deploy applications behind production-ready web servers and reverse proxies.',
+    topics: [
+      'Nginx',
+      'Reverse Proxy',
+      'Load Balancing',
+      'SSL/TLS',
+      'HTTP',
+      'Domains',
+      'Caching',
+    ],
+  },
+  {
+    title: 'Docker & Containers',
     status: 'Coming Soon',
     active: false,
     icon: Container,
+    description:
+      'Package, run, network, and manage applications using containers.',
+    topics: [
+      'Images',
+      'Containers',
+      'Dockerfile',
+      'Volumes',
+      'Networks',
+      'Compose',
+      'Registries',
+      'Security',
+    ],
+  },
+  {
+    title: 'CI/CD',
+    status: 'Coming Soon',
+    active: false,
+    icon: Workflow,
+    description:
+      'Build automated pipelines that test, build, and deploy software reliably.',
+    topics: [
+      'GitHub Actions',
+      'Jenkins',
+      'Pipelines',
+      'Testing',
+      'Artifacts',
+      'Secrets',
+      'Deployments',
+      'Rollbacks',
+    ],
+  },
+  {
+    title: 'Cloud Fundamentals',
+    status: 'Coming Soon',
+    active: false,
+    icon: Cloud,
+    description:
+      'Understand the core concepts behind modern cloud infrastructure.',
+    topics: [
+      'IaaS',
+      'PaaS',
+      'Regions',
+      'Compute',
+      'Storage',
+      'Databases',
+      'IAM',
+      'Networking',
+    ],
+  },
+  {
+    title: 'AWS & Cloud Infrastructure',
+    status: 'Coming Soon',
+    active: false,
+    icon: Cloud,
+    description:
+      'Work with real cloud infrastructure and deploy scalable applications on AWS.',
+    topics: [
+      'EC2',
+      'VPC',
+      'S3',
+      'RDS',
+      'IAM',
+      'Route 53',
+      'Load Balancer',
+      'CloudWatch',
+    ],
+  },
+  {
+    title: 'Infrastructure as Code',
+    status: 'Coming Soon',
+    active: false,
+    icon: Blocks,
+    description:
+      'Provision and manage infrastructure using version-controlled code.',
+    topics: [
+      'Terraform',
+      'Providers',
+      'Resources',
+      'Variables',
+      'Outputs',
+      'State',
+      'Modules',
+      'Remote State',
+    ],
   },
   {
     title: 'Kubernetes',
     status: 'Coming Soon',
     active: false,
     icon: Boxes,
+    description:
+      'Orchestrate containers and operate applications at scale.',
+    topics: [
+      'Pods',
+      'Deployments',
+      'Services',
+      'Ingress',
+      'ConfigMaps',
+      'Secrets',
+      'Volumes',
+      'Helm',
+    ],
   },
   {
-    title: 'Terraform',
+    title: 'Configuration Management',
     status: 'Coming Soon',
     active: false,
-    icon: Blocks,
+    icon: Settings,
+    description:
+      'Automate server configuration and application provisioning.',
+    topics: [
+      'Ansible',
+      'Inventory',
+      'Playbooks',
+      'Roles',
+      'Variables',
+      'Idempotency',
+      'Provisioning',
+    ],
   },
   {
-    title: 'AWS',
+    title: 'Observability',
     status: 'Coming Soon',
     active: false,
-    icon: Cloud,
+    icon: BarChart3,
+    description:
+      'Monitor systems, understand failures, and build reliable infrastructure.',
+    topics: [
+      'Logging',
+      'Metrics',
+      'Monitoring',
+      'Alerting',
+      'Prometheus',
+      'Grafana',
+      'Health Checks',
+      'Tracing',
+    ],
   },
   {
-    title: 'CI / CD',
+    title: 'DevSecOps',
     status: 'Coming Soon',
     active: false,
-    icon: Workflow,
+    icon: ShieldCheck,
+    description:
+      'Integrate security throughout development, infrastructure, and deployment.',
+    topics: [
+      'IAM',
+      'Secrets',
+      'TLS',
+      'SAST',
+      'DAST',
+      'Dependency Scanning',
+      'Containers',
+      'Vulnerabilities',
+    ],
+  },
+  {
+    title: 'Production & Reliability',
+    status: 'Coming Soon',
+    active: false,
+    icon: Rocket,
+    description:
+      'Learn the practices required to operate reliable production systems.',
+    topics: [
+      'High Availability',
+      'Backups',
+      'Disaster Recovery',
+      'Autoscaling',
+      'Blue/Green',
+      'Canary',
+      'Zero Downtime',
+      'Cost Optimization',
+    ],
+  },
+  {
+    title: 'Real-World DevOps Projects',
+    status: 'Coming Soon',
+    active: false,
+    icon: Rocket,
+    description:
+      'Put everything together through realistic end-to-end DevOps projects.',
+    topics: [
+      'CI/CD',
+      'Docker',
+      'AWS',
+      'Terraform',
+      'Kubernetes',
+      'Monitoring',
+      'Security',
+      'Production',
+    ],
   },
 ];
 
-export function Roadmap() {
+export default function Roadmap() {
   return (
-    <section className="mt-14 px-4 sm:px-6">
-      {/* Header */}
-      <div className="text-center">
-        <span className="rounded-full bg-primary-main/10 px-4 py-2 text-sm font-medium text-primary-main">
-          Learning Journey
-        </span>
-        <h2 className="mt-5 text-4xl font-bold text-zinc-900">
-          DevOps Engineer Roadmap
-        </h2>
-        <p className="mx-auto mt-4 max-w-2xl text-zinc-600">
-          Follow the recommended learning path from Linux fundamentals
-          to cloud infrastructure and modern DevOps practices.
-        </p>
-      </div>
+    <section className="relative overflow-hidden py-20 sm:py-24">
+      {/* Background glow */}
+      <div className="pointer-events-none absolute left-1/2 top-20 h-72 w-72 -translate-x-1/2 rounded-full bg-primary-main/10 blur-3xl" />
 
-      {/* Timeline */}
-      <div className="relative mx-auto mt-20 max-w-6xl">
-        {/* Desktop & Tablet: Center Line (hidden on mobile) */}
-        <motion.div
-          initial={{ scaleY: 0 }}
-          whileInView={{ scaleY: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1.2 }}
-          style={{ transformOrigin: 'top' }}
-          className="absolute left-1/2 top-0 hidden h-full w-[3px] -translate-x-1/2 rounded-full bg-primary-main/20 md:block"
-        />
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+        {/* Header */}
+        <div className="mx-auto mb-16 max-w-3xl text-center">
+          <span className="mb-4 inline-flex rounded-full border border-primary-main/20 bg-primary-main/10 px-4 py-1.5 text-sm font-medium text-primary-main">
+            Learning Journey
+          </span>
 
-        {/* Desktop Layout (alternating left/right) */}
-        <div className="hidden md:block">
-          <div className="space-y-16">
+          <h2 className="text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl md:text-5xl">
+            Your Path to{' '}
+            <span className="bg-gradient-to-r from-primary-main via-blue-600 to-purple-500 bg-clip-text text-transparent">
+              DevOps
+            </span>
+          </h2>
+
+          <p className="mt-5 text-base leading-7 text-zinc-600 sm:text-lg">
+            A structured path from Linux fundamentals to building,
+            deploying, securing, and operating production systems.
+          </p>
+        </div>
+
+        {/* Desktop Timeline */}
+        <div className="relative hidden md:block">
+          {/* Center line */}
+          <div className="absolute left-1/2 top-0 h-full w-[3px] -translate-x-1/2 bg-primary-main/20" />
+
+          <div className="space-y-12">
             {roadmap.map((item, index) => {
               const Icon = item.icon;
-              const left = index % 2 === 0;
+              const isLeft = index % 2 === 0;
 
               return (
                 <motion.div
                   key={item.title}
-                  initial={{
-                    opacity: 0,
-                    x: left ? -80 : 80,
-                    y: 40,
-                  }}
-                  whileInView={{
-                    opacity: 1,
-                    x: 0,
-                    y: 0,
-                  }}
-                  viewport={{ once: true, amount: 0.3 }}
-                  transition={{
-                    duration: 0.6,
-                    delay: index * 0.08,
-                  }}
-                  className="relative grid grid-cols-[1fr_auto_1fr] items-center"
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: false, amount: 0.2 }}
+                  transition={{ duration: 0.5, delay: index * 0.03 }}
+                  className="grid grid-cols-[1fr_auto_1fr] items-center"
                 >
-                  {/* LEFT CARD */}
-                  <div className="flex justify-end pr-10">
-                    {left && (
-                      <TimelineCard
-                        item={item}
-                        Icon={Icon}
-                      />
+                  {/* Left */}
+                  <div className={isLeft ? 'flex justify-end pr-10' : ''}>
+                    {isLeft && (
+                      <RoadmapCard item={item} Icon={Icon} align="right" />
                     )}
                   </div>
 
-                  {/* CENTER DOT */}
-                  <div className="relative z-20 flex flex-col items-center">
-                    <div
-                      className={`flex h-12 w-12 items-center justify-center rounded-full border-4 ${item.active
-                          ? 'border-primary-main bg-primary-main text-white shadow-lg shadow-primary-main/30'
-                          : 'border-primary-main bg-white text-primary-main'
-                        }`}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </div>
+                  {/* Center node */}
+                  <div
+                    className={`relative z-10 flex h-12 w-12 items-center justify-center rounded-full border-4 ${item.active
+                        ? 'border-primary-main bg-primary-main text-white shadow-lg shadow-primary-main/30'
+                        : 'border-primary-main bg-white text-primary-main'
+                      }`}
+                  >
+                    <Icon size={20} strokeWidth={2} />
                   </div>
 
-                  {/* RIGHT CARD */}
-                  <div className="flex justify-start pl-10">
-                    {!left && (
-                      <TimelineCard
-                        item={item}
-                        Icon={Icon}
-                      />
+                  {/* Right */}
+                  <div className={!isLeft ? 'flex justify-start pl-10' : ''}>
+                    {!isLeft && (
+                      <RoadmapCard item={item} Icon={Icon} align="left" />
                     )}
                   </div>
                 </motion.div>
@@ -172,93 +391,36 @@ export function Roadmap() {
           </div>
         </div>
 
-        {/* Mobile Layout (dot left, card right) */}
-        <div className="block md:hidden">
-          {/* Vertical line on the left */}
-          <div className="absolute left-4 top-0 h-full w-[3px] rounded-full bg-primary-main/20" />
+        {/* Mobile Timeline */}
+        <div className="relative md:hidden">
+          {/* Left vertical line */}
+          <div className="absolute left-4 top-0 h-full w-[3px] bg-primary-main/20" />
 
-          <div className="space-y-12">
+          <div className="space-y-8">
             {roadmap.map((item, index) => {
               const Icon = item.icon;
 
               return (
                 <motion.div
                   key={item.title}
-                  initial={{
-                    opacity: 0,
-                    x: -30,
-                    y: 20,
-                  }}
-                  whileInView={{
-                    opacity: 1,
-                    x: 0,
-                    y: 0,
-                  }}
-                  viewport={{ once: true, amount: 0.3 }}
-                  transition={{
-                    duration: 0.5,
-                    delay: index * 0.06,
-                  }}
-                  className="flex items-start gap-4 pl-2"
+                  initial={{ opacity: 0, x: -30, y: 20 }}
+                  whileInView={{ opacity: 1, x: 0, y: 0 }}
+                  viewport={{ once: false, amount: 0.2 }}
+                  transition={{ duration: 0.5, delay: index * 0.03 }}
+                  className="relative flex items-start gap-4 pl-2"
                 >
-                  {/* Dot on the left */}
-                  <div className="relative z-10 flex flex-col items-center">
-                    <div
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-4 ${item.active
-                          ? 'border-primary-main bg-primary-main text-white shadow-lg shadow-primary-main/30'
-                          : 'border-primary-main bg-white text-primary-main'
-                        }`}
-                    >
-                      <Icon className="h-4 w-4" />
-                    </div>
+                  {/* Node */}
+                  <div
+                    className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-4 ${item.active
+                        ? 'border-primary-main bg-primary-main text-white shadow-lg shadow-primary-main/30'
+                        : 'border-primary-main bg-white text-primary-main'
+                      }`}
+                  >
+                    <Icon size={17} strokeWidth={2} />
                   </div>
 
-                  {/* Card on the right */}
-                  <div className="flex-1">
-                    <div
-                      className={`w-full rounded-3xl border p-5 transition-all duration-300 ${item.active
-                          ? 'border-primary-main bg-gradient-to-br from-primary-main to-violet-600 text-white shadow-xl shadow-primary-main/20'
-                          : 'border-zinc-200 bg-white hover:border-primary-main/30'
-                        }`}
-                    >
-                      <div className="flex items-start justify-between">
-                        <div
-                          className={`rounded-2xl p-2 ${item.active
-                              ? 'bg-white/15'
-                              : 'bg-primary-main/10'
-                            }`}
-                        >
-                          <Icon
-                            className={`h-5 w-5 ${item.active
-                                ? 'text-white'
-                                : 'text-primary-main'
-                              }`}
-                          />
-                        </div>
-                        {item.active && (
-                          <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
-                            Current
-                          </span>
-                        )}
-                      </div>
-                      <h3
-                        className={`mt-4 text-xl font-bold ${item.active
-                            ? 'text-white'
-                            : 'text-zinc-900'
-                          }`}
-                      >
-                        {item.title}
-                      </h3>
-                      <p
-                        className={`mt-1 text-sm ${item.active
-                            ? 'text-white/80'
-                            : 'text-zinc-500'
-                          }`}
-                      >
-                        {item.status}
-                      </p>
-                    </div>
-                  </div>
+                  {/* Card */}
+                  <RoadmapCard item={item} Icon={Icon} align="left" />
                 </motion.div>
               );
             })}
@@ -269,57 +431,73 @@ export function Roadmap() {
   );
 }
 
-// ========== Reusable Card for Desktop ==========
-function TimelineCard({
+function RoadmapCard({
   item,
   Icon,
+  align,
 }: {
   item: RoadmapItem;
   Icon: LucideIcon;
+  align: 'left' | 'right';
 }) {
   return (
     <div
-      className={`group w-full max-w-sm rounded-3xl border p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${item.active
-          ? 'border-primary-main bg-gradient-to-br from-primary-main to-violet-600 text-white shadow-xl shadow-primary-main/20'
-          : 'border-zinc-200 bg-white hover:border-primary-main/30'
-        }`}
+      className={`w-full max-w-sm rounded-3xl border p-7 transition-all duration-300 ${item.active
+          ? 'border-transparent bg-gradient-to-br from-primary-main to-violet-600 text-white shadow-xl shadow-primary-main/20'
+          : 'border-zinc-200 bg-white text-zinc-900 shadow-sm hover:-translate-y-1 hover:border-primary-main/30 hover:shadow-xl hover:shadow-primary-main/10'
+        } ${align === 'right' ? 'text-right' : 'text-left'}`}
     >
-      <div className="flex items-start justify-between">
+      <div
+        className={`mb-4 flex items-center gap-3 ${align === 'right' ? 'justify-end' : 'justify-start'
+          }`}
+      >
         <div
-          className={`rounded-2xl p-3 transition-transform duration-300 group-hover:rotate-6 ${item.active
-              ? 'bg-white/15'
-              : 'bg-primary-main/10'
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.active
+              ? 'bg-white/15 text-white'
+              : 'bg-primary-main/10 text-primary-main'
             }`}
         >
-          <Icon
-            className={`h-6 w-6 ${item.active
-                ? 'text-white'
-                : 'text-primary-main'
-              }`}
-          />
+          <Icon size={20} />
         </div>
-        {item.active && (
-          <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
-            Current
-          </span>
-        )}
+
+        <span
+          className={`text-xs font-semibold uppercase tracking-wider ${item.active ? 'text-white/80' : 'text-primary-main'
+            }`}
+        >
+          {item.status}
+        </span>
       </div>
+
       <h3
-        className={`mt-6 text-2xl font-bold ${item.active
-            ? 'text-white'
-            : 'text-zinc-900 group-hover:text-primary-main'
+        className={`text-xl font-bold ${item.active ? 'text-white' : 'text-zinc-900'
           }`}
       >
         {item.title}
       </h3>
+
       <p
-        className={`mt-2 text-sm ${item.active
-            ? 'text-white/80'
-            : 'text-zinc-500'
+        className={`mt-3 text-sm leading-6 ${item.active ? 'text-white/80' : 'text-zinc-600'
           }`}
       >
-        {item.status}
+        {item.description}
       </p>
+
+      <div
+        className={`mt-5 flex flex-wrap gap-2 ${align === 'right' ? 'justify-end' : 'justify-start'
+          }`}
+      >
+        {item.topics.map((topic) => (
+          <span
+            key={topic}
+            className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${item.active
+                ? 'bg-white/15 text-white'
+                : 'bg-zinc-100 text-zinc-600'
+              }`}
+          >
+            {topic}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

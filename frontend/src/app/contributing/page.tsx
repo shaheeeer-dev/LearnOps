@@ -635,7 +635,7 @@ export default function ContributingPage() {
                                     </h2>
 
                                     <p className="mt-3 text-base leading-7 text-zinc-600">
-                                        A good contribution isn't just one that
+                                        A good contribution isn&apos;t just one that
                                         works. It should also be understandable,
                                         maintainable, and useful to learners.
                                     </p>
@@ -683,7 +683,7 @@ export default function ContributingPage() {
                                     </h2>
 
                                     <p className="mt-3 text-base leading-7 text-zinc-600">
-                                        You don't need to build a major feature
+                                        You don&apos;t need to build a major feature
                                         to make a useful contribution. Smaller
                                         improvements are often the best way to
                                         understand a project.

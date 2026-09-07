@@ -7,7 +7,7 @@ import Image from 'next/image';
 import { Sidebar } from '@/components/Sidebar';
 import { fetchCourses } from '@/lib/api';
 import type { CourseSummary } from '@/lib/types';
-import { Roadmap } from '@/components/Roadmap';
+import Roadmap from '@/components/Roadmap';
 
 import {
   ArrowRight,
@@ -271,7 +271,9 @@ export default function DashboardPage() {
 
         </section>
         {/* ================= Roadmap ================= */}
-        <Roadmap />
+        <section id="learning-journey" className="scroll-mt-24">
+          <Roadmap />
+        </section>
       </main>
     </div>
   );
