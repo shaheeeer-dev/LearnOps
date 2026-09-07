@@ -75,7 +75,7 @@ export function Header() {
     { href: '/', label: 'Home' },
     { href: '/about', label: 'About' },
     { href: '/open-source', label: 'Open Source' },
-    { href: '/faq', label: 'FAQ' },
+    { href: '/contributing', label: 'Contribute' },
   ];
 
   const mobileLinks = pathname === '/'

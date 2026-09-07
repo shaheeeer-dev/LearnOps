@@ -373,7 +373,7 @@ export default function HomePage() {
                             <ul className="mt-4 space-y-2.5 text-sm text-zinc-400">
                                 <li><Link href="/about" className="hover:text-primary-main transition-colors">Our mission</Link></li>
                                 <li><Link href="/open-source" className="hover:text-primary-main transition-colors">Open source</Link></li>
-                                <li><Link href="#" className="hover:text-primary-main transition-colors">Contributing</Link></li>
+                                <li><Link href="/contributing" className="hover:text-primary-main transition-colors">Contributing</Link></li>
                             </ul>
                         </div>
                         <div>
