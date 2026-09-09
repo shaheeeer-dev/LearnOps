@@ -388,7 +388,7 @@ export default function HomePage() {
                             <h4 className="text-sm font-semibold text-white">Support</h4>
                             <ul className="mt-4 space-y-2.5 text-sm text-zinc-400">
                                 <li><Link href="/faq" className="hover:text-primary-main transition-colors">FAQ</Link></li>
-                                <li><Link href="#" className="hover:text-primary-main transition-colors">Report an issue</Link></li>
+                                <li><Link href="https://github.com/shaheeeer-dev/LearnOps/issues" className="hover:text-primary-main transition-colors">Report an issue</Link></li>
                                 <li><Link href="#" className="hover:text-primary-main transition-colors">Give feedback</Link></li>
                             </ul>
                         </div>

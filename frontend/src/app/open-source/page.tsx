@@ -574,7 +574,7 @@ export default function OpenSourcePage() {
                                 </p>
 
                                 <Link
-                                    href="https://github.com/shaheeeer-dev/LearnOps"
+                                    href="/contributing"
                                     className="group mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary-main px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-primary-main/20 transition-all hover:-translate-y-0.5 hover:bg-primary-main/90 sm:w-auto"
                                 >
                                     Learn How to Contribute
