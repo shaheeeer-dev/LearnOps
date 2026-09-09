@@ -2,14 +2,29 @@
 
 import Link from 'next/link';
 import {
+    ArrowRight,
+    Bug,
     Mail,
     MessageSquare,
-    Bug,
-    Lightbulb,
-    ArrowRight,
-    ExternalLink,
+    Send,
+    Users,
 } from 'lucide-react';
 import { Header } from '@/components/Header';
+
+function Linkedin({ className = 'h-4 w-4' }: { className?: string }) {
+    return (
+        <svg
+            className={className}
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+        >
+            <path
+                d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.476-.9 1.637-1.85 3.37-1.85 3.604 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM7.119 20.452H3.554V9h3.565v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
+            />
+        </svg>
+    );
+}
 
 function Github({ className = 'h-4 w-4' }: { className?: string }) {
     return (
@@ -28,193 +43,155 @@ function Github({ className = 'h-4 w-4' }: { className?: string }) {
     );
 }
 
-function Linkedin({ className = 'h-4 w-4' }: { className?: string }) {
-    return (
-        <svg
-            className={className}
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-        >
-            <path
-                d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.476-.9 1.637-1.85 3.37-1.85 3.604 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM7.119 20.452H3.554V9h3.565v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
-            />
-        </svg>
-    );
-}
-
-const contactOptions = [
-    {
-        icon: Bug,
-        title: 'Report an Issue',
-        description:
-            'Found a bug or something that is not working correctly? Open an issue on GitHub.',
-        action: 'Open GitHub Issues',
-        href: 'https://github.com/shaheeeer-dev/LearnOps/issues',
-    },
-    {
-        icon: Lightbulb,
-        title: 'Give Feedback',
-        description:
-            'Have an idea for a lesson, lab, feature, or improvement? We would love to hear it.',
-        action: 'Share your idea',
-        href: 'https://github.com/shaheeeer-dev/LearnOps/issues',
-    },
-    {
-        icon: MessageSquare,
-        title: 'Community',
-        description:
-            'Want to contribute to LearnOps or help improve the learning experience?',
-        action: 'Start contributing',
-        href: '/contributing',
-    },
-];
-
 export default function ContactPage() {
     return (
-        <div className="min-h-screen bg-white text-zinc-800">
+        <main className="min-h-screen bg-white text-zinc-800">
             <Header />
 
             {/* Hero */}
-            <section className="relative overflow-hidden">
-                <div className="absolute inset-0 -z-10 overflow-hidden">
-                    <div className="absolute left-1/2 top-20 h-[450px] w-[450px] -translate-x-1/2 rounded-full bg-primary-main/10 blur-[140px]" />
-                    <div className="absolute left-10 top-60 h-72 w-72 rounded-full bg-blue-500/5 blur-3xl" />
-                    <div className="absolute right-10 top-32 h-80 w-80 rounded-full bg-purple-500/5 blur-3xl" />
-
-                    <div
-                        className="absolute inset-0 opacity-[0.03]"
-                        style={{
-                            backgroundImage:
-                                'linear-gradient(to right,#000 1px,transparent 1px),linear-gradient(to bottom,#000 1px,transparent 1px)',
-                            backgroundSize: '50px 50px',
-                        }}
-                    />
+            <section className="relative overflow-hidden border-b border-zinc-200 bg-white">
+                <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                    <div className="absolute -left-32 -top-32 h-72 w-72 rounded-full bg-primary-main/10 blur-3xl" />
+                    <div className="absolute -right-32 top-20 h-80 w-80 rounded-full bg-blue-500/10 blur-3xl" />
+                    <div className="absolute bottom-0 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-purple-500/10 blur-3xl" />
                 </div>
 
-                <div className="mx-auto max-w-5xl px-6 pb-16 pt-16 sm:pb-20 sm:pt-24">
-                    <div className="text-center">
-                        <span className="inline-flex items-center gap-2 rounded-full border border-primary-main/20 bg-primary-main/10 px-4 py-2 text-sm font-medium text-primary-main">
-                            <Mail className="h-4 w-4" />
-                            We&apos;d Love to Hear From You
-                        </span>
+                <div
+                    className="absolute inset-0 opacity-[0.035]"
+                    style={{
+                        backgroundImage:
+                            'linear-gradient(#6F41EC 1px, transparent 1px), linear-gradient(90deg, #6F41EC 1px, transparent 1px)',
+                        backgroundSize: '40px 40px',
+                    }}
+                />
 
-                        <h1 className="mt-6 text-4xl font-black text-zinc-900 sm:text-5xl lg:text-6xl">
-                            Get in{' '}
-                            <span className="bg-gradient-to-r from-primary-main via-blue-600 to-purple-500 bg-clip-text text-transparent">
-                                Touch
-                            </span>
+                <div className="relative mx-auto max-w-6xl px-6 py-20 sm:px-8 sm:py-24 lg:px-12">
+                    <div className="max-w-3xl">
+                        <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary-main/20 bg-primary-main/10 px-4 py-2 text-sm font-medium text-primary-main">
+                            <MessageSquare className="h-4 w-4" />
+                            Contact
+                        </div>
+
+                        <h1 className="text-4xl font-bold tracking-tight text-zinc-900 sm:text-5xl">
+                            Let&apos;s build LearnOps together.
                         </h1>
 
-                        <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-zinc-600">
+                        <p className="mt-6 max-w-2xl text-lg leading-8 text-zinc-600">
                             Have a question, found a bug, or have an idea that could make
-                            LearnOps better? Reach out.
+                            LearnOps better? We&apos;d love to hear from you.
                         </p>
                     </div>
                 </div>
             </section>
 
-            {/* Main */}
-            <main className="mx-auto max-w-7xl px-6 pb-24">
-                <div className="grid gap-8 lg:grid-cols-[1fr_1.15fr]">
-                    {/* Contact information */}
-                    <div>
-                        <span className="text-sm font-semibold uppercase tracking-wider text-primary-main">
-                            Contact LearnOps
-                        </span>
+            {/* Contact Options */}
+            <section className="mx-auto max-w-6xl px-6 py-16 sm:px-8 lg:px-12">
+                <div className="grid gap-6 md:grid-cols-3">
+                    {/* Email */}
+                    <a
+                        href="mailto:hello@learnops.dev"
+                        className="group rounded-3xl border border-zinc-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-primary-main/30 hover:shadow-xl hover:shadow-primary-main/10"
+                    >
+                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-main/10 text-primary-main">
+                            <Mail className="h-6 w-6" />
+                        </div>
 
-                        <h2 className="mt-3 text-3xl font-bold text-zinc-900 sm:text-4xl">
-                            Let&apos;s build better learning experiences.
-                        </h2>
+                        <h2 className="mt-6 text-xl font-bold text-zinc-900">Email</h2>
 
-                        <p className="mt-5 max-w-xl leading-7 text-zinc-600">
-                            LearnOps is being built as an open learning platform. Feedback
-                            from learners and contributors helps shape what we build next.
+                        <p className="mt-2 text-sm leading-6 text-zinc-500">
+                            For general questions, privacy concerns, or anything else.
                         </p>
 
-                        <div className="mt-8 space-y-4">
-                            <a
-                                href="mailto:hello@learnops.dev"
-                                className="group flex items-center gap-4 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-all hover:-translate-y-1 hover:border-primary-main/30 hover:shadow-lg hover:shadow-primary-main/10"
-                            >
-                                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-main/10">
-                                    <Mail className="h-6 w-6 text-primary-main" />
-                                </div>
-
-                                <div className="min-w-0">
-                                    <p className="text-sm text-zinc-500">Email</p>
-                                    <p className="mt-1 font-semibold text-zinc-900">
-                                        hello@learnops.dev
-                                    </p>
-                                </div>
-
-                                <ArrowRight className="ml-auto h-5 w-5 text-zinc-400 transition-transform group-hover:translate-x-1 group-hover:text-primary-main" />
-                            </a>
-
-                            <a
-                                href="https://github.com/shaheeeer-dev/LearnOps"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="group flex items-center gap-4 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-all hover:-translate-y-1 hover:border-primary-main/30 hover:shadow-lg hover:shadow-primary-main/10"
-                            >
-                                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-900 text-white">
-                                    <Github className="h-6 w-6" />
-                                </div>
-
-                                <div className="min-w-0">
-                                    <p className="text-sm text-zinc-500">GitHub</p>
-                                    <p className="mt-1 font-semibold text-zinc-900">
-                                        LearnOps Repository
-                                    </p>
-                                </div>
-
-                                <ExternalLink className="ml-auto h-5 w-5 text-zinc-400 transition-colors group-hover:text-primary-main" />
-                            </a>
-
-                            <a
-                                href="https://www.linkedin.com/in/shaheer-dev/"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="group flex items-center gap-4 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-all hover:-translate-y-1 hover:border-primary-main/30 hover:shadow-lg hover:shadow-primary-main/10"
-                            >
-                                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-main/10">
-                                    <Linkedin className="h-6 w-6 text-primary-main" />
-                                </div>
-
-                                <div className="min-w-0">
-                                    <p className="text-sm text-zinc-500">LinkedIn</p>
-                                    <p className="mt-1 font-semibold text-zinc-900">
-                                        Connect with the creator
-                                    </p>
-                                </div>
-
-                                <ExternalLink className="ml-auto h-5 w-5 text-zinc-400 transition-colors group-hover:text-primary-main" />
-                            </a>
+                        <div className="mt-5 flex items-center gap-2 text-sm font-semibold text-primary-main">
+                            hello@learnops.dev
+                            <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
                         </div>
-                    </div>
+                    </a>
 
-                    {/* Contact form */}
-                    <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl shadow-zinc-200/50 sm:p-8">
+                    {/* GitHub */}
+                    <a
+                        href="https://github.com/shaheeeer-dev/LearnOps"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group rounded-3xl border border-zinc-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-primary-main/30 hover:shadow-xl hover:shadow-primary-main/10"
+                    >
+                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-main/10 text-primary-main">
+                            <Github className="h-6 w-6" />
+                        </div>
+
+                        <h2 className="mt-6 text-xl font-bold text-zinc-900">GitHub</h2>
+
+                        <p className="mt-2 text-sm leading-6 text-zinc-500">
+                            Report bugs, suggest improvements, or contribute to the project.
+                        </p>
+
+                        <div className="mt-5 flex items-center gap-2 text-sm font-semibold text-primary-main">
+                            View repository
+                            <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                        </div>
+                    </a>
+
+                    {/* LinkedIn */}
+                    <a
+                        href="https://www.linkedin.com/in/shaheer-dev/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group rounded-3xl border border-zinc-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-primary-main/30 hover:shadow-xl hover:shadow-primary-main/10"
+                    >
+                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-main/10 text-primary-main">
+                            <Linkedin className="h-6 w-6" />
+                        </div>
+
+                        <h2 className="mt-6 text-xl font-bold text-zinc-900">
+                            LinkedIn
+                        </h2>
+
+                        <p className="mt-2 text-sm leading-6 text-zinc-500">
+                            Connect with the person behind LearnOps and follow the project.
+                        </p>
+
+                        <div className="mt-5 flex items-center gap-2 text-sm font-semibold text-primary-main">
+                            Connect
+                            <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+            {/* Contact Form */}
+            <section className="bg-zinc-50/50">
+                <div className="mx-auto max-w-6xl px-6 py-16 sm:px-8 lg:px-12">
+                    <div className="grid gap-12 lg:grid-cols-[1fr_1.2fr]">
                         <div>
-                            <span className="inline-flex rounded-full border border-primary-main/20 bg-primary-main/10 px-3 py-1 text-xs font-semibold text-primary-main">
-                                Send a message
-                            </span>
+                            <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-main/10 text-primary-main">
+                                <Send className="h-6 w-6" />
+                            </div>
 
-                            <h2 className="mt-4 text-2xl font-bold text-zinc-900">
-                                How can we help?
+                            <h2 className="text-3xl font-bold text-zinc-900">
+                                Send us a message
                             </h2>
 
-                            <p className="mt-2 text-sm leading-6 text-zinc-500">
-                                Fill out the form and we&apos;ll get back to you.
+                            <p className="mt-4 leading-7 text-zinc-600">
+                                Whether you&apos;re learning with LearnOps, contributing to
+                                the project, or simply have an idea, your feedback helps shape
+                                the platform.
                             </p>
+
+                            <div className="mt-8 rounded-2xl border border-primary-main/20 bg-primary-main/5 p-5">
+                                <p className="text-sm leading-6 text-zinc-600">
+                                    The contact form is currently a frontend interface. For the
+                                    fastest response, use the email address or GitHub repository
+                                    above.
+                                </p>
+                            </div>
                         </div>
 
-                        <form className="mt-8 space-y-5">
-                            <div className="grid gap-5 sm:grid-cols-2">
+                        <form className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
+                            <div className="grid gap-6 sm:grid-cols-2">
                                 <div>
                                     <label
                                         htmlFor="name"
-                                        className="text-sm font-medium text-zinc-700"
+                                        className="mb-2 block text-sm font-semibold text-zinc-900"
                                     >
                                         Name
                                     </label>
@@ -224,14 +201,14 @@ export default function ContactPage() {
                                         name="name"
                                         type="text"
                                         placeholder="Your name"
-                                        className="mt-2 w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-primary-main focus:ring-4 focus:ring-primary-main/10"
+                                        className="w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-primary-main focus:ring-2 focus:ring-primary-main/10"
                                     />
                                 </div>
 
                                 <div>
                                     <label
                                         htmlFor="email"
-                                        className="text-sm font-medium text-zinc-700"
+                                        className="mb-2 block text-sm font-semibold text-zinc-900"
                                     >
                                         Email
                                     </label>
@@ -241,15 +218,15 @@ export default function ContactPage() {
                                         name="email"
                                         type="email"
                                         placeholder="you@example.com"
-                                        className="mt-2 w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-primary-main focus:ring-4 focus:ring-primary-main/10"
+                                        className="w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-primary-main focus:ring-2 focus:ring-primary-main/10"
                                     />
                                 </div>
                             </div>
 
-                            <div>
+                            <div className="mt-6">
                                 <label
                                     htmlFor="subject"
-                                    className="text-sm font-medium text-zinc-700"
+                                    className="mb-2 block text-sm font-semibold text-zinc-900"
                                 >
                                     Subject
                                 </label>
@@ -258,23 +235,24 @@ export default function ContactPage() {
                                     id="subject"
                                     name="subject"
                                     defaultValue=""
-                                    className="mt-2 w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-primary-main focus:ring-4 focus:ring-primary-main/10"
+                                    className="w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-primary-main focus:ring-2 focus:ring-primary-main/10"
                                 >
                                     <option value="" disabled>
-                                        Select a topic
+                                        Select a subject
                                     </option>
                                     <option value="general">General Question</option>
                                     <option value="bug">Report a Bug</option>
-                                    <option value="feedback">Feedback</option>
+                                    <option value="feedback">Give Feedback</option>
                                     <option value="contribution">Contribution</option>
+                                    <option value="privacy">Privacy</option>
                                     <option value="other">Other</option>
                                 </select>
                             </div>
 
-                            <div>
+                            <div className="mt-6">
                                 <label
                                     htmlFor="message"
-                                    className="text-sm font-medium text-zinc-700"
+                                    className="mb-2 block text-sm font-semibold text-zinc-900"
                                 >
                                     Message
                                 </label>
@@ -284,182 +262,193 @@ export default function ContactPage() {
                                     name="message"
                                     rows={6}
                                     placeholder="Tell us what you have in mind..."
-                                    className="mt-2 w-full resize-none rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-primary-main focus:ring-4 focus:ring-primary-main/10"
+                                    className="w-full resize-none rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-primary-main focus:ring-2 focus:ring-primary-main/10"
                                 />
                             </div>
 
                             <button
-                                type="submit"
-                                className="group flex w-full items-center justify-center gap-2 rounded-xl bg-primary-main px-6 py-3.5 font-semibold text-white shadow-lg shadow-primary-main/20 transition-all hover:-translate-y-0.5 hover:bg-primary-main/90"
+                                type="button"
+                                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary-main px-5 py-3 font-semibold text-white shadow-lg shadow-primary-main/20 transition hover:-translate-y-0.5 hover:bg-primary-main/90"
                             >
                                 Send Message
-                                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                                <ArrowRight className="h-4 w-4" />
                             </button>
-
-                            <p className="text-center text-xs leading-5 text-zinc-400">
-                                This form is currently a frontend interface. You can also
-                                contact us directly through email or GitHub.
-                            </p>
                         </form>
                     </div>
                 </div>
+            </section>
 
-                {/* Other ways */}
-                <section className="mt-20">
-                    <div className="text-center">
-                        <span className="text-sm font-semibold uppercase tracking-wider text-primary-main">
-                            Other ways to help
-                        </span>
+            {/* Other Ways */}
+            <section className="mx-auto max-w-6xl px-6 py-16 sm:px-8 lg:px-12">
+                <div className="mb-10">
+                    <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary-main/20 bg-primary-main/10 px-4 py-2 text-sm font-medium text-primary-main">
+                        <Users className="h-4 w-4" />
+                        Get involved
+                    </div>
 
-                        <h2 className="mt-3 text-3xl font-bold text-zinc-900 sm:text-4xl">
-                            Choose what fits you.
-                        </h2>
+                    <h2 className="text-3xl font-bold text-zinc-900">
+                        Other ways to help
+                    </h2>
 
-                        <p className="mx-auto mt-4 max-w-2xl text-zinc-600">
-                            Whether you found a bug or simply have an idea, every useful
-                            contribution helps LearnOps improve.
+                    <p className="mt-3 max-w-2xl text-zinc-600">
+                        You don&apos;t always need to send a message. There are several
+                        ways you can help improve LearnOps.
+                    </p>
+                </div>
+
+                <div className="grid gap-6 md:grid-cols-3">
+                    <a
+                        href="https://github.com/shaheeeer-dev/LearnOps/issues"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group rounded-3xl border border-zinc-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-primary-main/30 hover:shadow-xl hover:shadow-primary-main/10"
+                    >
+                        <Bug className="h-6 w-6 text-primary-main" />
+
+                        <h3 className="mt-5 text-lg font-bold text-zinc-900">
+                            Report an Issue
+                        </h3>
+
+                        <p className="mt-2 text-sm leading-6 text-zinc-500">
+                            Found something broken? Open an issue and help us improve it.
                         </p>
-                    </div>
 
-                    <div className="mt-10 grid gap-6 md:grid-cols-3">
-                        {contactOptions.map((option) => {
-                            const Icon = option.icon;
+                        <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary-main">
+                            Open GitHub Issues
+                            <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                        </span>
+                    </a>
 
-                            const isExternal = option.href.startsWith('http');
+                    <a
+                        href="https://github.com/shaheeeer-dev/LearnOps/issues"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group rounded-3xl border border-zinc-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-primary-main/30 hover:shadow-xl hover:shadow-primary-main/10"
+                    >
+                        <MessageSquare className="h-6 w-6 text-primary-main" />
 
-                            return (
-                                <div
-                                    key={option.title}
-                                    className="group rounded-3xl border border-zinc-200 bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:border-primary-main/30 hover:shadow-2xl hover:shadow-primary-main/10"
+                        <h3 className="mt-5 text-lg font-bold text-zinc-900">
+                            Give Feedback
+                        </h3>
+
+                        <p className="mt-2 text-sm leading-6 text-zinc-500">
+                            Share an idea, improvement, or suggestion for the platform.
+                        </p>
+
+                        <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary-main">
+                            Share Feedback
+                            <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                        </span>
+                    </a>
+
+                    <Link
+                        href="/contributing"
+                        className="group rounded-3xl border border-zinc-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-primary-main/30 hover:shadow-xl hover:shadow-primary-main/10"
+                    >
+                        <Users className="h-6 w-6 text-primary-main" />
+
+                        <h3 className="mt-5 text-lg font-bold text-zinc-900">
+                            Contribute
+                        </h3>
+
+                        <p className="mt-2 text-sm leading-6 text-zinc-500">
+                            Help build LearnOps and make DevOps learning better for everyone.
+                        </p>
+
+                        <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary-main">
+                            Start Contributing
+                            <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                        </span>
+                    </Link>
+                </div>
+            </section>
+
+            {/* Footer */}
+            <footer className="border-t border-zinc-200 bg-zinc-50/50">
+                <div className="mx-auto max-w-6xl px-6 py-12 sm:px-8 lg:px-12">
+                    <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+                        <div>
+                            <div className="text-xl font-bold text-zinc-900">LearnOps</div>
+
+                            <p className="mt-3 max-w-xs text-sm leading-6 text-zinc-500">
+                                Learn DevOps by understanding concepts and practicing them in
+                                real environments.
+                            </p>
+                        </div>
+
+                        <div>
+                            <h3 className="font-semibold text-zinc-900">Learning</h3>
+
+                            <div className="mt-4 space-y-3 text-sm text-zinc-500">
+                                <Link
+                                    href="/dashboard"
+                                    className="block transition hover:text-primary-main"
                                 >
-                                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-main/10 transition group-hover:bg-primary-main">
-                                        <Icon className="h-7 w-7 text-primary-main transition-colors group-hover:text-white" />
-                                    </div>
+                                    Learning Journey
+                                </Link>
 
-                                    <h3 className="mt-6 text-xl font-bold text-zinc-900">
-                                        {option.title}
-                                    </h3>
+                                <Link
+                                    href="/faq"
+                                    className="block transition hover:text-primary-main"
+                                >
+                                    FAQ
+                                </Link>
+                            </div>
+                        </div>
 
-                                    <p className="mt-3 leading-7 text-zinc-600">
-                                        {option.description}
-                                    </p>
+                        <div>
+                            <h3 className="font-semibold text-zinc-900">Support</h3>
 
-                                    {isExternal ? (
-                                        <a
-                                            href={option.href}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="group/link mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary-main"
-                                        >
-                                            {option.action}
-                                            <ExternalLink className="h-4 w-4 transition-transform group-hover/link:translate-x-1" />
-                                        </a>
-                                    ) : (
-                                        <Link
-                                            href={option.href}
-                                            className="group/link mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary-main"
-                                        >
-                                            {option.action}
-                                            <ArrowRight className="h-4 w-4 transition-transform group-hover/link:translate-x-1" />
-                                        </Link>
-                                    )}
-                                </div>
-                            );
-                        })}
+                            <div className="mt-4 space-y-3 text-sm text-zinc-500">
+                                <Link
+                                    href="/contributing"
+                                    className="block transition hover:text-primary-main"
+                                >
+                                    Contributing
+                                </Link>
+
+                                <Link
+                                    href="/feedback"
+                                    className="block transition hover:text-primary-main"
+                                >
+                                    Give Feedback
+                                </Link>
+
+                                <Link
+                                    href="/contact"
+                                    className="block transition hover:text-primary-main"
+                                >
+                                    Contact
+                                </Link>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 className="font-semibold text-zinc-900">Legal</h3>
+
+                            <div className="mt-4 space-y-3 text-sm text-zinc-500">
+                                <Link
+                                    href="/privacy"
+                                    className="block transition hover:text-primary-main"
+                                >
+                                    Privacy
+                                </Link>
+
+                                <Link
+                                    href="/terms"
+                                    className="block transition hover:text-primary-main"
+                                >
+                                    Terms
+                                </Link>
+                            </div>
+                        </div>
                     </div>
-                </section>
-            </main>
 
-            <Footer />
-        </div>
-    );
-}
-
-function Footer() {
-    return (
-        <footer className="border-t border-zinc-800 bg-zinc-900 pb-6 pt-12 text-zinc-300">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6">
-                <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-                    <FooterColumn
-                        title="About"
-                        links={[
-                            ['Our mission', '/about'],
-                            ['Open source', '/open-source'],
-                            ['Contributing', '/contributing'],
-                        ]}
-                    />
-
-                    <FooterColumn
-                        title="Learning"
-                        links={[
-                            ['All lessons', '/dashboard'],
-                            ['Learning paths', '/dashboard#learning-journey'],
-                            ['Quizzes', '/dashboard'],
-                        ]}
-                    />
-
-                    <FooterColumn
-                        title="Support"
-                        links={[
-                            ['FAQ', '/faq'],
-                            ['Report an issue', 'https://github.com/shaheeeer-dev/LearnOps/issues'],
-                            ['Contact', '/contact'],
-                        ]}
-                    />
-
-                    <FooterColumn
-                        title="Stay connected"
-                        links={[
-                            ['Creator', 'https://shaheer-dev.netlify.app/'],
-                            ['LinkedIn', 'https://www.linkedin.com/in/shaheer-dev/'],
-                            ['GitHub', 'https://github.com/shaheeeer-dev'],
-                        ]}
-                    />
-                </div>
-
-                <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-zinc-700 pt-8 text-sm text-zinc-500 sm:flex-row">
-                    <p>© {new Date().getFullYear()} LearnOps. All rights reserved.</p>
-
-                    <div className="flex gap-6">
-                        <Link href="/privacy" className="transition-colors hover:text-primary-main">
-                            Privacy
-                        </Link>
-                        <Link href="/terms" className="transition-colors hover:text-primary-main">
-                            Terms
-                        </Link>
-                        <Link href="/contact" className="transition-colors hover:text-primary-main">
-                            Contact
-                        </Link>
+                    <div className="mt-12 border-t border-zinc-200 pt-6 text-sm text-zinc-500">
+                        © 2026 LearnOps. Built for practical DevOps learning.
                     </div>
                 </div>
-            </div>
-        </footer>
-    );
-}
-
-function FooterColumn({
-    title,
-    links,
-}: {
-    title: string;
-    links: [string, string][];
-}) {
-    return (
-        <div>
-            <h4 className="text-sm font-semibold text-white">{title}</h4>
-
-            <ul className="mt-4 space-y-2.5 text-sm text-zinc-400">
-                {links.map(([label, href]) => (
-                    <li key={label}>
-                        <Link
-                            href={href}
-                            className="transition-colors hover:text-primary-main"
-                        >
-                            {label}
-                        </Link>
-                    </li>
-                ))}
-            </ul>
-        </div>
+            </footer>
+        </main>
     );
 }

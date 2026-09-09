@@ -406,7 +406,7 @@ export default function HomePage() {
                         <div className="flex gap-6">
                             <Link href="/privacy" className="hover:text-primary-main transition-colors">Privacy</Link>
                             <Link href="/terms" className="hover:text-primary-main transition-colors">Terms</Link>
-                            <Link href="/contributing" className="hover:text-primary-main transition-colors">Contact</Link>
+                            <Link href="/contact" className="hover:text-primary-main transition-colors">Contact</Link>
                         </div>
                     </div>
                 </div>

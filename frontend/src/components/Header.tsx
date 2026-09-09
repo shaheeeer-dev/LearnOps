@@ -32,12 +32,13 @@ export function Header() {
     user?.email ||
     'User';
 
-  // ── Dropdown handlers with delay ──
+  // Dropdown handlers with delay
   const openMenu = useCallback(() => {
     if (closeTimerRef.current) {
       clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
+
     setMenuOpen(true);
   }, []);
 
@@ -47,15 +48,18 @@ export function Header() {
     }, 200);
   }, []);
 
-  // ── Helper for nav links ──
+  // Helper for nav links
   const navLink = (href: string, label: string) => {
     const active =
       pathname === href ||
       (href !== '#' && pathname.startsWith(href + '/'));
+
     return (
       <Link
         href={href}
-        className={`text-sm font-medium transition-colors ${active ? 'text-primary-main' : 'text-zinc-600 hover:text-zinc-900'
+        className={`text-sm font-medium transition-colors ${active
+            ? 'text-primary-main'
+            : 'text-zinc-600 hover:text-zinc-900'
           }`}
       >
         {label}
@@ -63,6 +67,7 @@ export function Header() {
     );
   };
 
+  // Landing page section navigation
   const sectionLinks = [
     { href: '#', label: 'Home' },
     { href: '#technologies', label: 'Technologies' },
@@ -71,18 +76,23 @@ export function Header() {
     { href: '#why-learnops', label: 'Why LearnOps' },
   ];
 
+  // Public pages
   const publicLinks = [
     { href: '/', label: 'Home' },
     { href: '/about', label: 'About' },
     { href: '/open-source', label: 'Open Source' },
-    { href: '/contributing', label: 'Contribute' },
+    { href: '/faq', label: 'FAQ' },
   ];
 
-  const mobileLinks = pathname === '/'
-    ? sectionLinks
-    : user
-      ? [{ href: '/dashboard', label: 'Lessons' }, { href: '/progress', label: 'Progress' }]
-      : publicLinks;
+  const mobileLinks =
+    pathname === '/'
+      ? sectionLinks
+      : user
+        ? [
+          { href: '/dashboard', label: 'Lessons' },
+          { href: '/progress', label: 'Progress' },
+        ]
+        : publicLinks;
 
   return (
     <header className="sticky top-0 z-50 border-b border-zinc-200 bg-white/80 backdrop-blur-md">
@@ -97,7 +107,10 @@ export function Header() {
             priority
             className="rounded-lg"
           />
-          <span className="text-lg font-bold text-zinc-900">LearnOps</span>
+
+          <span className="text-lg font-bold text-zinc-900">
+            LearnOps
+          </span>
         </Link>
 
         {/* Navigation */}
@@ -121,15 +134,16 @@ export function Header() {
             publicLinks.map((item) => {
               const active =
                 pathname === item.href ||
-                (item.href !== '/' && pathname.startsWith(item.href + '/'));
+                (item.href !== '/' &&
+                  pathname.startsWith(item.href + '/'));
 
               return (
                 <Link
                   key={item.label}
                   href={item.href}
                   className={`text-sm font-medium transition-colors ${active
-                    ? 'text-primary-main'
-                    : 'text-zinc-600 hover:text-zinc-900'
+                      ? 'text-primary-main'
+                      : 'text-zinc-600 hover:text-zinc-900'
                     }`}
                 >
                   {item.label}
@@ -142,15 +156,17 @@ export function Header() {
         {/* Right Side */}
         <div className="hidden items-center gap-3 sm:flex">
           {loading ? (
-            <span className="text-sm text-zinc-500">Loading…</span>
+            <span className="text-sm text-zinc-500">
+              Loading…
+            </span>
           ) : user ? (
-            // ── Authenticated ──
             <>
               <Link
                 href="/dashboard"
                 className="group inline-flex items-center gap-2 rounded-xl bg-primary-main px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary-main/20 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary-main/30"
               >
                 Continue Learning
+
                 <LayoutDashboard className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
 
@@ -159,7 +175,11 @@ export function Header() {
                 onMouseEnter={openMenu}
                 onMouseLeave={closeMenu}
               >
-                <button className="flex h-11 w-11 items-center justify-center rounded-full border border-zinc-300 bg-white transition hover:border-primary-main hover:bg-primary-main/5">
+                <button
+                  type="button"
+                  aria-label="Open account menu"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-zinc-300 bg-white transition hover:border-primary-main hover:bg-primary-main/5"
+                >
                   <User className="h-5 w-5 text-zinc-700" />
                 </button>
 
@@ -170,10 +190,12 @@ export function Header() {
                         <p className="truncate font-semibold text-zinc-900">
                           {displayName}
                         </p>
+
                         <p className="mt-1 text-sm text-zinc-500">
-                          Welcome back 👋
+                          Welcome back
                         </p>
                       </div>
+
                       <div className="p-2">
                         <Link
                           href="/dashboard"
@@ -182,7 +204,9 @@ export function Header() {
                           <LayoutDashboard className="h-4 w-4" />
                           Dashboard
                         </Link>
+
                         <button
+                          type="button"
                           onClick={() => logout()}
                           className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-red-600 transition hover:bg-red-50"
                         >
@@ -196,13 +220,13 @@ export function Header() {
               </div>
             </>
           ) : (
-            // ── Unauthenticated ──
             <>
               <Link
                 href="/dashboard"
                 className="group inline-flex items-center gap-2 rounded-xl bg-primary-main px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary-main/20 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary-main/30"
               >
                 Get Started
+
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
 
@@ -211,7 +235,11 @@ export function Header() {
                 onMouseEnter={openMenu}
                 onMouseLeave={closeMenu}
               >
-                <button className="flex h-11 w-11 items-center justify-center rounded-full border border-zinc-300 bg-white transition hover:border-primary-main hover:bg-primary-main/5">
+                <button
+                  type="button"
+                  aria-label="Open account menu"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-zinc-300 bg-white transition hover:border-primary-main hover:bg-primary-main/5"
+                >
                   <User className="h-5 w-5 text-zinc-700" />
                 </button>
 
@@ -226,6 +254,7 @@ export function Header() {
                           <LogIn className="h-4 w-4" />
                           Sign In
                         </Link>
+
                         <Link
                           href="/register"
                           className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100"
@@ -242,35 +271,50 @@ export function Header() {
           )}
         </div>
 
+        {/* Mobile Menu Button */}
         <button
           type="button"
-          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-label={
+            mobileMenuOpen
+              ? 'Close navigation menu'
+              : 'Open navigation menu'
+          }
           aria-expanded={mobileMenuOpen}
           onClick={() => setMobileMenuOpen((open) => !open)}
           className="flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-200 text-zinc-700 sm:hidden"
         >
-          {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {mobileMenuOpen ? (
+            <X className="h-5 w-5" />
+          ) : (
+            <Menu className="h-5 w-5" />
+          )}
         </button>
       </div>
 
+      {/* Mobile Navigation */}
       {mobileMenuOpen && (
         <div className="border-t border-zinc-200 bg-white px-4 py-4 shadow-lg sm:hidden">
           <nav className="flex flex-col gap-1">
             {mobileLinks.map((item) => (
-              <a
+              <Link
                 key={item.label}
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
                 className="rounded-lg px-3 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-100"
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
           </nav>
+
           <div className="mt-3 border-t border-zinc-100 pt-3">
             {user ? (
               <button
-                onClick={() => { logout(); setMobileMenuOpen(false); }}
+                type="button"
+                onClick={() => {
+                  logout();
+                  setMobileMenuOpen(false);
+                }}
                 className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium text-red-600 hover:bg-red-50"
               >
                 <LogOut className="h-4 w-4" />
@@ -278,8 +322,21 @@ export function Header() {
               </button>
             ) : (
               <div className="grid grid-cols-2 gap-2">
-                <Link href="/login" onClick={() => setMobileMenuOpen(false)} className="rounded-lg border border-zinc-200 px-3 py-3 text-center text-sm font-medium text-zinc-700">Sign In</Link>
-                <Link href="/register" onClick={() => setMobileMenuOpen(false)} className="rounded-lg bg-primary-main px-3 py-3 text-center text-sm font-semibold text-white">Register</Link>
+                <Link
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-lg border border-zinc-200 px-3 py-3 text-center text-sm font-medium text-zinc-700"
+                >
+                  Sign In
+                </Link>
+
+                <Link
+                  href="/register"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-lg bg-primary-main px-3 py-3 text-center text-sm font-semibold text-white"
+                >
+                  Register
+                </Link>
               </div>
             )}
           </div>
