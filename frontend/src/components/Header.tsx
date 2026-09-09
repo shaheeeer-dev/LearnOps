@@ -48,25 +48,6 @@ export function Header() {
     }, 200);
   }, []);
 
-  // Helper for nav links
-  const navLink = (href: string, label: string) => {
-    const active =
-      pathname === href ||
-      (href !== '#' && pathname.startsWith(href + '/'));
-
-    return (
-      <Link
-        href={href}
-        className={`text-sm font-medium transition-colors ${active
-            ? 'text-primary-main'
-            : 'text-zinc-600 hover:text-zinc-900'
-          }`}
-      >
-        {label}
-      </Link>
-    );
-  };
-
   // Landing page section navigation
   const sectionLinks = [
     { href: '#', label: 'Home' },
@@ -87,12 +68,7 @@ export function Header() {
   const mobileLinks =
     pathname === '/'
       ? sectionLinks
-      : user
-        ? [
-          { href: '/dashboard', label: 'Lessons' },
-          { href: '/progress', label: 'Progress' },
-        ]
-        : publicLinks;
+      : publicLinks;
 
   return (
     <header className="sticky top-0 z-50 border-b border-zinc-200 bg-white/80 backdrop-blur-md">
@@ -125,11 +101,6 @@ export function Header() {
                 {item.label}
               </a>
             ))
-          ) : user ? (
-            <>
-              {navLink('/dashboard', 'Lessons')}
-              {navLink('/progress', 'Progress')}
-            </>
           ) : (
             publicLinks.map((item) => {
               const active =
