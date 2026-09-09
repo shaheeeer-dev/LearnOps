@@ -404,9 +404,9 @@ export default function HomePage() {
                     <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-zinc-700 pt-8 text-sm text-zinc-500 sm:flex-row">
                         <p>© {new Date().getFullYear()} LearnOps. All rights reserved.</p>
                         <div className="flex gap-6">
-                            <Link href="#" className="hover:text-primary-main transition-colors">Privacy</Link>
-                            <Link href="#" className="hover:text-primary-main transition-colors">Terms</Link>
-                            <Link href="#" className="hover:text-primary-main transition-colors">Contact</Link>
+                            <Link href="/privacy" className="hover:text-primary-main transition-colors">Privacy</Link>
+                            <Link href="/terms" className="hover:text-primary-main transition-colors">Terms</Link>
+                            <Link href="/contributing" className="hover:text-primary-main transition-colors">Contact</Link>
                         </div>
                     </div>
                 </div>
