@@ -212,27 +212,6 @@ export default function PrivacyPage() {
                             </p>
                         </div>
                     </section>
-
-                    {/* Your Choices */}
-                    <section className="rounded-3xl border border-zinc-200 bg-zinc-50/70 p-8">
-                        <h2 className="text-2xl font-bold text-zinc-900">
-                            Your Choices
-                        </h2>
-
-                        <p className="mt-4 leading-7 text-zinc-600">
-                            If you have questions about your information, want to request an
-                            account-related change, or have a privacy concern, you can
-                            contact the LearnOps team.
-                        </p>
-
-                        <Link
-                            href="/contact"
-                            className="mt-6 inline-flex items-center gap-2 font-semibold text-primary-main transition hover:gap-3"
-                        >
-                            Contact LearnOps
-                            <ArrowRight className="h-4 w-4" />
-                        </Link>
-                    </section>
                 </div>
             </section>
 

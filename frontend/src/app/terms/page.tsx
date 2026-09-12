@@ -249,29 +249,6 @@ export default function TermsPage() {
                             </p>
                         </div>
                     </section>
-
-                    {/* Updates */}
-                    <section>
-                        <div className="rounded-3xl border border-zinc-200 bg-zinc-50/70 p-8">
-                            <h2 className="text-2xl font-bold text-zinc-900">
-                                Updates to These Terms
-                            </h2>
-
-                            <p className="mt-4 leading-7 text-zinc-600">
-                                These terms may be updated as LearnOps grows or its features
-                                change. The latest version will be published on this page with
-                                an updated date.
-                            </p>
-
-                            <Link
-                                href="/contact"
-                                className="mt-6 inline-flex items-center gap-2 font-semibold text-primary-main transition hover:gap-3"
-                            >
-                                Contact LearnOps
-                                <ArrowRight className="h-4 w-4" />
-                            </Link>
-                        </div>
-                    </section>
                 </div>
             </section>
 

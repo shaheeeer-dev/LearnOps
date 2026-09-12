@@ -48,27 +48,59 @@ export function Header() {
     }, 200);
   }, []);
 
-  // Landing page section navigation
-  const sectionLinks = [
-    { href: '#', label: 'Home' },
-    { href: '#technologies', label: 'Technologies' },
-    { href: '#dashboard-preview', label: 'Dashboard' },
-    { href: '#learning-paths', label: 'Curriculum' },
-    { href: '#why-learnops', label: 'Why LearnOps' },
-  ];
+  interface NavItem {
+    href: string;
+    label: string;
+    external?: boolean;
+  }
 
-  // Public pages
-  const publicLinks = [
-    { href: '/', label: 'Home' },
-    { href: '/about', label: 'About' },
-    { href: '/open-source', label: 'Open Source' },
-    { href: '/faq', label: 'FAQ' },
-  ];
+  // Navigation link configuration based on current route (3 variants)
+  const getNavConfig = (): { isSection: boolean; links: NavItem[] } => {
+    // 1. Landing page sections
+    if (pathname === '/') {
+      return {
+        isSection: true,
+        links: [
+          { href: '#', label: 'Home' },
+          { href: '#technologies', label: 'Technologies' },
+          { href: '#dashboard-preview', label: 'Dashboard' },
+          { href: '#learning-paths', label: 'Curriculum' },
+          { href: '#why-learnops', label: 'Why LearnOps' },
+        ],
+      };
+    }
 
-  const mobileLinks =
-    pathname === '/'
-      ? sectionLinks
-      : publicLinks;
+    // 2. Privacy, Terms, Contact group
+    if (
+      pathname.startsWith('/privacy') ||
+      pathname.startsWith('/terms') ||
+      pathname.startsWith('/contact')
+    ) {
+      return {
+        isSection: false,
+        links: [
+          { href: '/', label: 'Home' },
+          { href: '/privacy', label: 'Privacy' },
+          { href: '/terms', label: 'Terms' },
+          { href: '/contact', label: 'Contact' },
+        ],
+      };
+    }
+
+    // 3. About, Open Source, Contribute, FAQ (and default public pages)
+    return {
+      isSection: false,
+      links: [
+        { href: '/', label: 'Home' },
+        { href: '/about', label: 'About' },
+        { href: '/open-source', label: 'Open Source' },
+        { href: '/contributing', label: 'Contribute' },
+        { href: '/faq', label: 'FAQ' },
+      ],
+    };
+  };
+
+  const navConfig = getNavConfig();
 
   return (
     <header className="sticky top-0 z-50 border-b border-zinc-200 bg-white/80 backdrop-blur-md">
@@ -91,8 +123,8 @@ export function Header() {
 
         {/* Navigation */}
         <nav className="hidden items-center gap-8 lg:flex">
-          {pathname === '/' ? (
-            sectionLinks.map((item) => (
+          {navConfig.isSection ? (
+            navConfig.links.map((item) => (
               <a
                 key={item.label}
                 href={item.href}
@@ -102,19 +134,36 @@ export function Header() {
               </a>
             ))
           ) : (
-            publicLinks.map((item) => {
+            navConfig.links.map((item) => {
               const active =
-                pathname === item.href ||
-                (item.href !== '/' &&
-                  pathname.startsWith(item.href + '/'));
+                item.href === '/'
+                  ? pathname === '/'
+                  : !item.external &&
+                  (pathname === item.href ||
+                    (item.href !== '/' &&
+                      pathname.startsWith(item.href + '/')));
+
+              if (item.external) {
+                return (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm font-medium text-zinc-600 transition hover:text-zinc-900"
+                  >
+                    {item.label}
+                  </a>
+                );
+              }
 
               return (
                 <Link
                   key={item.label}
                   href={item.href}
                   className={`text-sm font-medium transition-colors ${active
-                      ? 'text-primary-main'
-                      : 'text-zinc-600 hover:text-zinc-900'
+                    ? 'text-primary-main font-semibold'
+                    : 'text-zinc-600 hover:text-zinc-900'
                     }`}
                 >
                   {item.label}
@@ -266,16 +315,55 @@ export function Header() {
       {mobileMenuOpen && (
         <div className="border-t border-zinc-200 bg-white px-4 py-4 shadow-lg sm:hidden">
           <nav className="flex flex-col gap-1">
-            {mobileLinks.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-lg px-3 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-100"
-              >
-                {item.label}
-              </Link>
-            ))}
+            {navConfig.isSection
+              ? navConfig.links.map((item) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-lg px-3 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-100"
+                >
+                  {item.label}
+                </a>
+              ))
+              : navConfig.links.map((item) => {
+                const active =
+                  item.href === '/'
+                    ? pathname === '/'
+                    : !item.external &&
+                    (pathname === item.href ||
+                      (item.href !== '/' &&
+                        pathname.startsWith(item.href + '/')));
+
+                if (item.external) {
+                  return (
+                    <a
+                      key={item.label}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="rounded-lg px-3 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-100"
+                    >
+                      {item.label}
+                    </a>
+                  );
+                }
+
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`rounded-lg px-3 py-3 text-sm font-medium transition-colors ${active
+                      ? 'bg-primary-main/10 text-primary-main font-semibold'
+                      : 'text-zinc-700 hover:bg-zinc-100'
+                      }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
           </nav>
 
           <div className="mt-3 border-t border-zinc-100 pt-3">

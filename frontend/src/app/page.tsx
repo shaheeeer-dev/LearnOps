@@ -381,7 +381,7 @@ export default function HomePage() {
                             <ul className="mt-4 space-y-2.5 text-sm text-zinc-400">
                                 <li><Link href="/dashboard" className="hover:text-primary-main transition-colors">All lessons</Link></li>
                                 <li><Link href="/dashboard#learning-journey" className="hover:text-primary-main transition-colors">Learning paths</Link></li>
-                                <li><Link href="#" className="hover:text-primary-main transition-colors">Quizzes</Link></li>
+                                <li><Link href="/progress" className="hover:text-primary-main transition-colors">Progress</Link></li>
                             </ul>
                         </div>
                         <div>
@@ -389,7 +389,7 @@ export default function HomePage() {
                             <ul className="mt-4 space-y-2.5 text-sm text-zinc-400">
                                 <li><Link href="/faq" className="hover:text-primary-main transition-colors">FAQ</Link></li>
                                 <li><Link href="https://github.com/shaheeeer-dev/LearnOps/issues" className="hover:text-primary-main transition-colors">Report an issue</Link></li>
-                                <li><Link href="#" className="hover:text-primary-main transition-colors">Give feedback</Link></li>
+                                <li><Link href="/contact" className="hover:text-primary-main transition-colors">Give feedback</Link></li>
                             </ul>
                         </div>
                         <div>

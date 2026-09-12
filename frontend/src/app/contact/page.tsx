@@ -176,14 +176,6 @@ export default function ContactPage() {
                                 the project, or simply have an idea, your feedback helps shape
                                 the platform.
                             </p>
-
-                            <div className="mt-8 rounded-2xl border border-primary-main/20 bg-primary-main/5 p-5">
-                                <p className="text-sm leading-6 text-zinc-600">
-                                    The contact form is currently a frontend interface. For the
-                                    fastest response, use the email address or GitHub repository
-                                    above.
-                                </p>
-                            </div>
                         </div>
 
                         <form className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
