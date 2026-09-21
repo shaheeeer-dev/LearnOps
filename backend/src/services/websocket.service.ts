@@ -5,6 +5,8 @@ import { logger } from '../config/logger';
 import { dockerService } from './docker.service';
 import { queryOne } from '../config/database';
 
+import { requireLessonAccess } from './lesson-access.service';
+
 const docker = new Docker({ socketPath: '/var/run/docker.sock' });
 
 // Active session streams map (sessionId -> stream)
@@ -59,12 +61,12 @@ export function registerTerminalSocket(io: SocketIOServer): void {
     socket.on(
       'join-lab',
       async (data: { sessionId: string; containerId: string; cols?: number; rows?: number }) => {
-        const { sessionId, containerId, cols = 80, rows = 24 } = data;
+        const { sessionId, cols = 80, rows = 24 } = data;
 
         try {
           // Verify session ownership
-          const session = await queryOne<{ user_id: string; status: string }>(
-            'SELECT user_id, status FROM lab_sessions WHERE id = $1',
+          const session = await queryOne<{ user_id: string; status: string; lesson_id: string; container_id: string | null }>(
+            'SELECT user_id, status, lesson_id, container_id FROM lab_sessions WHERE id = $1',
             [sessionId]
           );
 
@@ -73,10 +75,13 @@ export function registerTerminalSocket(io: SocketIOServer): void {
             return;
           }
 
-          if (session.status !== 'running') {
+          if (session.status !== 'running' || !session.container_id) {
             socket.emit('error', { message: 'Lab session is not active' });
             return;
           }
+
+          await requireLessonAccess(userId, session.lesson_id);
+          const containerId = session.container_id;
 
           // Guard against a second live attach for the same session — if one
           // already exists (reconnect, dev double-mount, network retry),
@@ -145,6 +150,7 @@ export function registerTerminalSocket(io: SocketIOServer): void {
 
     // Event: input
     socket.on('input', (data: { sessionId: string; input: string }) => {
+      if (sessionOwner.get(data.sessionId) !== socket.id) return;
       const stream = sessions.get(data.sessionId);
       if (stream) {
         const containerId = sessionContainers.get(data.sessionId);
@@ -159,9 +165,11 @@ export function registerTerminalSocket(io: SocketIOServer): void {
     socket.on(
       'resize',
       async (data: { sessionId: string; containerId: string; cols: number; rows: number }) => {
-        if (data.cols > 0 && data.rows > 0) {
+        if (sessionOwner.get(data.sessionId) !== socket.id) return;
+        const containerId = sessionContainers.get(data.sessionId);
+        if (containerId && data.cols > 0 && data.rows > 0) {
           try {
-            const container = docker.getContainer(data.containerId);
+            const container = docker.getContainer(containerId);
             await container.resize({ w: data.cols, h: data.rows });
           } catch {
             /* ignore */
@@ -172,7 +180,7 @@ export function registerTerminalSocket(io: SocketIOServer): void {
 
     // Event: leave-lab
     socket.on('leave-lab', (data: { sessionId: string }) => {
-      endSession(data.sessionId);
+      if (sessionOwner.get(data.sessionId) === socket.id) endSession(data.sessionId);
     });
 
     // Event: disconnect — THIS WAS MISSING ENTIRELY. Without it, any socket

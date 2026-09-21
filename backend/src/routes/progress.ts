@@ -5,6 +5,8 @@ import { createError } from '../middleware/errorHandler';
 import { findLessonDirectory } from '../utils/lessons';
 import { XP } from '../utils/xp';
 
+import { requireLessonAccess } from '../services/lesson-access.service';
+
 const router = Router();
 
 // ─── Routes ──────────────────────────────────────────────────────────────────
@@ -190,6 +192,8 @@ router.post('/:lessonSlug/quiz', requireAuth, async (req: Request, res: Response
       [lessonSlug]
     );
     if (!lesson) return next(createError('Lesson not found', 404, 'LESSON_NOT_FOUND'));
+
+    await requireLessonAccess(req.user!.userId, lesson.id);
 
     // Load quiz from disk to check answers
     const path = await import('path');

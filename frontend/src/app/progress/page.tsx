@@ -87,6 +87,7 @@ export default function ProgressPage() {
     return [
       {
         title: 'Completed',
+        href: '/progress#learning-activity',
         value: summary.completed,
         subtitle: 'Lessons Finished',
         icon: CheckCircle2,
@@ -98,6 +99,7 @@ export default function ProgressPage() {
       },
       {
         title: 'In Progress',
+        href: items.find((entry) => entry.status === 'in_progress') ? `/lessons/${items.find((entry) => entry.status === 'in_progress')!.slug}` : '/dashboard',
         value: summary.inProgress,
         subtitle: 'Currently Learning',
         icon: Clock3,
@@ -109,6 +111,7 @@ export default function ProgressPage() {
       },
       {
         title: 'Remaining',
+        href: '/dashboard#learning-journey',
         value: remainingLessons,
         subtitle: 'Lessons To Go',
         icon: Target,
@@ -120,6 +123,7 @@ export default function ProgressPage() {
       },
       {
         title: 'Total XP',
+        href: '/progress#learning-activity',
         value: totalXp,
         subtitle: 'Experience Points',
         icon: Trophy,
@@ -130,7 +134,7 @@ export default function ProgressPage() {
         action: 'Keep earning',
       },
     ];
-  }, [summary, remainingLessons, totalXp]);
+  }, [summary, remainingLessons, totalXp, items]);
 
   const container = {
     hidden: {},
@@ -353,7 +357,9 @@ export default function ProgressPage() {
                           <span className="text-xs font-semibold uppercase tracking-wide text-primary-main">
                             {stat.action}
                           </span>
-                          <ArrowRight className="h-4 w-4 text-primary-main transition-transform duration-300 group-hover:translate-x-1" />
+                          <Link href={stat.href} aria-label={`View ${stat.title.toLowerCase()}`} className="rounded-lg p-2 text-primary-main focus-visible:outline-2 focus-visible:outline-offset-4">
+                            <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                          </Link>
                         </div>
                       </div>
                     </motion.div>
@@ -371,6 +377,7 @@ export default function ProgressPage() {
               </motion.div>
             )}
 
+            <div id="learning-activity" className="scroll-mt-24" />
             {/* ================= EMPTY STATE ================= */}
             {!loading && items.length === 0 && (
               <motion.section

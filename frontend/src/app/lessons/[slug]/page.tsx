@@ -95,7 +95,7 @@ function LessonPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const slug = params.slug as string;
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const isGuest = !user;
 
   const initialTab = (searchParams.get('tab') as Tab) || 'learn';
@@ -138,19 +138,29 @@ function LessonPageContent() {
   };
 
   const isMounted = useRef(true);
+  const loadVersion = useRef(0);
 
   const loadLesson = useCallback(async () => {
     if (!isMounted.current) return;
+    const version = ++loadVersion.current;
     setLoading(true);
     setError('');
+    setLesson(null);
+    setSessionId(null);
+    setContainerId(null);
+    setCompletedTasks([]);
     try {
-      const [lessonData, prereqData, coursesData, activeLabData] = await Promise.all([
+      const prereqData = await checkPrerequisites(slug);
+      if (!isMounted.current || version !== loadVersion.current) return;
+      setLocked(!prereqData.canAccess);
+      setMissingPrereqs(prereqData.missingPrerequisites);
+      if (!prereqData.canAccess) return;
+      const [lessonData, coursesData, activeLabData] = await Promise.all([
         fetchLesson(slug),
-        checkPrerequisites(slug),
         fetchCourses(),
         fetchActiveLab(slug),
       ]);
-      if (!isMounted.current) return;
+      if (!isMounted.current || version !== loadVersion.current) return;
       setLesson(lessonData);
 
       // Find the course this lesson belongs to and use its ordered lesson list
@@ -175,21 +185,24 @@ function LessonPageContent() {
         setContainerId(null);
       }
     } catch {
-      if (isMounted.current) setError('Failed to load lesson');
+      if (isMounted.current && version === loadVersion.current) setError('Failed to load lesson');
     } finally {
-      if (isMounted.current) setLoading(false);
+      if (isMounted.current && version === loadVersion.current) setLoading(false);
     }
   }, [slug]);
 
   useEffect(() => {
     isMounted.current = true;
     (async () => {
-      await loadLesson();
+      if (!authLoading) await loadLesson();
     })();
     return () => {
       isMounted.current = false;
+      // Invalidate pending requests when the lesson or signed-in user changes.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      loadVersion.current++;
     };
-  }, [loadLesson]);
+  }, [loadLesson, authLoading, user?.id]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(max-width: 767px)');
@@ -260,7 +273,18 @@ function LessonPageContent() {
         {loading && <p className="mt-8 text-zinc-500">Loading lesson...</p>}
         {error && <p className="mt-8 text-red-400">{error}</p>}
 
-        {lesson && (
+        {!loading && locked && !error && (
+          <section className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-6">
+            <h1 className="text-2xl font-bold text-amber-900">Lesson Locked</h1>
+            <p className="mt-2 text-amber-800">Complete these prerequisite lessons before continuing:</p>
+            <ul className="mt-4 space-y-2">
+              {missingPrereqs.map((prerequisite) => (
+                <li key={prerequisite}><Link className="underline" href={`/lessons/${prerequisite}`}>{prerequisite}</Link></li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {!loading && !error && !locked && lesson && (
           <>
             <LessonHeader
               lesson={lesson}
@@ -375,7 +399,6 @@ function LessonPageContent() {
 
               {!isGuest && !locked && sessionId && (
                 <div className={tab === 'lab' ? 'space-y-8' : 'hidden'}>
-                  isGuest ? (
                   <div className="grid min-h-[36rem] grid-cols-1 gap-6 md:h-[calc(100vh-14rem)] md:grid-cols-12">
                     <section className="min-h-[20rem] overflow-hidden rounded-[28px] border border-white/20 bg-white/60 shadow-xl backdrop-blur-3xl md:col-span-4">
                       <div className="border-b border-zinc-200/70 px-5 py-5 md:px-7 md:py-6">
@@ -437,7 +460,6 @@ function LessonPageContent() {
                       />
                     </section>
                   </div>
-                  )
                 </div>
               )}
 

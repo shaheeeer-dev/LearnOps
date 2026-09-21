@@ -262,13 +262,15 @@ describe('Lessons routes', () => {
   });
 
   describe('GET /api/lessons/:slug/check-prerequisites', () => {
-    it('allows unauthenticated access for guests', async () => {
-      const { queryOne } = require('../src/config/database');
+    it('reports missing prerequisites for guests', async () => {
+      const { queryOne, query } = require('../src/config/database');
       (queryOne as jest.Mock).mockResolvedValueOnce({ id: 'lesson-222' });
+      (query as jest.Mock).mockResolvedValueOnce([{ prerequisite_id: 'lesson-111', prerequisite_slug: 'lesson-1-linux-basics' }]);
 
       const res = await request(app).get('/api/lessons/lesson-2-linux-permissions/check-prerequisites');
       expect(res.status).toBe(200);
-      expect(res.body.canAccess).toBe(true);
+      expect(res.body.canAccess).toBe(false);
+      expect(res.body.missingPrerequisites).toEqual(['lesson-1-linux-basics']);
     });
 
     it('returns canAccess=true when no prerequisites exist', async () => {

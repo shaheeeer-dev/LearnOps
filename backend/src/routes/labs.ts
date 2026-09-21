@@ -8,6 +8,8 @@ import { dockerService } from '../services/docker.service';
 import { validationService } from '../services/validation.service';
 import { githubService } from '../services/github.service';
 
+import { requireLessonAccess } from '../services/lesson-access.service';
+
 const router = Router();
 
 async function getOptionalUserId(authHeader?: string): Promise<string | null> {
@@ -49,17 +51,7 @@ router.post('/start', requireAuth, async (req: Request, res: Response, next: Nex
     );
     if (!lesson) return next(createError('Lesson not found', 404, 'LESSON_NOT_FOUND'));
 
-    // Check prerequisites
-    const prereqCheck = await checkPrerequisites(req.user!.userId, lesson.id);
-    if (!prereqCheck.canAccess) {
-      return next(
-        createError(
-          `Prerequisites not met: ${prereqCheck.missing.join(', ')}`,
-          403,
-          'PREREQUISITES_NOT_MET'
-        )
-      );
-    }
+    await requireLessonAccess(req.user!.userId, lesson.id);
 
     // Stop any existing active session for this user+lesson
     await cleanupExistingSession(req.user!.userId, lesson.id);
@@ -133,6 +125,8 @@ router.get('/active/:lessonSlug', async (req: Request, res: Response, next: Next
     );
     if (!lesson) return next(createError('Lesson not found', 404, 'LESSON_NOT_FOUND'));
 
+    await requireLessonAccess(userId, lesson.id);
+
     const session = await queryOne<LabSession>(
       `SELECT id, container_id, status, started_at
        FROM lab_sessions
@@ -180,6 +174,8 @@ router.post('/validate', requireAuth, async (req: Request, res: Response, next: 
     if (session.status !== 'running' || !session.container_id) {
       return next(createError('Lab session is not active', 400, 'SESSION_NOT_ACTIVE'));
     }
+
+    await requireLessonAccess(req.user!.userId, session.lesson_id);
 
     const lessonSlug = (session as LabSession & { lesson_slug: string }).lesson_slug;
 
@@ -302,27 +298,6 @@ router.post('/stop', requireAuth, async (req: Request, res: Response, next: Next
 });
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-async function checkPrerequisites(userId: string, lessonId: string) {
-  const prereqs = await query<{ prerequisite_id: string }>(
-    'SELECT prerequisite_lesson_id as prerequisite_id FROM lesson_prerequisites WHERE lesson_id = $1',
-    [lessonId]
-  );
-
-  if (prereqs.length === 0) return { canAccess: true, missing: [] };
-
-  const completedRows = await query<{ lesson_id: string }>(
-    `SELECT lesson_id FROM lesson_progress
-     WHERE user_id = $1 AND lesson_id = ANY($2::uuid[]) AND status = 'completed'`,
-    [userId, prereqs.map((p) => p.prerequisite_id)]
-  );
-  const completedIds = new Set(completedRows.map((r) => r.lesson_id));
-  const missing = prereqs
-    .filter((p) => !completedIds.has(p.prerequisite_id))
-    .map((p) => p.prerequisite_id);
-
-  return { canAccess: missing.length === 0, missing };
-}
 
 async function cleanupExistingSession(userId: string, lessonId: string) {
   const existing = await queryOne<LabSession>(

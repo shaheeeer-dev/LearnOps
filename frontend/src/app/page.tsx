@@ -290,31 +290,37 @@ export default function HomePage() {
                             {[
                                 {
                                     title: "Interactive Labs",
+                                    href: "/dashboard",
                                     desc: "Practice inside real Ubuntu environments directly in your browser.",
                                     icon: Terminal,
                                 },
                                 {
                                     title: "Automatic Validation",
+                                    href: "/faq",
                                     desc: "Receive instant feedback as the platform checks every task automatically.",
                                     icon: BadgeCheck,
                                 },
                                 {
                                     title: "Structured Learning",
+                                    href: "/dashboard#learning-journey",
                                     desc: "Progress through carefully designed lessons with clear prerequisites.",
                                     icon: BookOpen,
                                 },
                                 {
                                     title: "Track Progress",
+                                    href: "/progress",
                                     desc: "Monitor completed lessons, labs, quizzes and your overall learning journey.",
                                     icon: ChartNoAxesColumn,
                                 },
                                 {
                                     title: "Real Challenges",
+                                    href: "/dashboard",
                                     desc: "Solve practical scenarios that reflect real DevOps and Linux workflows.",
                                     icon: Puzzle,
                                 },
                                 {
                                     title: "Open Source",
+                                    href: "/open-source",
                                     desc: "Built openly so the community can contribute improvements and new content.",
                                     icon: Monitor,
                                 },
@@ -336,9 +342,9 @@ export default function HomePage() {
                                             <p className="mt-4 leading-7 text-zinc-600">
                                                 {feature.desc}
                                             </p>
-                                            <div className="mt-8 flex items-center text-sm font-medium text-primary-main opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">
+                                            <Link href={feature.href} aria-label={`Learn more about ${feature.title}`} className="mt-8 inline-flex items-center text-sm font-medium text-primary-main transition-transform hover:translate-x-1 focus-visible:outline-2 focus-visible:outline-offset-4">
                                                 Learn More →
-                                            </div>
+                                            </Link>
                                         </div>
                                     </div>
                                 );

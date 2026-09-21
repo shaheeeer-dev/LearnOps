@@ -7,10 +7,12 @@ import path from 'path';
 import fs from 'fs/promises';
 import jwt from 'jsonwebtoken';
 import { query, queryOne } from '../config/database';
-import { requireAuth, JwtPayload } from '../middleware/auth';
+import { JwtPayload } from '../middleware/auth';
 import { createError } from '../middleware/errorHandler';
 import { LESSONS_DIR, formatCourseTitle, getDirectoryNames, resolveLessonLocation } from '../utils/lessons';
 import { XP, LESSON_TOTAL_XP } from '../utils/xp';
+
+import { checkPrerequisites, requireLessonAccess } from '../services/lesson-access.service';
 
 const router = Router();
 
@@ -305,6 +307,8 @@ router.get('/:slug', async (req: Request, res: Response, next: NextFunction) => 
 
     if (!lesson) return next(createError('Lesson not found', 404, 'LESSON_NOT_FOUND'));
 
+    await requireLessonAccess(userId, lesson.id);
+
     // Load content files from disk
     const location = await resolveLessonLocation(slug);
     const lessonDir = location?.lessonDir ?? path.join(LESSONS_DIR, slug);
@@ -374,34 +378,8 @@ router.get('/:slug/check-prerequisites', async (req: Request, res: Response, nex
     const lesson = await queryOne<Lesson>('SELECT id FROM lessons WHERE slug = $1', [slug]);
     if (!lesson) return next(createError('Lesson not found', 404, 'LESSON_NOT_FOUND'));
 
-    const prereqs = await query<{ prerequisite_id: string; prerequisite_slug: string }>(
-      `SELECT l2.id as prerequisite_id, l2.slug as prerequisite_slug
-       FROM lesson_prerequisites lp
-       JOIN lessons l2 ON l2.id = lp.prerequisite_lesson_id
-       WHERE lp.lesson_id = $1`,
-      [lesson.id]
-    );
-
-    if (prereqs.length === 0 || !userId) {
-      return res.json({ success: true, canAccess: true, missingPrerequisites: [] });
-    }
-
-    // Check which are completed
-    const completedRows = await query<{ lesson_id: string }>(
-      `SELECT lesson_id FROM lesson_progress
-       WHERE user_id = $1 AND lesson_id = ANY($2::uuid[]) AND status = 'completed'`,
-      [userId, prereqs.map((p) => p.prerequisite_id)]
-    );
-    const completedIds = new Set(completedRows.map((r) => r.lesson_id));
-    const missing = prereqs
-      .filter((p) => !completedIds.has(p.prerequisite_id))
-      .map((p) => p.prerequisite_slug);
-
-    res.json({
-      success: true,
-      canAccess: missing.length === 0,
-      missingPrerequisites: missing,
-    });
+    const access = await checkPrerequisites(userId, lesson.id);
+    res.json({ success: true, ...access });
   } catch (err) {
     next(err);
   }

@@ -1,0 +1,77 @@
+jest.mock('../src/config/database', () => ({ query: jest.fn(), queryOne: jest.fn() }));
+jest.mock('../src/config/logger', () => ({ logger: { info: jest.fn(), error: jest.fn() } }));
+jest.mock('../src/services/docker.service', () => ({ dockerService: { createLabContainer: jest.fn(), destroyContainer: jest.fn() } }));
+jest.mock('../src/services/validation.service', () => ({ validationService: { validate: jest.fn() } }));
+jest.mock('../src/services/github.service', () => ({ githubService: { pushProgressCommit: jest.fn() } }));
+
+import express from 'express';
+import request from 'supertest';
+import jwt from 'jsonwebtoken';
+import { query, queryOne } from '../src/config/database';
+import { checkPrerequisites } from '../src/services/lesson-access.service';
+import { dockerService } from '../src/services/docker.service';
+import { validationService } from '../src/services/validation.service';
+import lessons from '../src/routes/lessons';
+import progress from '../src/routes/progress';
+import labs from '../src/routes/labs';
+import { errorHandler } from '../src/middleware/errorHandler';
+
+process.env.JWT_SECRET = 'lesson-access-test-secret';
+const app = express();
+app.use(express.json());
+app.use('/api/lessons', lessons);
+app.use('/api/progress', progress);
+app.use('/api/labs', labs);
+app.use(errorHandler);
+const authorization = `Bearer ${jwt.sign({ userId: 'learner' }, process.env.JWT_SECRET)}`;
+const prerequisite = { prerequisite_id: 'intro', prerequisite_slug: 'lesson-1-linux-basics' };
+
+beforeEach(() => {
+  jest.resetAllMocks();
+  (queryOne as jest.Mock).mockResolvedValue({ id: 'locked', slug: 'locked', lesson_id: 'locked', status: 'running', container_id: 'container' });
+  (query as jest.Mock).mockImplementation(async (sql: string) => sql.includes('FROM lesson_prerequisites') ? [prerequisite] : []);
+});
+
+it('blocks anonymous users from prerequisite-protected content', async () => {
+  const res = await request(app).get('/api/lessons/locked');
+  expect(res.status).toBe(403);
+  expect(res.body.code).toBe('PREREQUISITES_NOT_MET');
+  expect(res.body.error).toContain(prerequisite.prerequisite_slug);
+  expect(res.body.lesson).toBeUndefined();
+});
+
+it.each([
+  ['get', '/api/lessons/locked', {}],
+  ['post', '/api/progress/locked/quiz', { answers: {} }],
+  ['post', '/api/labs/start', { lessonSlug: 'locked' }],
+  ['post', '/api/labs/start', { lessonSlug: 'locked', mode: 'challenge' }],
+  ['post', '/api/labs/validate', { sessionId: 'existing' }],
+  ['post', '/api/labs/validate', { sessionId: 'existing', mode: 'challenge' }],
+  ['get', '/api/labs/active/locked', {}],
+] as const)('blocks %s %s before content or side effects', async (method, url, body) => {
+  const res = await request(app)[method](url).set('Authorization', authorization).send(body);
+  expect(res.status).toBe(403);
+  expect(res.body.code).toBe('PREREQUISITES_NOT_MET');
+  expect(dockerService.createLabContainer).not.toHaveBeenCalled();
+  expect(validationService.validate).not.toHaveBeenCalled();
+  expect((query as jest.Mock).mock.calls.every(([sql]) => !/INSERT|UPDATE/.test(sql))).toBe(true);
+});
+
+it('allows introductory lessons for guests', async () => {
+  (query as jest.Mock).mockResolvedValue([]);
+  const res = await request(app).get('/api/lessons/lesson-1-linux-basics');
+  expect(res.status).toBe(200);
+  expect(res.body.lesson.content).toBeTruthy();
+});
+
+it('allows content when all prerequisites are completed', async () => {
+  (query as jest.Mock).mockImplementation(async (sql: string) => sql.includes('FROM lesson_prerequisites') ? [prerequisite] : [{ lesson_id: 'intro' }]);
+  const res = await request(app).get('/api/lessons/lesson-1-linux-basics').set('Authorization', authorization);
+  expect(res.status).toBe(200);
+  expect(res.body.lesson.content).toBeTruthy();
+});
+
+it('requires every prerequisite, not just one', async () => {
+  (query as jest.Mock).mockResolvedValueOnce([prerequisite, { prerequisite_id: 'second', prerequisite_slug: 'second' }]).mockResolvedValueOnce([{ lesson_id: 'intro' }]);
+  await expect(checkPrerequisites('learner', 'locked')).resolves.toEqual({ canAccess: false, missingPrerequisites: ['second'] });
+});
