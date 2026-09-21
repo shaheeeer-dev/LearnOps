@@ -14,10 +14,10 @@
     "View and search file contents using cat, head, tail, and grep"
   ],
   "labTasks": [
-    "Navigate to /var/log and list its contents",
-    "Create a directory structure: ~/workspace/project/src and ~/workspace/project/docs",
-    "Create a file, write content to it, and copy it to another location",
-    "Find all .log files in /var/log",
-    "Search for the word 'error' in /home/learner/workspace/practice/errors.log (case-insensitive)"
+    "Navigate to /var/log/demo and save pwd output to ~/workspace/location.txt and ls -1 output to ~/workspace/log-list.txt",
+    "Create both ~/workspace/project/src and ~/workspace/project/docs directories",
+    "Write Linux practice to ~/workspace/project/src/notes.txt and copy it to ~/workspace/project/docs/notes.txt",
+    "Find all regular .log files under /var/log/demo and save their absolute paths to ~/workspace/log-files.txt",
+    "Save all lines matching error, case-insensitively, from ~/workspace/practice/errors.log to ~/workspace/error-lines.txt"
   ]
 }

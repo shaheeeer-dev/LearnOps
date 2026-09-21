@@ -213,6 +213,7 @@ export function LabTerminal({
       setPassed(false);
       setOutput(err instanceof Error ? err.message : 'Validation failed.');
       setTasks([]);
+      onTasksUpdate?.([]);
 
       setShowValidation(true);
     } finally {

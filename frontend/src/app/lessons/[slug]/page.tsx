@@ -214,6 +214,7 @@ function LessonPageContent() {
 
   const handleStartLab = async () => {
     if (isMobile) return;
+    setCompletedTasks([]);
     setStartingLab(true);
     setLabError('');
     try {
@@ -244,26 +245,17 @@ function LessonPageContent() {
     }
   }, [loadLesson, lesson]);
 
-  const handleSessionEnd = () => {
+  const handleSessionEnd = useCallback(() => {
     setSessionId(null);
     setContainerId(null);
-  };
+  }, []);
 
   // Safely access labTasks
   const labTasks = lesson?.labTasks ?? [];
 
-  /**
-   * Returns true when a task string has a matching ValidationTask that passed.
-   * Uses a case-insensitive substring match so minor whitespace/punctuation
-   * differences between the lesson JSON and the validator output don't break it.
-   */
-  const isTaskDone = (task: string) =>
-    completedTasks.some(
-      (t) =>
-        t.passed &&
-        (t.description.toLowerCase().includes(task.toLowerCase()) ||
-          task.toLowerCase().includes(t.description.toLowerCase()))
-    );
+  // Standard validators use T1..Tn in the same order as metadata.labTasks.
+  const isTaskDone = (index: number) =>
+    completedTasks.some((task) => task.id === `T${index + 1}` && task.passed);
 
   return (
     <div className="min-h-screen bg-zinc-50">
@@ -363,12 +355,12 @@ function LessonPageContent() {
                               key={i}
                               className="flex items-start gap-4 rounded-2xl border border-zinc-200 bg-white/70 p-5 backdrop-blur-xl"
                             >
-                              {isTaskDone(task) ? (
+                              {isTaskDone(i) ? (
                                 <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-emerald-500" />
                               ) : (
                                 <div className="mt-1 h-5 w-5 shrink-0 rounded-md border-2 border-primary-main" />
                               )}
-                              <p className={`text-sm leading-7 ${isTaskDone(task) ? 'text-emerald-700 line-through' : 'text-zinc-700'}`}>
+                              <p className={`text-sm leading-7 ${isTaskDone(i) ? 'text-emerald-700 line-through' : 'text-zinc-700'}`}>
                                 {task}
                               </p>
                             </div>
@@ -415,12 +407,12 @@ function LessonPageContent() {
                             {labTasks.map((task, i) => (
                               <div
                                 key={i}
-                                className={`flex items-start gap-4 rounded-2xl border p-5 shadow-sm transition-all duration-200 ${isTaskDone(task)
+                                className={`flex items-start gap-4 rounded-2xl border p-5 shadow-sm transition-all duration-200 ${isTaskDone(i)
                                     ? 'border-emerald-300 bg-emerald-50/60 hover:border-emerald-400'
                                     : 'border-zinc-200 bg-white/70 hover:border-primary-main/20 hover:shadow-md'
                                   }`}
                               >
-                                {isTaskDone(task) ? (
+                                {isTaskDone(i) ? (
                                   <CheckCircle2 className="mt-1 h-6 w-6 shrink-0 text-emerald-500" />
                                 ) : (
                                   <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-primary-main">
@@ -429,7 +421,7 @@ function LessonPageContent() {
                                     </span>
                                   </div>
                                 )}
-                                <p className={`text-sm leading-7 ${isTaskDone(task) ? 'text-emerald-700 line-through' : 'text-zinc-700'
+                                <p className={`text-sm leading-7 ${isTaskDone(i) ? 'text-emerald-700 line-through' : 'text-zinc-700'
                                   }`}>
                                   {task}
                                 </p>

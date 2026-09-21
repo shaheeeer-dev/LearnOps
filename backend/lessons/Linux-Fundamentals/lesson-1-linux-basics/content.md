@@ -296,3 +296,33 @@ find /path -name "*.log"  # Find files
 tail -f /var/log/syslog   # Watch live logs
 grep -i "error" file.txt  # Search in file
 ```
+
+
+## Saving Command Output
+
+Read-only commands do not leave evidence in the filesystem. In this lab, save their
+output to the named answer files so Check Solution can check your results.
+`>` creates or replaces a file; `>>` appends. Use `>` for these exercises to avoid duplicates.
+
+```bash
+echo "Practice note" > ~/workspace/example.txt
+cat ~/workspace/example.txt
+ls -1 /etc > ~/workspace/etc-list.txt  # One entry per line
+find /tmp -type f -name "*.txt" > ~/workspace/text-files.txt
+grep -i "warning" application.log > warnings.txt
+```
+
+The grader checks saved results, not your command history. Keep source log files unchanged.
+For the copy exercise, use `echo "Linux practice" > ...` to write a single line before copying it.
+
+## Interactive Lab
+
+The terminal starts in `/home/learner/workspace`. Use the exact file paths below.
+
+1. Navigate to /var/log/demo and save pwd output to ~/workspace/location.txt and ls -1 output to ~/workspace/log-list.txt
+2. Create both ~/workspace/project/src and ~/workspace/project/docs directories
+3. Write Linux practice to ~/workspace/project/src/notes.txt and copy it to ~/workspace/project/docs/notes.txt
+4. Find all regular .log files under /var/log/demo and save their absolute paths to ~/workspace/log-files.txt
+5. Save all lines matching error, case-insensitively, from ~/workspace/practice/errors.log to ~/workspace/error-lines.txt
+
+Run **Check Solution** after making changes. Every task starts incomplete.

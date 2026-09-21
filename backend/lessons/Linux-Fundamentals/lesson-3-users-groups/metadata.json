@@ -5,7 +5,9 @@
   "topic": "Linux Fundamentals",
   "difficulty": "Beginner",
   "estimatedTimeMinutes": 80,
-  "prerequisites": ["lesson-2-linux-permissions"],
+  "prerequisites": [
+    "lesson-2-linux-permissions"
+  ],
   "learningObjectives": [
     "Explain how Linux manages users and groups",
     "Read and interpret /etc/passwd and /etc/group",
@@ -17,10 +19,11 @@
     "Switch users with su and su -"
   ],
   "labTasks": [
-    "Create a new user 'deploy' with a home directory",
-    "Create a group 'webteam' and add 'deploy' to it",
-    "Give 'deploy' sudo access for a specific command only",
-    "Create another user 'appuser' with no login shell",
-    "Lock and unlock a user account"
-  ]
+    "Create deploy with /home/deploy owned by deploy and /bin/bash as its login shell",
+    "Create webteam and add deploy as a member",
+    "Allow deploy to run only /usr/bin/whoami as root without a password using /etc/sudoers.d/deploy",
+    "Create appuser as a system user with a non-login shell",
+    "Lock the contractor password and unlock the returning password"
+  ],
+  "requiresSudo": true
 }

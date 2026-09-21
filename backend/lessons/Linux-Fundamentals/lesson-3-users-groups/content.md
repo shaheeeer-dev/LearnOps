@@ -96,7 +96,7 @@ sudo usermod -aG sudo deploy           # Full sudo (Ubuntu)
 For command-specific access, create a file in `/etc/sudoers.d/`:
 ```bash
 sudo visudo -f /etc/sudoers.d/deploy
-# deploy ALL=(ALL) NOPASSWD: /bin/systemctl restart nginx
+# deploy ALL=(root) NOPASSWD: /usr/bin/whoami
 ```
 
 ---
@@ -111,14 +111,53 @@ sudo -u deploy whoami
 
 ---
 
+## Lab-specific sudo Access
+
+The lab has no running systemd or nginx service. Use the installed `/usr/bin/whoami`
+command to practice a restricted sudo rule instead:
+
+```bash
+sudo visudo -f /etc/sudoers.d/deploy
+# Add this one line in the editor:
+# deploy ALL=(root) NOPASSWD: /usr/bin/whoami
+sudo chmod 440 /etc/sudoers.d/deploy
+sudo chown root:root /etc/sudoers.d/deploy
+sudo visudo -c
+sudo -l -U deploy
+```
+
+Do not also add deploy to the sudo group: that grants unrestricted commands.
+The `root` run-as target and the exact command path limit what deploy may execute.
+
+## Locking and Unlocking Passwords
+
+`usermod -L` locks a password; `usermod -U` unlocks it. `passwd -S USER` shows
+`L` for locked or `P` for a usable password. These operations concern password
+login; they do not disable SSH keys or terminate existing sessions.
+
+The lab seeds two accounts with training passwords: contractor is unlocked and
+returning is locked. Lock contractor and unlock returning. This leaves two
+observable results, unlike locking and immediately unlocking the same account.
+
+```bash
+sudo usermod -L contractor
+sudo usermod -U returning
+sudo passwd -S contractor
+sudo passwd -S returning
+```
+
+A system account is created with `useradd -r`. A non-login shell alone does not
+make a normal user a system account; this exercise checks both its UID range and shell.
+
+
 ## Interactive Lab
 
-Complete these tasks in your lab terminal:
+The terminal starts in `/home/learner/workspace`. Run administrative commands with `sudo`.
 
-1. Create user `deploy` with home directory
-2. Ensure group `webteam` exists and add `deploy` to it
-3. Create system user `appuser` with no login shell
-4. Lock `deploy` then unlock the account
-5. Grant `deploy` sudo access (add to sudo group or sudoers.d)
+1. Create deploy with /home/deploy owned by deploy and /bin/bash as its login shell
+2. Create webteam and add deploy as a member
+3. Allow deploy to run only /usr/bin/whoami as root without a password using /etc/sudoers.d/deploy
+4. Create appuser as a system user with a non-login shell
+5. Lock the contractor password and unlock the returning password
 
-Run **Check Solution** when done.
+Run **Check Solution** after making changes. Every task starts incomplete.

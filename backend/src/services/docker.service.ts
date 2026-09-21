@@ -1,6 +1,7 @@
 import Docker from 'dockerode';
 import fs from 'fs/promises';
 import path from 'path';
+import { runDockerCommand } from '../utils/docker-exec';
 import { logger } from '../config/logger';
 import { findLessonDirectory, LESSONS_DIR } from '../utils/lessons';
 
@@ -24,6 +25,11 @@ export const dockerService = {
     const { sessionId, lessonSlug, userId, mode = 'standard' } = opts;
     const lessonsBase = path.resolve(process.env.LESSONS_PATH || LESSONS_DIR);
     const lessonDir = (await findLessonDirectory(lessonSlug, lessonsBase)) ?? path.join(lessonsBase, lessonSlug);
+
+    const metadata = JSON.parse(await fs.readFile(path.join(lessonDir, 'metadata.json'), 'utf8'));
+    // Account-administration exercises need setuid sudo inside the isolated lab.
+    // Other lessons retain no-new-privileges; no host mounts or privileged mode are enabled.
+    const requiresSudo = metadata.requiresSudo === true;
 
     logger.info({ sessionId, lessonSlug, userId }, 'Creating lab container');
 
@@ -59,19 +65,19 @@ export const dockerService = {
         ReadonlyRootfs: false,
         CapDrop: ['ALL'],
         CapAdd: ['CHOWN', 'DAC_OVERRIDE', 'FOWNER', 'SETUID', 'SETGID'],
-        SecurityOpt: ['no-new-privileges:true'],
+        SecurityOpt: requiresSudo ? [] : ['no-new-privileges:true'],
       },
     });
 
-    await container.start();
-
-    // Copy lesson scripts into container
-    await this._copyLessonScripts(container.id, lessonDir, mode);
-
-    // Run lab setup script
-    const setupScript =
-      mode === 'challenge' ? '/lesson/challenge-setup.sh' : '/lesson/lab-setup.sh';
-    await this._execInContainer(container.id, ['/bin/bash', setupScript]);
+    try {
+      await container.start();
+      await this._copyLessonScripts(container.id, lessonDir, mode);
+      const setupScript = mode === 'challenge' ? '/lesson/challenge-setup.sh' : '/lesson/lab-setup.sh';
+      await this._execInContainer(container.id, ['/bin/bash', setupScript]);
+    } catch (err) {
+      await this.destroyContainer(container.id);
+      throw err;
+    }
 
     // Start inactivity timer
     this._resetInactivityTimer(container.id);
@@ -168,23 +174,10 @@ export const dockerService = {
 
   async _execInContainer(containerId: string, cmd: string[]): Promise<string> {
     const container = docker.getContainer(containerId);
-    const exec = await container.exec({
-      Cmd: cmd,
-      AttachStdout: true,
-      AttachStderr: true,
-      User: 'root', // setup script needs root
-    });
-
-    return new Promise((resolve, reject) => {
-      exec.start({ hijack: true, stdin: false }, (err, stream) => {
-        if (err) return reject(err);
-        let output = '';
-        stream?.on('data', (chunk: Buffer) => {
-          output += chunk.slice(8).toString();
-        });
-        stream?.on('end', () => resolve(output));
-        stream?.on('error', reject);
-      });
-    });
+    const result = await runDockerCommand(container, cmd);
+    if (result.exitCode !== 0) {
+      throw new Error(`Lab setup command failed (exit ${result.exitCode}): ${result.stderr || result.stdout}`);
+    }
+    return result.stdout;
   },
 };

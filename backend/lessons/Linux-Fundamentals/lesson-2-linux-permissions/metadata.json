@@ -5,7 +5,9 @@
   "topic": "Linux Fundamentals",
   "difficulty": "Beginner",
   "estimatedTimeMinutes": 75,
-  "prerequisites": ["lesson-1-linux-basics"],
+  "prerequisites": [
+    "lesson-1-linux-basics"
+  ],
   "learningObjectives": [
     "Explain the Linux permission model: owner, group, others",
     "Read and interpret rwx permission notation",
@@ -16,10 +18,10 @@
     "Explain special permissions: setuid, setgid, sticky bit"
   ],
   "labTasks": [
-    "Make script.sh executable by the owner",
-    "Set report.txt to be readable by owner and group, not others (640)",
-    "Fix shared directory permissions to 770 (owner and group full access, others none)",
-    "Secure a secrets.env file so only the owner can read it (600)",
-    "Apply correct permissions to a web root directory (755)"
+    "Make the owner execute bit active on ~/workspace/permissions-lab/script.sh",
+    "Set ~/workspace/permissions-lab/report.txt permissions to 640",
+    "Set ~/workspace/permissions-lab/shared directory permissions to 770",
+    "Set ~/workspace/permissions-lab/secrets.env permissions to 600",
+    "Set ~/workspace/permissions-lab/webroot directory permissions to 755"
   ]
 }

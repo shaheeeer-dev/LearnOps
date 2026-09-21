@@ -100,3 +100,15 @@ chgrp developers report.txt
 4. **Use 644 for config files** readable by services
 5. **Always use `-R` carefully** — test on one file first
 
+
+## Interactive Lab
+
+The terminal starts in `/home/learner/workspace`. Use the exact file paths below.
+
+1. Make the owner execute bit active on ~/workspace/permissions-lab/script.sh
+2. Set ~/workspace/permissions-lab/report.txt permissions to 640
+3. Set ~/workspace/permissions-lab/shared directory permissions to 770
+4. Set ~/workspace/permissions-lab/secrets.env permissions to 600
+5. Set ~/workspace/permissions-lab/webroot directory permissions to 755
+
+Run **Check Solution** after making changes. Every task starts incomplete.

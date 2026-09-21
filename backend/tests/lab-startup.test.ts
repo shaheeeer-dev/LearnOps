@@ -1,0 +1,42 @@
+jest.mock('../src/config/logger', () => ({ logger: { info: jest.fn(), error: jest.fn(), warn: jest.fn() } }));
+jest.mock('../src/utils/docker-exec', () => ({ runDockerCommand: jest.fn() }));
+jest.mock('dockerode', () => jest.fn().mockImplementation(() => ({ createContainer: jest.fn(), getContainer: jest.fn() })));
+import Docker from 'dockerode';
+import { dockerService } from '../src/services/docker.service';
+import { runDockerCommand } from '../src/utils/docker-exec';
+
+const docker = (Docker as unknown as jest.Mock).mock.results[0].value;
+const container = {
+  id: 'test-lab', start: jest.fn(), inspect: jest.fn().mockResolvedValue({ State: { Running: true } }),
+  kill: jest.fn(), remove: jest.fn(),
+};
+beforeEach(() => {
+  jest.clearAllMocks();
+  docker.createContainer.mockResolvedValue(container);
+  docker.getContainer.mockReturnValue(container);
+  container.start.mockResolvedValue(undefined);
+  container.kill.mockResolvedValue(undefined);
+  container.remove.mockResolvedValue(undefined);
+  (runDockerCommand as jest.Mock).mockResolvedValue({ stdout: '', stderr: '', exitCode: 0 });
+});
+
+it.each([
+  ['lesson-1-linux-basics', ['no-new-privileges:true']],
+  ['lesson-2-linux-permissions', ['no-new-privileges:true']],
+  ['lesson-3-users-groups', []],
+])('starts %s with its required sudo policy and restricted container', async (lessonSlug, securityOpt) => {
+  await dockerService.createLabContainer({ sessionId: 'session-id', userId: 'learner', lessonSlug: lessonSlug as string });
+  expect(docker.createContainer).toHaveBeenCalledWith(expect.objectContaining({
+    User: 'learner',
+    HostConfig: expect.objectContaining({ NetworkMode: 'none', CapDrop: ['ALL'], SecurityOpt: securityOpt }),
+  }));
+  await dockerService.destroyContainer(container.id);
+});
+it('fails startup and removes its container when setup exits nonzero', async () => {
+  (runDockerCommand as jest.Mock).mockImplementation(async (_container, cmd: string[]) => ({
+    stdout: '', stderr: 'Setup error', exitCode: cmd[1] === '/lesson/lab-setup.sh' ? 1 : 0,
+  }));
+  await expect(dockerService.createLabContainer({ sessionId: 'failed-id', userId: 'learner', lessonSlug: 'lesson-1-linux-basics' }))
+    .rejects.toThrow('Lab setup command failed');
+  expect(container.remove).toHaveBeenCalledWith({ force: true, v: true });
+});
