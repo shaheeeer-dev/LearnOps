@@ -25,5 +25,9 @@
     "Create appuser as a system user with a non-login shell",
     "Lock the contractor password and unlock the returning password"
   ],
-  "requiresSudo": true
+  "requiresSudo": true,
+  "labCredentials": {
+    "username": "learner",
+    "password": "user123"
+  }
 }

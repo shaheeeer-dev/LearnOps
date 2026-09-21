@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useAuth } from '@/contexts/auth-context';
+import { LabCredentialsNotice } from '@/components/terminal/LabCredentialsNotice';
 import { LessonSidebar } from '@/components/LessonSidebar';
 
 const LabTerminal = dynamic(
@@ -349,6 +350,7 @@ function LessonPageContent() {
                         </p>
                       </div>
                       <div className="p-8">
+                        <LabCredentialsNotice credentials={lesson.labCredentials} />
                         {labTasks.length > 0 ? (
                           labTasks.map((task, i) => (
                             <div
@@ -402,6 +404,7 @@ function LessonPageContent() {
                         </p>
                       </div>
                       <div className="h-[calc(100%-92px)] overflow-y-auto p-4 md:p-6">
+                        <LabCredentialsNotice credentials={lesson.labCredentials} />
                         {labTasks.length > 0 ? (
                           <div className="space-y-4">
                             {labTasks.map((task, i) => (

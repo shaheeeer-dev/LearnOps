@@ -55,6 +55,7 @@ export interface Lesson {
   scenarios?: Scenarios;
   learningObjectives?: string[];
   labTasks?: string[];
+  labCredentials?: { username: string; password: string };
 }
 
 export interface QuizQuestion {

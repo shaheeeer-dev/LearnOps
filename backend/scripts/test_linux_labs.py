@@ -11,8 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 IMAGE = os.environ.get('LAB_IMAGE', 'learnops-lab:latest')
 
 
-def docker(*args, check=True):
-    result = subprocess.run(['docker', *args], text=True, capture_output=True, timeout=90)
+def docker(*args, check=True, input=None):
+    result = subprocess.run(['docker', *args], text=True, capture_output=True, timeout=90, input=input)
     if check and result.returncode:
         raise AssertionError(f'Docker command failed: {args}\n{result.stdout}\n{result.stderr}')
     return result
@@ -28,12 +28,18 @@ class Lab:
     def __enter__(self):
         flags = ['--cap-drop=ALL', '--cap-add=CHOWN', '--cap-add=DAC_OVERRIDE',
                  '--cap-add=FOWNER', '--cap-add=SETUID', '--cap-add=SETGID']
-        if not self.metadata.get('requiresSudo'):
+        if self.metadata.get('requiresSudo'):
+            flags += ['--cap-add=AUDIT_WRITE']
+        else:
             flags += ['--security-opt=no-new-privileges:true']
-        self.id = docker('run', '-d', '-it', '--network=none', '--memory=512m', '--cpus=1',
+        self.id = docker('run', '-d', '-it', '--hostname=lab', '--add-host=lab:127.0.0.1', '--network=none', '--memory=512m', '--cpus=1',
                          '--pids-limit=256', '--user=learner', '--workdir=/home/learner/workspace',
                          '--label=learnops.test=linux-labs', *flags, IMAGE, '/bin/bash', '-i').stdout.strip()
         try:
+            if self.metadata.get('requiresSudo'):
+                docker('cp', str(ROOT / 'docker/configure-lab-sudo.sh'), f'{self.id}:/lesson/configure-lab-sudo.sh')
+                docker('exec', '--user=root', self.id, 'bash', '/lesson/configure-lab-sudo.sh', self.metadata['labCredentials']['password'])
+                self.check_sudo_password()
             for name in ('lab-setup.sh', 'validation.sh'):
                 docker('cp', str(self.directory / name), f'{self.id}:/lesson/{name}')
             docker('exec', '--user=root', self.id, 'bash', '/lesson/lab-setup.sh')
@@ -49,7 +55,25 @@ class Lab:
 
     def solve(self, script):
         # Learner permissions, environment and capabilities match the terminal.
-        docker('exec', '--user=learner', '--env=HOME=/home/learner', self.id, 'bash', '-euc', script)
+        env = ['--env=HOME=/home/learner']
+        if self.metadata.get('requiresSudo'):
+            env += ['--env=LEARNOPS_TEST_PASSWORD=' + self.metadata['labCredentials']['password']]
+            script = 'printf "%s\\n" "$LEARNOPS_TEST_PASSWORD" | sudo -S -p "" -v\n' + script + '\n:'
+        result = docker('exec', '--user=learner', *env, self.id, 'bash', '-euc', script)
+        assert 'unable to resolve host' not in result.stderr, result.stderr
+        assert 'unable to send audit message' not in result.stderr, result.stderr
+
+    def check_sudo_password(self):
+        command = ['exec', '-i', '--user=learner', self.id, 'sudo', '-k', '-S', '-p', 'LAB_PASSWORD: ', '/usr/bin/whoami']
+        wrong = docker(*command, input='wrong\nwrong\nwrong\n', check=False)
+        assert wrong.returncode != 0 and not wrong.stdout.strip(), wrong
+        assert 'LAB_PASSWORD: ' in wrong.stderr, wrong.stderr
+        correct = docker(*command, input=self.metadata['labCredentials']['password'] + '\n')
+        assert correct.stdout.strip() == 'root', correct.stdout
+        assert correct.stderr == 'LAB_PASSWORD: ', correct.stderr
+        no_password = docker('exec', '--user=learner', self.id, 'sudo', '-k', '-n', '/usr/bin/whoami', check=False)
+        assert no_password.returncode != 0, 'Sudo must not be passwordless'
+        print('PASS sudo requests a password, rejects wrong input, and accepts the displayed password without warnings', flush=True)
 
     def expect(self, passed, label):
         result = docker('exec', '--user=root', self.id, 'bash', '/lesson/validation.sh', check=False)

@@ -75,3 +75,11 @@ it('requires every prerequisite, not just one', async () => {
   (query as jest.Mock).mockResolvedValueOnce([prerequisite, { prerequisite_id: 'second', prerequisite_slug: 'second' }]).mockResolvedValueOnce([{ lesson_id: 'intro' }]);
   await expect(checkPrerequisites('learner', 'locked')).resolves.toEqual({ canAccess: false, missingPrerequisites: ['second'] });
 });
+
+it('returns the configured lab credentials beside the lesson task data', async () => {
+  (query as jest.Mock).mockResolvedValue([]);
+  const res = await request(app).get('/api/lessons/lesson-3-users-groups').set('Authorization', authorization);
+  expect(res.status).toBe(200);
+  expect(res.body.lesson.labCredentials).toEqual({ username: 'learner', password: 'user123' });
+  expect(res.body.lesson.labTasks).toHaveLength(5);
+});

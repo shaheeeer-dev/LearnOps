@@ -152,7 +152,10 @@ make a normal user a system account; this exercise checks both its UID range and
 
 ## Interactive Lab
 
-The terminal starts in `/home/learner/workspace`. Run administrative commands with `sudo`.
+The terminal starts in `/home/learner/workspace` as `learner`. Run administrative commands with `sudo`.
+The lab password is shown beside the lab objectives. Enter it when sudo prompts;
+password characters are not displayed as you type. Sudo may remember authentication
+briefly, so subsequent commands might not prompt again.
 
 1. Create deploy with /home/deploy owned by deploy and /bin/bash as its login shell
 2. Create webteam and add deploy as a member

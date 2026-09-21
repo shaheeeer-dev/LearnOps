@@ -45,7 +45,10 @@ validation output, setup failure cleanup and container privilege selection.
 `metadata.requiresSudo: true` explicitly enables setuid sudo for Users & Groups,
 whose exercises require account administration. It remains a non-root terminal
 in a container with no network or host mounts, with the existing capability and
-resource limits. Other lessons retain `no-new-privileges`. Lesson metadata is
+resource limits. Sudo-enabled labs add only `AUDIT_WRITE` for sudo audit messages,
+map the `lab` hostname to loopback, and configure password authentication using
+`labCredentials` from lesson metadata. The same credentials appear beside the lab
+objectives. Other lessons retain `no-new-privileges`. Lesson metadata is
 trusted repository content, not a value accepted from the learner's request.
 
 ## Applying lesson changes

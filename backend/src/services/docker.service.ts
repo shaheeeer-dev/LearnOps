@@ -30,6 +30,11 @@ export const dockerService = {
     // Account-administration exercises need setuid sudo inside the isolated lab.
     // Other lessons retain no-new-privileges; no host mounts or privileged mode are enabled.
     const requiresSudo = metadata.requiresSudo === true;
+    if (requiresSudo && (metadata.labCredentials?.username !== 'learner' ||
+      typeof metadata.labCredentials?.password !== 'string' ||
+      !metadata.labCredentials.password || /[\r\n:]/.test(metadata.labCredentials.password))) {
+      throw new Error('Sudo-enabled lessons require learner lab credentials');
+    }
 
     logger.info({ sessionId, lessonSlug, userId }, 'Creating lab container');
 
@@ -64,13 +69,24 @@ export const dockerService = {
         NetworkMode: 'none',
         ReadonlyRootfs: false,
         CapDrop: ['ALL'],
-        CapAdd: ['CHOWN', 'DAC_OVERRIDE', 'FOWNER', 'SETUID', 'SETGID'],
+        CapAdd: ['CHOWN', 'DAC_OVERRIDE', 'FOWNER', 'SETUID', 'SETGID', ...(requiresSudo ? ['AUDIT_WRITE'] : [])],
+        ExtraHosts: ['lab:127.0.0.1'],
         SecurityOpt: requiresSudo ? [] : ['no-new-privileges:true'],
       },
     });
 
     try {
       await container.start();
+      if (requiresSudo) {
+        await this._copyFileToContainer(
+          container.id,
+          path.join(__dirname, '../../docker/configure-lab-sudo.sh'),
+          '/lesson/configure-lab-sudo.sh'
+        );
+        await this._execInContainer(container.id, [
+          '/bin/bash', '/lesson/configure-lab-sudo.sh', metadata.labCredentials.password,
+        ]);
+      }
       await this._copyLessonScripts(container.id, lessonDir, mode);
       const setupScript = mode === 'challenge' ? '/lesson/challenge-setup.sh' : '/lesson/lab-setup.sh';
       await this._execInContainer(container.id, ['/bin/bash', setupScript]);

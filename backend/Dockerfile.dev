@@ -8,6 +8,7 @@ RUN npm ci
 COPY tsconfig.json ./
 COPY src ./src
 COPY lessons ./lessons
+COPY docker/configure-lab-sudo.sh ./docker/configure-lab-sudo.sh
 
 EXPOSE 3000
 

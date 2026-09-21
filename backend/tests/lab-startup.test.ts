@@ -28,8 +28,15 @@ it.each([
   await dockerService.createLabContainer({ sessionId: 'session-id', userId: 'learner', lessonSlug: lessonSlug as string });
   expect(docker.createContainer).toHaveBeenCalledWith(expect.objectContaining({
     User: 'learner',
-    HostConfig: expect.objectContaining({ NetworkMode: 'none', CapDrop: ['ALL'], SecurityOpt: securityOpt }),
+    HostConfig: expect.objectContaining({ NetworkMode: 'none', CapDrop: ['ALL'], SecurityOpt: securityOpt, ExtraHosts: ['lab:127.0.0.1'] }),
   }));
+  const config = docker.createContainer.mock.calls[0][0];
+  if (lessonSlug === 'lesson-3-users-groups') {
+    expect(config.HostConfig.CapAdd).toContain('AUDIT_WRITE');
+    expect(runDockerCommand).toHaveBeenCalledWith(container, ['/bin/bash', '/lesson/configure-lab-sudo.sh', 'user123']);
+  } else {
+    expect(config.HostConfig.CapAdd).not.toContain('AUDIT_WRITE');
+  }
   await dockerService.destroyContainer(container.id);
 });
 it('fails startup and removes its container when setup exits nonzero', async () => {

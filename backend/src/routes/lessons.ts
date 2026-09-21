@@ -355,6 +355,7 @@ router.get('/:slug', async (req: Request, res: Response, next: NextFunction) => 
         Object.assign(lessonData, {
           learningObjectives: meta.learningObjectives,
           labTasks: meta.labTasks,
+          labCredentials: meta.labCredentials,
         });
       }
     }

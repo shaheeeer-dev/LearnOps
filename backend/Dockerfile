@@ -16,6 +16,7 @@ COPY package*.json ./
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/lessons ./lessons
+COPY --from=builder /app/docker/configure-lab-sudo.sh ./docker/configure-lab-sudo.sh
 
 # Non-root user
 RUN addgroup --system --gid 1001 nodejs \
