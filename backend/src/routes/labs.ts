@@ -213,6 +213,14 @@ router.post('/validate', requireAuth, async (req: Request, res: Response, next: 
 
       const tasksCompleted = result.tasks.filter((t) => t.passed).map((t) => t.description);
 
+      // Persist completion before building the GitHub dashboard snapshot.
+      await query(
+        `UPDATE lesson_progress
+         SET status = 'completed', completed_at = NOW(), score = $1
+         WHERE user_id = $2 AND lesson_id = $3`,
+        [result.score, req.user!.userId, session.lesson_id]
+      );
+
       const pushResult = await githubService.pushProgressCommit({
         userId: req.user!.userId,
         lessonSlug,
@@ -229,14 +237,6 @@ router.post('/validate', requireAuth, async (req: Request, res: Response, next: 
           [githubCommitUrl, submissionId]
         );
       }
-
-      // Mark lesson as complete
-      await query(
-        `UPDATE lesson_progress
-         SET status = 'completed', completed_at = NOW(), score = $1
-         WHERE user_id = $2 AND lesson_id = $3`,
-        [result.score, req.user!.userId, session.lesson_id]
-      );
 
       // Stop container
       await dockerService.destroyContainer(session.container_id);
