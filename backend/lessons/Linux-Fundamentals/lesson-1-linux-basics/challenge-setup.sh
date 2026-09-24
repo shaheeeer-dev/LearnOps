@@ -1,43 +1,23 @@
-#!/bin/bash
-# Lesson 1 Challenge: The Mystery Server — environment setup
-
-set -e
-
-echo "Setting up Mystery Server challenge environment..."
-
-BASE="/home/learner/workspace/challenge-server"
-mkdir -p "${BASE}/etc/nginx" "${BASE}/etc/myapp" "${BASE}/var/log/nginx" "${BASE}/var/log/webapp"
-
-# Config files (some recently modified)
-cat > "${BASE}/etc/nginx/nginx.conf" << 'EOF'
-user www-data;
-worker_processes auto;
-error_log /var/log/nginx/error.log;
-EOF
-
-cat > "${BASE}/etc/myapp/config.json" << 'EOF'
-{"app": "webapp", "port": 8080}
-EOF
-
-cat > "${BASE}/etc/myapp/config.yaml" << 'EOF'
-database:
-  host: localhost
-  port: 5432
-EOF
-
-# Log files with varying sizes
-for i in $(seq 1 500); do echo "2026-07-16 INFO Request $i processed" >> "${BASE}/var/log/webapp/access.log"; done
-for i in $(seq 1 200); do echo "2026-07-16 ERROR Database timeout on request $i" >> "${BASE}/var/log/webapp/error.log"; done
-echo "2026-07-16 FATAL Out of memory" >> "${BASE}/var/log/webapp/app.log"
-for i in $(seq 1 50); do echo "2026-07-16 error connection refused" >> "${BASE}/var/log/nginx/error.log"; done
-
-# Hidden config elsewhere
-mkdir -p "${BASE}/opt/deploy"
-echo "version: 1" > "${BASE}/opt/deploy/config.yaml"
-
-chown -R learner:learner /home/learner/workspace/challenge-server
-
-echo ""
-echo "Challenge: Mystery Server"
-echo "Explore ${BASE} and create ~/workspace/server-audit.txt with your findings."
-echo "No hints — use find, grep, ls, and other basics commands."
+#!/usr/bin/env bash
+set -euo pipefail
+LAB=/home/learner/workspace
+BASE=/opt/navigation-review
+mkdir -p "$LAB" /lesson/expected "$BASE/etc" "$BASE/home/demo/.config" "$BASE/home/demo/Documents" "$BASE/var/log"
+printf 'Practice fixture\n' > "$BASE/etc/service.conf"
+printf 'Practice fixture\n' > "$BASE/etc/worker.conf"
+printf 'Practice fixture\n' > "$BASE/home/demo/.session"
+printf 'Practice fixture\n' > "$BASE/home/demo/readme.txt"
+printf 'Practice fixture\n' > "$BASE/var/log/service.log"
+chmod -R a+rX "$BASE"
+export LC_ALL=C
+ls -1 "$BASE/etc" | sort > /lesson/expected/challenge-configs.txt
+ls -1A "$BASE/home/demo" | sort > /lesson/expected/challenge-home.txt
+printf '%s\n' "$BASE/var/log" > /lesson/expected/challenge-location.txt
+# Fixtures and expected results belong to root; answer files are not created.
+chown -R root:root "$BASE" /lesson/expected
+chmod -R go-w "$BASE" /lesson/expected
+chown learner:learner "$LAB"
+echo 'Filesystem navigation exercises ready. Save answers in ~/workspace. All tasks start incomplete.'
+printf '%s\n' '1. List visible entries in /opt/navigation-review/etc, one per line, and save them to ~/workspace/challenge-configs.txt'
+printf '%s\n' '2. List all entries in /opt/navigation-review/home/demo excluding . and .., one per line, and save them to ~/workspace/challenge-home.txt'
+printf '%s\n' '3. Navigate from /opt/navigation-review/etc to ../var/log and save pwd output to ~/workspace/challenge-location.txt'

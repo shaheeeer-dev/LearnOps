@@ -5,11 +5,11 @@ INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes,
 (
   '11111111-1111-1111-1111-111111111111',
   'lesson-1-linux-basics',
-  'Linux Basics',
+  'Linux Basics & Filesystem',
   'Linux Fundamentals',
   'Beginner',
-  90,
-  'Master the foundation of Linux: file systems, navigation, file operations, and text searching. Every DevOps engineer starts here.'
+  45,
+  'Explore Linux distributions, command help, directory structure, navigation, absolute and relative paths, and hidden files.'
 ),
 (
   '22222222-2222-2222-2222-222222222222',

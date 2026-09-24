@@ -2,43 +2,133 @@
   "questions": [
     {
       "id": "q1",
-      "question": "What command shows you the absolute path of your current directory?",
-      "options": ["ls", "pwd", "cd", "find"],
-      "answer": "pwd",
-      "explanation": "pwd (Print Working Directory) shows the full absolute path of your current location.",
-      "points": 20
+      "question": "Which statement describes a Linux distribution?",
+      "options": [
+        "A package of the Linux kernel and supporting tools",
+        "The shell that interprets terminal commands",
+        "The kernel without any additional tools",
+        "A directory containing installed applications"
+      ],
+      "answer": "A package of the Linux kernel and supporting tools",
+      "explanation": "Ubuntu, Debian, and Fedora package the Linux kernel with tools and software management.",
+      "points": 10
     },
     {
       "id": "q2",
-      "question": "Which command would you use to create nested directories like ~/projects/web/src in one command?",
-      "options": ["mkdir ~/projects/web/src", "mkdir -p ~/projects/web/src", "mkdir -r ~/projects/web/src", "touch -p ~/projects/web/src"],
-      "answer": "mkdir -p ~/projects/web/src",
-      "explanation": "The -p flag creates parent directories as needed. Without it, mkdir fails if intermediate directories don't exist.",
-      "points": 20
+      "question": "What is the difference between a terminal and a shell?",
+      "options": [
+        "The terminal interprets commands; the shell only displays output",
+        "The terminal provides the text interface; the shell interprets commands",
+        "The terminal and shell are two names for the Linux kernel",
+        "A terminal can only be used by the root user"
+      ],
+      "answer": "The terminal provides the text interface; the shell interprets commands",
+      "explanation": "The terminal is the interface you interact with; Bash is a shell that reads and runs commands.",
+      "points": 10
     },
     {
       "id": "q3",
-      "question": "You need to watch a log file update in real time. Which command do you use?",
-      "options": ["cat /var/log/app.log", "less /var/log/app.log", "tail -f /var/log/app.log", "head -f /var/log/app.log"],
-      "answer": "tail -f /var/log/app.log",
-      "explanation": "tail -f (follow) streams new lines as they are written to the file — essential for real-time debugging.",
-      "points": 20
+      "question": "Which command opens the manual for ls?",
+      "options": [
+        "ls --help",
+        "help ls",
+        "man ls",
+        "man cd"
+      ],
+      "answer": "man ls",
+      "explanation": "man ls opens the ls manual. Press q to leave the viewer.",
+      "points": 10
     },
     {
       "id": "q4",
-      "question": "What does the -r flag do with both cp and rm?",
-      "options": ["Asks for confirmation before each action", "Makes the command run as root", "Applies the command recursively to directories and their contents", "Restores from backup"],
-      "answer": "Applies the command recursively to directories and their contents",
-      "explanation": "Without -r, cp and rm only work on files. -r (recursive) makes them descend into directories.",
-      "points": 20
+      "question": "Which command shows quick options for ls?",
+      "options": [
+        "ls --help",
+        "man ls",
+        "help cd",
+        "ls -l"
+      ],
+      "answer": "ls --help",
+      "explanation": "GNU ls supports --help. For the Bash built-in cd, use help cd.",
+      "points": 10
     },
     {
       "id": "q5",
-      "question": "Which directory should you check first when an application is producing errors?",
-      "options": ["/etc", "/usr/bin", "/var/log", "/tmp"],
-      "answer": "/var/log",
-      "explanation": "/var/log is the standard location for log files. Most applications and system services write logs here.",
-      "points": 20
+      "question": "Which directory normally stores system-wide configuration?",
+      "options": [
+        "/home",
+        "/var/log",
+        "/tmp",
+        "/etc"
+      ],
+      "answer": "/etc",
+      "explanation": "/etc holds system-wide configuration; /var/log commonly holds logs.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "You are in /var/log. Where does cd .. take you?",
+      "options": [
+        "/",
+        "/var",
+        "/home/learner",
+        "/var/log"
+      ],
+      "answer": "/var",
+      "explanation": ".. refers to the parent directory, which is /var here.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "Which is an absolute path?",
+      "options": [
+        "workspace/notes.txt",
+        "../etc",
+        "/etc",
+        "./Documents"
+      ],
+      "answer": "/etc",
+      "explanation": "An absolute path starts with / and is resolved from the root directory.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "After running ls /etc from /home/learner/workspace, what does pwd print?",
+      "options": [
+        "/etc",
+        "/home/learner",
+        "/",
+        "/home/learner/workspace"
+      ],
+      "answer": "/home/learner/workspace",
+      "explanation": "ls lists a directory without changing the working directory. Only a navigation command such as cd changes your location.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "Which command lists hidden entries without including . and ..?",
+      "options": [
+        "ls -A",
+        "ls -a",
+        "ls -l",
+        "ls -1"
+      ],
+      "answer": "ls -A",
+      "explanation": "ls -A includes hidden names but omits the current-directory entry (.) and parent-directory entry (..). The -1 option controls the number of entries per line, not hidden-file visibility.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "For the learner user, what does cd ~ do?",
+      "options": [
+        "Goes to /",
+        "Goes to /root",
+        "Goes to /home/learner",
+        "Returns to the previous directory"
+      ],
+      "answer": "Goes to /home/learner",
+      "explanation": "~ expands to this user’s home directory. cd - returns to the previous directory.",
+      "points": 10
     }
   ]
 }

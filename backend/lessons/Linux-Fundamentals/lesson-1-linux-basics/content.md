@@ -1,328 +1,311 @@
 ## Learning Objectives
 
-After this lesson, you will be able to:
-- [ ] Explain the Linux filesystem hierarchy and locate key directories
-- [ ] Navigate the filesystem using `pwd`, `cd`, and `ls`
-- [ ] Create, copy, move, and delete files and directories
-- [ ] Find files using `find` and `locate`
-- [ ] View file contents using `cat`, `head`, `tail`, and `less`
-- [ ] Search for text inside files using `grep`
+After this lesson, you should be able to:
+
+- Explain Linux distributions, terminals, and shells.
+- Look up commands using `man`, `--help`, and Bash `help`.
+- Recognize the main Linux directories and their purposes.
+- Navigate using `pwd`, `cd`, and `ls`.
+- Use absolute and relative paths and display hidden files.
 
 ---
 
-## Why Linux?
+## Linux and Distributions
 
-Every server you'll ever work with in DevOps runs Linux. AWS EC2 instances, DigitalOcean droplets, Docker containers — they all start with Linux.
+**Linux** is the kernel: the part of an operating system that manages hardware, memory, and processes. A **Linux distribution** combines the kernel with system tools, libraries, and software management.
 
-When your app crashes at 2am, you need to:
-- SSH into the server
-- Navigate to the log directory
-- Find the error
-- Fix it fast
+| Distribution | General characteristics |
+| --- | --- |
+| Ubuntu | Debian-based; commonly used on desktops and servers |
+| Debian | Community-maintained; emphasizes stable releases |
+| Fedora | Community distribution with frequent releases of newer software |
+| Red Hat Enterprise Linux (RHEL) | Enterprise distribution with commercial support |
 
-That requires knowing Linux basics fluently.
+Linux is widely used in servers, cloud infrastructure, and containers. The navigation commands in this lesson work across these distributions. **The LearnOps lab uses Ubuntu and Bash.**
+
+## Terminal and Shell Basics
+
+A **terminal** provides a text interface for entering commands and viewing output. A **shell** interprets those commands. Bash and Zsh are examples of shells.
+
+A typical terminal prompt looks like this:
+
+```text
+learner@lab:~/workspace$
+```
+
+| Part | Meaning |
+| --- | --- |
+| `learner` | Current username |
+| `lab` | Hostname |
+| `~/workspace` | Current directory, with `~` representing the user's home |
+| `$` | Usually an ordinary user prompt; `#` often indicates root |
+
+Prompts can be customized; the symbol alone does not prove your permissions. Type the command **after** the prompt, without copying `$` or `learner@lab`.
+
+### Command structure
+
+```bash
+ls -a /etc
+```
+
+- `ls`: command to run.
+- `-a`: option that includes hidden entries.
+- `/etc`: target directory to list.
+
+Options change a command's behavior. Arguments specify what it acts on. Commands do not all support the same options.
+
+### Useful terminal shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| Enter | Run the command |
+| Up / Down Arrow | Browse previous commands |
+| Tab | Complete a command or path; completion may require more characters |
+| Ctrl+C | Interrupt a running command |
+| Ctrl+L | Clear the visible terminal display |
 
 ---
+
+## Getting Command Help
+
+### `man` — Read the manual
+
+```bash
+man ls
+```
+
+Manual pages describe a command's purpose, syntax, and options. In the usual manual viewer:
+
+| Key | Action |
+| --- | --- |
+| Arrow keys / Space | Scroll / move forward a page |
+| `/almost-all`, then Enter | Search for `almost-all` in the `ls` manual |
+| `n` | Move to the next match |
+| `q` | Quit the viewer |
+
+### `--help` — Show a quick reference
+
+```bash
+ls --help
+/usr/bin/pwd --help
+```
+
+GNU command-line tools commonly support `--help`. In Bash, plain `pwd` is usually a built-in, so use `help pwd` for its help or `/usr/bin/pwd --help` for the external GNU command. Other programs may use different help options.
+
+### `help` — Explain Bash built-ins
+
+```bash
+help cd
+help pwd
+```
+
+`cd` is part of the shell itself. Bash's `help` documents built-ins directly.
+
+> Minimal Linux installations may omit manual pages. The LearnOps lab includes `man`; on another system, use available command help or the tool's documentation.
 
 ## The Linux Filesystem Hierarchy
 
-Unlike Windows (C:\ drive, D:\ drive), Linux has a **single tree** starting at `/` (root).
+Linux has a single directory tree beginning at **`/`**, called the root directory. Files and directories are located within this tree.
 
 ```text
-/ (root — everything lives here)
-├── /home        ← User home directories (/home/shaheer)
-├── /etc         ← System configuration files
-├── /var         ← Variable data: logs, databases, mail
-│   └── /var/log ← Log files (check here when things break)
-├── /usr         ← User programs and libraries
-│   ├── /usr/bin ← Executable programs (ls, cat, grep...)
-│   └── /usr/lib ← Libraries
-├── /bin         ← Essential system commands
-├── /tmp         ← Temporary files (cleared on reboot)
-├── /opt         ← Optional/third-party software
-├── /dev         ← Device files (hard drives, terminals)
-├── /proc        ← Virtual: running processes info
-└── /sys         ← Virtual: kernel and hardware info
+/
+├── home/
+│   └── learner/
+│       └── workspace/
+├── etc/
+├── var/
+│   └── log/
+├── usr/
+│   ├── bin/
+│   └── lib/
+├── tmp/
+├── opt/
+├── root/
+├── dev/
+├── proc/
+└── sys/
 ```
 
-### Key Directories DevOps Engineers Use Daily
+| Directory | Purpose |
+| --- | --- |
+| `/home` | Home directories for ordinary users |
+| `/etc` | System-wide configuration |
+| `/var` | Changing data such as logs, caches, and application data |
+| `/var/log` | Many system and application log files |
+| `/usr` | Installed software, libraries, and shared data |
+| `/usr/bin` | Many executable commands |
+| `/bin` | Essential commands; often a link to `/usr/bin` on modern systems |
+| `/tmp` | Temporary files; cleanup behavior depends on system configuration |
+| `/opt` | Additional application software |
+| `/root` | Usually the root user's home directory |
+| `/dev` | Device interfaces |
+| `/proc` and `/sys` | Virtual files exposing process, kernel, and device information |
 
-| Directory | Purpose | When you use it |
-|-----------|---------|-----------------|
-| `/etc` | Config files | Editing nginx.conf, sshd_config |
-| `/var/log` | Log files | Debugging errors |
-| `/home/username` | Your files | Working directory |
-| `/tmp` | Temp storage | Scratch space, safe to delete |
-| `/opt` | Third-party apps | Installing Jenkins, custom tools |
-| `/proc` | Process info | Checking CPU, memory, running processes |
+**`/`, `/root`, and `~` are different.** `/` is the filesystem root; `/root` is a home directory; `~` expands to your own home directory. For the lab user, `~` means `/home/learner`.
 
 ---
 
-## Navigating the Filesystem
+## Navigating Directories
 
-### pwd — Print Working Directory
+### `pwd` — Print the working directory
+
+The working directory is your current location in the filesystem.
 
 ```bash
 pwd
-# Output: /home/shaheer
 ```
 
-Always know where you are. Get in the habit of typing `pwd` when lost.
-
-### cd — Change Directory
-
-```bash
-cd /var/log         # Go to /var/log (absolute path)
-cd ~                # Go to your home directory
-cd ..               # Go up one directory
-cd ../..            # Go up two directories
-cd -                # Go back to previous directory
-cd logs             # Go into 'logs' subdirectory (relative path)
-```
-
-**Absolute vs Relative:**
-- `/var/log` — absolute (starts with `/`, always the same regardless of where you are)
-- `logs/nginx` — relative (relative to your current position)
-
-### ls — List Directory Contents
-
-```bash
-ls                  # Basic list
-ls -l               # Long format (permissions, owner, size, date)
-ls -la              # Include hidden files (starting with .)
-ls -lh              # Human-readable file sizes (KB, MB, GB)
-ls -lR              # Recursive (all subdirectories)
-ls -lt              # Sort by modification time (newest first)
-ls /var/log         # List a specific directory
-```
-
-**Reading `ls -la` output:**
+At the start of the lab, the output is:
 
 ```text
-drwxr-xr-x  2 shaheer developers 4096 Jul 16 10:00 workspace/
--rw-r--r--  1 shaheer developers 1234 Jul 16 09:30 notes.txt
-^           ^ ^       ^          ^    ^             ^
-type+perms  links owner group    size date          name
+/home/learner/workspace
 ```
 
-- `d` at start = directory, `-` = regular file
-- Permissions (10 chars): see Lesson 2 for full explanation
-
----
-
-## Creating Files and Directories
-
-### touch — Create Empty File
+### `cd` — Change directory
 
 ```bash
-touch notes.txt              # Create empty file
-touch file1.txt file2.txt    # Create multiple files
-touch /tmp/testfile          # Create file at specific path
+cd /var/log       # Go to an absolute path
+cd ..             # Move to the parent directory
+cd /              # Go to the filesystem root
+cd ~              # Go to your home directory
+cd                # Also go to your home directory
+cd -              # Return to the previous directory
 ```
 
-Also updates the last-modified timestamp on existing files.
+A successful `cd` usually produces no output. `cd -` also prints the destination. Use `pwd` to confirm your location.
 
-### mkdir — Make Directory
+### Absolute and relative paths
 
-```bash
-mkdir projects               # Create single directory
-mkdir -p projects/web/src    # Create nested directories (-p = parents)
-mkdir dir1 dir2 dir3         # Create multiple directories
-```
+An **absolute path** starts with `/` and is resolved from the filesystem root. A **relative path** is resolved from the current working directory.
 
-**Always use `-p`** when creating nested paths — avoids errors if intermediate dirs don't exist.
+If your current directory is `/home/learner`:
 
----
+| Path | Resolves to |
+| --- | --- |
+| `/home/learner/workspace` | `/home/learner/workspace` |
+| `workspace` | `/home/learner/workspace` |
+| `./workspace` | `/home/learner/workspace` |
+| `../` | `/home` |
+| `/workspace` | `/workspace`, a different location |
 
-## Copying, Moving, and Deleting
-
-### cp — Copy Files
-
-```bash
-cp file.txt backup.txt               # Copy file
-cp file.txt /tmp/backup.txt          # Copy to different location
-cp -r myproject/ /backup/myproject/  # Copy directory (-r = recursive)
-cp -p file.txt backup.txt            # Preserve permissions and timestamps
-```
-
-### mv — Move/Rename Files
+`.` means the current directory; `..` means its parent. `~` is a shell shortcut, expanded before the command runs.
 
 ```bash
-mv old-name.txt new-name.txt         # Rename file
-mv file.txt /var/backups/            # Move file to directory
-mv mydir/ /opt/mydir/                # Move directory
-```
-
-`mv` also works as rename — just move to same directory with new name.
-
-### rm — Remove Files
-
-```bash
-rm file.txt                          # Delete file (no trash can!)
-rm -i file.txt                       # Ask for confirmation first (safer)
-rm -r myproject/                     # Remove directory and contents
-rm -rf myproject/                    # Force remove (no prompts) — DANGEROUS
-```
-
-> ⚠️ **`rm -rf` has no undo.** Never run `rm -rf /` or `rm -rf *` in the wrong directory. This has destroyed production servers.
-
----
-
-## Finding Files
-
-### find — Search the Filesystem
-
-```bash
-find /var/log -name "*.log"         # Find all .log files in /var/log
-find /home -name "notes.txt"        # Find by exact name
-find /tmp -type f                   # Find only files (not directories)
-find /tmp -type d                   # Find only directories
-find /var/log -mtime -7             # Modified in last 7 days
-find /var/log -size +100M           # Files larger than 100MB
-find / -name "nginx.conf" 2>/dev/null  # Suppress permission errors
-```
-
-### locate — Fast File Search
-
-```bash
-locate nginx.conf                    # Find by name (uses database index)
-locate -i report.txt                 # Case-insensitive search
-sudo updatedb                        # Update the locate database
-```
-
-`locate` is faster than `find` but only searches the index (updated nightly). Use `find` when you need real-time accuracy.
-
----
-
-## Viewing File Contents
-
-### cat — Show Entire File
-
-```bash
-cat /etc/hosts                       # Show file contents
-cat -n file.txt                      # Show with line numbers
-cat file1.txt file2.txt              # Show multiple files concatenated
-```
-
-Best for short files. For long files, use `less`.
-
-### less — Paged Viewing
-
-```bash
-less /var/log/syslog                 # Navigate with arrow keys
-# Controls: q (quit), / (search), n (next match), g (top), G (bottom)
-```
-
-### head and tail
-
-```bash
-head file.txt                        # First 10 lines (default)
-head -n 20 file.txt                  # First 20 lines
-tail file.txt                        # Last 10 lines
-tail -n 50 file.txt                  # Last 50 lines
-tail -f /var/log/syslog              # Follow live (essential for debugging!)
-```
-
-`tail -f` is one of the most-used DevOps commands. It streams new lines as they're written — perfect for watching logs in real time.
-
-### grep — Search File Contents
-
-```bash
-grep "error" /var/log/syslog                  # Find lines with "error"
-grep -i "error" /var/log/syslog               # Case-insensitive
-grep -r "FAILED" /var/log/                    # Recursive (search all files)
-grep -n "error" file.txt                      # Show line numbers
-grep -v "debug" /var/log/syslog               # Invert: show lines WITHOUT "debug"
-grep -c "error" /var/log/syslog               # Count matching lines
-cat /var/log/syslog | grep "error" | tail -20 # Chain commands with pipes
-```
-
----
-
-## Putting It Together (Real DevOps Scenario)
-
-**Situation:** You SSH into a server. The app is down. Find out why.
-
-```bash
-# 1. Where am I?
+cd /home/learner
+cd workspace
 pwd
-
-# 2. Where are the logs?
-ls /var/log/
-
-# 3. Check the app log (last 100 lines)
-tail -n 100 /var/log/myapp/app.log
-
-# 4. Find all errors in the last 50 lines
-tail -n 50 /var/log/myapp/app.log | grep -i "error"
-
-# 5. Watch live as the app tries to restart
-tail -f /var/log/myapp/app.log
-
-# 6. Find config file
-find /etc -name "myapp.conf" 2>/dev/null
-
-# 7. Check the config
-cat /etc/myapp/myapp.conf
 ```
 
-That's a real debugging session in under 10 commands.
+Output:
+
+```text
+/home/learner/workspace
+```
+
+**Path names are case-sensitive:** `Documents` and `documents` differ. Quote paths containing spaces, for example `cd "team notes"`, if that directory exists.
+
+## Listing Files and Hidden Entries
+
+### `ls` — List directory contents
+
+```bash
+ls                # List entries in the current directory
+ls /etc           # List another directory without moving there
+ls -l             # Show a detailed listing
+ls -lh            # Show details with human-readable sizes
+ls -a             # Include hidden entries, . and ..
+ls -A             # Include hidden entries, excluding . and ..
+ls -1             # Print one entry per line
+```
+
+Options can be combined: `ls -1A` lists visible and hidden entries, one per line, without `.` and `..`.
+
+> `-1` is the number one. `-l` is lowercase L. They have different meanings.
+
+### Reading a detailed listing
+
+Example output from `ls -l`:
+
+```text
+drwxr-xr-x 2 learner learner 4096 Sep 24 10:00 Documents
+-rw-r--r-- 1 learner learner   24 Sep 24 10:00 notes.txt
+```
+
+The columns show type and permissions, link count, owner, group, size, modification time, and name. A leading `d` identifies a directory; `-` identifies a regular file. Permissions and links are covered in later lessons.
+
+### Hidden files and directories
+
+Names beginning with a dot are omitted by a normal `ls`. Examples include `.profile` and `.config`.
+
+```bash
+ls -A ~
+```
+
+This lists your home directory including hidden entries. **Hidden does not mean protected or encrypted**; the dot only affects normal listing behavior.
 
 ---
 
-## Common Mistakes
+## Common Errors
 
-1. **Using `rm` without `-i` for important files** — always confirm before deleting
-2. **Forgetting `-r` with `cp` or `rm` for directories** — these flags are required
-3. **Using `cat` for huge files** — use `less` or `tail` instead
-4. **Absolute vs relative path confusion** — when in doubt, use absolute paths
-5. **Not using `find ... 2>/dev/null`** — permission errors flood the output; suppress them
+| Error or confusion | Explanation and correction |
+| --- | --- |
+| `No such file or directory` | Check spelling, case, and the starting directory with `pwd` |
+| `Not a directory` | `cd` needs a directory, not a regular file |
+| `Permission denied` | You may lack access; confirm the intended path before trying elevated privileges |
+| `ls /etc` did not move you | `ls` lists; `cd` changes directory |
+| `cd /` did not go home | Use `cd ~` or `cd` for your home directory |
+| The manual is still open | Press `q` to return to the shell |
 
----
-
-## Quick Reference Card
-
-```bash
-pwd                    # Where am I?
-ls -la                 # What's here?
-cd /path               # Go to path
-cd ..                  # Go up one level
-touch file.txt         # Create empty file
-mkdir -p a/b/c         # Create nested dirs
-cp -r src/ dst/        # Copy directory
-mv old.txt new.txt     # Rename/move
-rm -ri mydir/          # Delete safely
-find /path -name "*.log"  # Find files
-tail -f /var/log/syslog   # Watch live logs
-grep -i "error" file.txt  # Search in file
-```
-
-
-## Saving Command Output
-
-Read-only commands do not leave evidence in the filesystem. In this lab, save their
-output to the named answer files so Check Solution can check your results.
-`>` creates or replaces a file; `>>` appends. Use `>` for these exercises to avoid duplicates.
+## Quick Reference
 
 ```bash
-echo "Practice note" > ~/workspace/example.txt
-cat ~/workspace/example.txt
-ls -1 /etc > ~/workspace/etc-list.txt  # One entry per line
-find /tmp -type f -name "*.txt" > ~/workspace/text-files.txt
-grep -i "warning" application.log > warnings.txt
+pwd                   # Current location
+cd /path              # Navigate using an absolute path
+cd directory          # Navigate using a relative path
+cd ..                 # Parent directory
+cd ~                  # Home directory
+cd -                  # Previous directory
+ls -lh                # Detailed listing with readable sizes
+ls -1A                # One entry per line, including hidden names
+man ls                # Full manual
+ls --help             # Quick help for ls
+help cd               # Bash built-in help
 ```
 
-The grader checks saved results, not your command history. Keep source log files unchanged.
-For the copy exercise, use `echo "Linux practice" > ...` to write a single line before copying it.
+## Lab: Filesystem Navigation
 
-## Interactive Lab
+Start the lab from the **Lab** tab. Your working directory is `/home/learner/workspace`. The prepared practice files are under `/opt/linux-practice`; they represent configuration, home, and log directories. No `sudo` is required.
 
-The terminal starts in `/home/learner/workspace`. Use the exact file paths below.
+```text
+/opt/linux-practice/
+├── etc/demo.conf
+├── home/demo/
+│   ├── .config/
+│   ├── .profile
+│   ├── Documents/
+│   └── welcome.txt
+└── var/log/demo.log
+```
 
-1. Navigate to /var/log/demo and save pwd output to ~/workspace/location.txt and ls -1 output to ~/workspace/log-list.txt
-2. Create both ~/workspace/project/src and ~/workspace/project/docs directories
-3. Write Linux practice to ~/workspace/project/src/notes.txt and copy it to ~/workspace/project/docs/notes.txt
-4. Find all regular .log files under /var/log/demo and save their absolute paths to ~/workspace/log-files.txt
-5. Save all lines matching error, case-insensitively, from ~/workspace/practice/errors.log to ~/workspace/error-lines.txt
+### Saving results for validation
 
-Run **Check Solution** after making changes. Every task starts incomplete.
+Navigation commands do not create a record that the grader can check. Use **`>` to save command output** to the specified answer file. This creates or replaces that file, and the output will not appear in the terminal.
+
+```bash
+pwd > ~/workspace/practice-location.txt
+ls -1 /etc > ~/workspace/practice-list.txt
+```
+
+These two filenames are examples, not graded answers. Keep `~/workspace/` in your answer paths so the destination stays correct after changing directory. Output redirection is covered further in the reading and editing lesson.
+
+### Tasks
+
+1. Navigate to /opt/linux-practice/etc and save pwd output to ~/workspace/config-location.txt
+2. From /opt/linux-practice/etc, move up one directory and save pwd output to ~/workspace/parent-location.txt
+3. List the visible entries in /opt/linux-practice/home/demo, one per line, and save them to ~/workspace/visible-list.txt
+4. List all entries in /opt/linux-practice/home/demo including hidden entries but excluding . and .., one per line, and save them to ~/workspace/all-list.txt
+5. Return to your home directory and save pwd output to ~/workspace/home-location.txt
+
+Select **Check Solution** after saving your answers. Each task begins incomplete. Validation compares saved results, not command history; listing order does not matter. Empty, missing, or incorrect answers fail. Keep the prepared files unchanged and overwrite an incorrect answer with the corrected output before checking again.
+
+The **Quiz** reviews the lesson concepts. **Scenarios** contains review questions, a worked path-troubleshooting example, and an independent navigation exercise.

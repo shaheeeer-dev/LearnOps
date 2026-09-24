@@ -19,9 +19,12 @@ def docker(*args, check=True, input=None):
 
 
 class Lab:
-    def __init__(self, slug):
+    def __init__(self, slug, challenge=False):
         self.directory = ROOT / 'lessons' / 'Linux-Fundamentals' / slug
         self.metadata = json.loads((self.directory / 'metadata.json').read_text())
+        self.challenge = challenge
+        self.tasks = (json.loads((self.directory / "scenarios.json").read_text())["challengeLab"]["tasks"]
+                      if challenge else self.metadata["labTasks"])
         self.id = None
         self.checks = 0
 
@@ -40,9 +43,10 @@ class Lab:
                 docker('cp', str(ROOT / 'docker/configure-lab-sudo.sh'), f'{self.id}:/lesson/configure-lab-sudo.sh')
                 docker('exec', '--user=root', self.id, 'bash', '/lesson/configure-lab-sudo.sh', self.metadata['labCredentials']['password'])
                 self.check_sudo_password()
-            for name in ('lab-setup.sh', 'validation.sh'):
+            names = ('challenge-setup.sh', 'challenge-validation.sh') if self.challenge else ('lab-setup.sh', 'validation.sh')
+            for name in names:
                 docker('cp', str(self.directory / name), f'{self.id}:/lesson/{name}')
-            docker('exec', '--user=root', self.id, 'bash', '/lesson/lab-setup.sh')
+            docker('exec', '--user=root', self.id, 'bash', '/lesson/' + names[0])
             self.expect([], 'fresh setup')
             return self
         except BaseException:
@@ -76,15 +80,18 @@ class Lab:
         print('PASS sudo requests a password, rejects wrong input, and accepts the displayed password without warnings', flush=True)
 
     def expect(self, passed, label):
-        result = docker('exec', '--user=root', self.id, 'bash', '/lesson/validation.sh', check=False)
+        result = docker('exec', '--user=root', self.id, 'bash', '/lesson/' + ('challenge-validation.sh' if self.challenge else 'validation.sh'), check=False)
         rows = [line.split(':', 4) for line in result.stdout.splitlines() if line.startswith('TASK:')]
-        assert len(rows) == len(self.metadata['labTasks']) == 5, result.stdout
-        assert [row[1] for row in rows] == [f'T{i}' for i in range(1, 6)], result.stdout
-        assert [row[2] for row in rows] == self.metadata['labTasks'], 'Metadata/validator task mismatch'
+        count = len(self.tasks)
+        prefix = 'C' if self.challenge else 'T'
+        status = 'CHALLENGE' if self.challenge else 'LAB'
+        assert len(rows) == count, result.stdout
+        assert [row[1] for row in rows] == [f'{prefix}{i}' for i in range(1, count + 1)], result.stdout
+        assert [row[2] for row in rows] == self.tasks, 'Metadata/validator task mismatch'
         actual = [i for i, row in enumerate(rows, 1) if row[3] == 'PASS']
         assert actual == passed, f'{label}: expected {passed}, got {actual}\n{result.stdout}\n{result.stderr}'
-        assert result.returncode == (0 if len(passed) == 5 else 1), result.stdout
-        assert ('LAB_STATUS:COMPLETE' in result.stdout) == (len(passed) == 5), result.stdout
+        assert result.returncode == (0 if len(passed) == count else 1), result.stdout
+        assert (f'{status}_STATUS:COMPLETE' in result.stdout) == (len(passed) == count), result.stdout
         assert not result.stderr.strip(), result.stderr
         self.checks += 1
         print(f"PASS {self.metadata['title']}: {label}", flush=True)
@@ -92,22 +99,32 @@ class Lab:
 
 def basics():
     with Lab('lesson-1-linux-basics') as lab:
-        lab.solve('mkdir -p project/src project/docs; touch project/src/notes.txt project/docs/notes.txt')
-        lab.expect([2], 'empty files do not count as written/copied answers')
-        lab.solve('cd /var/log/demo; pwd > ~/workspace/location.txt; ls -1 > ~/workspace/log-list.txt')
-        lab.expect([1, 2], 'saved navigation answer')
-        lab.solve('echo "Linux practice" > project/src/notes.txt; echo wrong > project/docs/notes.txt')
-        lab.expect([1, 2], 'different copy rejected')
-        lab.solve('cp project/src/notes.txt project/docs/notes.txt; find /var/log/demo -name "*.log" > log-files.txt; grep error practice/errors.log > error-lines.txt')
-        lab.expect([1, 2, 3], 'directory matches and case-sensitive grep rejected')
-        lab.solve('find /var/log/demo -type f -name "*.log" > log-files.txt; grep -i error practice/errors.log > error-lines.txt')
+        lab.solve('man -w ls; MANPAGER=cat man ls >/dev/null; ls --help >/dev/null; help cd >/dev/null')
+        lab.expect([], 'help exercises do not precomplete answers')
+        lab.solve('touch config-location.txt parent-location.txt visible-list.txt all-list.txt home-location.txt')
+        lab.expect([], 'empty answer files rejected')
+        lab.solve('cd /opt/linux-practice/etc; pwd > ~/workspace/config-location.txt; cd ..; pwd > ~/workspace/parent-location.txt')
+        lab.expect([1, 2], 'absolute and relative navigation answers')
+        lab.solve('ls -1 /opt/linux-practice/home/demo > visible-list.txt; ls -1a /opt/linux-practice/home/demo > all-list.txt')
+        lab.expect([1, 2, 3], 'dot and dot-dot excluded from hidden listing')
+        lab.solve('ls -1A /opt/linux-practice/home/demo > all-list.txt; cd ~; pwd > ~/workspace/home-location.txt')
         lab.expect([1, 2, 3, 4, 5], 'complete solution')
-        lab.solve('sort -r log-files.txt -o log-files.txt; sort -r log-list.txt -o log-list.txt')
-        lab.expect([1, 2, 3, 4, 5], 'equivalent unordered file listings accepted')
-        lab.solve('echo /var/log/demo/missing.log >> log-files.txt; echo extra >> error-lines.txt')
-        lab.expect([1, 2, 3], 'extra output rejected')
-        lab.solve(': > practice/errors.log; : > error-lines.txt')
-        lab.expect([1, 2, 3], 'emptying the source cannot turn an empty answer into a pass')
+        lab.solve('sort -r visible-list.txt -o visible-list.txt; sort -r all-list.txt -o all-list.txt')
+        lab.expect([1, 2, 3, 4, 5], 'listing order does not matter')
+        lab.solve('echo Documents >> visible-list.txt; echo / >> home-location.txt')
+        lab.expect([1, 2, 4], 'duplicate listing and extra path rejected')
+        lab.solve('rm config-location.txt; ln -s /lesson/expected/config-location.txt config-location.txt; echo wrong > parent-location.txt; ls -1 /opt/linux-practice/home/demo > all-list.txt')
+        lab.expect([], 'symlink answers, wrong paths and missing hidden entries rejected')
+
+    with Lab('lesson-1-linux-basics', challenge=True) as lab:
+        lab.solve('touch challenge-configs.txt challenge-home.txt challenge-location.txt')
+        lab.expect([], 'empty challenge answers rejected')
+        lab.solve('ls -1 /opt/navigation-review/etc > challenge-configs.txt; ls -1 /opt/navigation-review/home/demo > challenge-home.txt')
+        lab.expect([1], 'challenge needs actual hidden entries')
+        lab.solve('ls -1A /opt/navigation-review/home/demo > challenge-home.txt; cd /opt/navigation-review/etc; cd ../var/log; pwd > ~/workspace/challenge-location.txt')
+        lab.expect([1, 2, 3], 'complete challenge solution')
+        lab.solve('echo invented.conf >> challenge-configs.txt; echo wrong > challenge-location.txt')
+        lab.expect([2], 'invented findings rejected')
 
 
 def permissions():

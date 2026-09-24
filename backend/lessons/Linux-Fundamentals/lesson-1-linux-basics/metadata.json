@@ -1,23 +1,23 @@
 {
   "id": "lesson-1-linux-basics",
   "slug": "lesson-1-linux-basics",
-  "title": "Linux Basics",
+  "title": "Linux Basics & Filesystem",
   "topic": "Linux Fundamentals",
   "difficulty": "Beginner",
-  "estimatedTimeMinutes": 90,
+  "estimatedTimeMinutes": 45,
   "prerequisites": [],
   "learningObjectives": [
-    "Understand the Linux filesystem hierarchy and why it exists",
-    "Navigate directories confidently using pwd, cd, and ls",
-    "Create, copy, move, and delete files and directories",
-    "Find files using find and locate",
-    "View and search file contents using cat, head, tail, and grep"
+    "Explain Linux distributions and distinguish a terminal from a shell",
+    "Look up command syntax and options with man, --help, and Bash help",
+    "Identify the purpose of common Linux directories",
+    "Navigate with pwd and cd using absolute and relative paths",
+    "Use ls options to display detailed listings and hidden entries"
   ],
   "labTasks": [
-    "Navigate to /var/log/demo and save pwd output to ~/workspace/location.txt and ls -1 output to ~/workspace/log-list.txt",
-    "Create both ~/workspace/project/src and ~/workspace/project/docs directories",
-    "Write Linux practice to ~/workspace/project/src/notes.txt and copy it to ~/workspace/project/docs/notes.txt",
-    "Find all regular .log files under /var/log/demo and save their absolute paths to ~/workspace/log-files.txt",
-    "Save all lines matching error, case-insensitively, from ~/workspace/practice/errors.log to ~/workspace/error-lines.txt"
+    "Navigate to /opt/linux-practice/etc and save pwd output to ~/workspace/config-location.txt",
+    "From /opt/linux-practice/etc, move up one directory and save pwd output to ~/workspace/parent-location.txt",
+    "List the visible entries in /opt/linux-practice/home/demo, one per line, and save them to ~/workspace/visible-list.txt",
+    "List all entries in /opt/linux-practice/home/demo including hidden entries but excluding . and .., one per line, and save them to ~/workspace/all-list.txt",
+    "Return to your home directory and save pwd output to ~/workspace/home-location.txt"
   ]
 }

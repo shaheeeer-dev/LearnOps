@@ -1,51 +1,32 @@
-#!/bin/bash
-# Lesson 1 Challenge: The Mystery Server — validation
-
+#!/usr/bin/env bash
+set -u
+export LC_ALL=C
+LAB=/home/learner/workspace
 PASS=0
 FAIL=0
-AUDIT="/home/learner/workspace/server-audit.txt"
-
+matches() {
+  local name="$1" kind="$2"
+  [[ -f "$LAB/$name" && ! -L "$LAB/$name" && -f "/lesson/expected/$name" ]] || return 1
+  if [[ "$kind" == listing ]]; then
+    diff -q "/lesson/expected/$name" <(sort "$LAB/$name") >/dev/null 2>&1
+  else
+    cmp -s "/lesson/expected/$name" "$LAB/$name"
+  fi
+}
 check_task() {
-  local id="$1"
-  local description="$2"
-  local result="$3"
-  local message="$4"
-  if [ "$result" -eq 0 ]; then
-    echo "TASK:${id}:${description}:PASS:${message}"
+  local id="$1" description="$2" name="$3" kind="$4"
+  if matches "$name" "$kind"; then
+    printf 'TASK:%s:%s:PASS:Correct\n' "$id" "$description"
     PASS=$((PASS + 1))
   else
-    echo "TASK:${id}:${description}:FAIL:${message}"
+    printf 'TASK:%s:%s:FAIL:Save the exact command result to ~/workspace/%s and try again.\n' "$id" "$description" "$name"
     FAIL=$((FAIL + 1))
   fi
 }
-
-# Task 1: audit file exists
-if [ -f "$AUDIT" ]; then
-  check_task "C1" "Create server-audit.txt summary file" 0 "Audit file found"
-else
-  check_task "C1" "Create server-audit.txt summary file" 1 "Create ~/workspace/server-audit.txt with your findings"
-fi
-
-# Task 2: audit mentions config or log findings
-if [ -f "$AUDIT" ] && grep -qiE 'config|log|nginx|error|find' "$AUDIT"; then
-  check_task "C2" "Document config and log findings in audit file" 0 "Audit contains relevant findings"
-else
-  check_task "C2" "Document config and log findings in audit file" 1 "Include config files and log analysis in your audit"
-fi
-
-# Task 3: audit has meaningful length (not empty one-liner)
-if [ -f "$AUDIT" ] && [ "$(wc -l < "$AUDIT")" -ge 3 ]; then
-  check_task "C3" "Provide a detailed audit (at least 3 lines)" 0 "Audit file has sufficient detail"
-else
-  check_task "C3" "Provide a detailed audit (at least 3 lines)" 1 "Write a more complete audit with multiple findings"
-fi
-
-echo ""
-echo "Results: ${PASS} passed, ${FAIL} failed"
-if [ "$FAIL" -eq 0 ]; then
-  echo "CHALLENGE_STATUS:COMPLETE"
-  exit 0
-else
-  echo "CHALLENGE_STATUS:INCOMPLETE"
-  exit 1
-fi
+check_task C1 'List visible entries in /opt/navigation-review/etc, one per line, and save them to ~/workspace/challenge-configs.txt' 'challenge-configs.txt' listing
+check_task C2 'List all entries in /opt/navigation-review/home/demo excluding . and .., one per line, and save them to ~/workspace/challenge-home.txt' 'challenge-home.txt' listing
+check_task C3 'Navigate from /opt/navigation-review/etc to ../var/log and save pwd output to ~/workspace/challenge-location.txt' 'challenge-location.txt' path
+printf '\nResults: %s passed, %s failed\n' "$PASS" "$FAIL"
+if (( FAIL == 0 )); then echo 'CHALLENGE_STATUS:COMPLETE'; exit 0; fi
+echo 'CHALLENGE_STATUS:INCOMPLETE'
+exit 1

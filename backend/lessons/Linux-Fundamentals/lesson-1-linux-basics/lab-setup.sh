@@ -1,32 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 LAB=/home/learner/workspace
-mkdir -p "$LAB/practice" /var/log/demo/archive /var/log/demo/not-a-file.log
-cat > "$LAB/practice/errors.log" <<'EOF'
-2026-07-16 10:00:01 INFO Application started
-2026-07-16 10:01:15 ERROR Database connection failed
-2026-07-16 10:01:20 error Retrying database connection
-2026-07-16 10:01:25 WARNING Slow response detected
-2026-07-16 10:01:30 Error User authentication failed
-2026-07-16 10:01:35 INFO Service restarted
-2026-07-16 10:02:00 DEBUG Loading configuration
-2026-07-16 10:02:05 ERROR Disk usage exceeded threshold
-EOF
-printf 'Application started\n' > /var/log/demo/application.log
-printf 'Access log\n' > /var/log/demo/nginx.log
-printf 'Archived event\n' > /var/log/demo/archive/old.log
-printf 'This is not a log file\n' > /var/log/demo/README.txt
-chmod 755 /var/log/demo /var/log/demo/archive /var/log/demo/not-a-file.log
-chmod 644 /var/log/demo/application.log /var/log/demo/nginx.log /var/log/demo/archive/old.log /var/log/demo/README.txt
-# Snapshot expected output before learners edit anything. Do not create answer files.
-mkdir -p /lesson/expected
-LC_ALL=C ls -1 /var/log/demo | LC_ALL=C sort > /lesson/expected/log-list.txt
-find /var/log/demo -type f -name '*.log' | LC_ALL=C sort > /lesson/expected/log-files.txt
-grep -i error "$LAB/practice/errors.log" > /lesson/expected/error-lines.txt
-chown -R learner:learner "$LAB"
-echo 'Linux Basics lab ready. Save command output with >. Answer files do not exist yet.'
-printf "%s\n" '1. Navigate to /var/log/demo and save pwd output to ~/workspace/location.txt and ls -1 output to ~/workspace/log-list.txt'
-printf "%s\n" '2. Create both ~/workspace/project/src and ~/workspace/project/docs directories'
-printf "%s\n" '3. Write Linux practice to ~/workspace/project/src/notes.txt and copy it to ~/workspace/project/docs/notes.txt'
-printf "%s\n" '4. Find all regular .log files under /var/log/demo and save their absolute paths to ~/workspace/log-files.txt'
-printf "%s\n" '5. Save all lines matching error, case-insensitively, from ~/workspace/practice/errors.log to ~/workspace/error-lines.txt'
+BASE=/opt/linux-practice
+mkdir -p "$LAB" /lesson/expected "$BASE/etc" "$BASE/home/demo/.config" "$BASE/home/demo/Documents" "$BASE/var/log"
+printf 'Practice fixture\n' > "$BASE/etc/demo.conf"
+printf 'Practice fixture\n' > "$BASE/home/demo/.profile"
+printf 'Practice fixture\n' > "$BASE/home/demo/welcome.txt"
+printf 'Practice fixture\n' > "$BASE/var/log/demo.log"
+chmod -R a+rX "$BASE"
+export LC_ALL=C
+printf '%s\n' "$BASE/etc" > /lesson/expected/config-location.txt
+printf '%s\n' "$BASE" > /lesson/expected/parent-location.txt
+ls -1 "$BASE/home/demo" | sort > /lesson/expected/visible-list.txt
+ls -1A "$BASE/home/demo" | sort > /lesson/expected/all-list.txt
+printf '/home/learner\n' > /lesson/expected/home-location.txt
+# Fixtures and expected results belong to root; answer files are not created.
+chown -R root:root "$BASE" /lesson/expected
+chmod -R go-w "$BASE" /lesson/expected
+chown learner:learner "$LAB"
+echo 'Filesystem navigation exercises ready. Save answers in ~/workspace. All tasks start incomplete.'
+printf '%s\n' '1. Navigate to /opt/linux-practice/etc and save pwd output to ~/workspace/config-location.txt'
+printf '%s\n' '2. From /opt/linux-practice/etc, move up one directory and save pwd output to ~/workspace/parent-location.txt'
+printf '%s\n' '3. List the visible entries in /opt/linux-practice/home/demo, one per line, and save them to ~/workspace/visible-list.txt'
+printf '%s\n' '4. List all entries in /opt/linux-practice/home/demo including hidden entries but excluding . and .., one per line, and save them to ~/workspace/all-list.txt'
+printf '%s\n' '5. Return to your home directory and save pwd output to ~/workspace/home-location.txt'

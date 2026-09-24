@@ -29,6 +29,18 @@ export async function connectDB(): Promise<void> {
 
 async function migrateSchema(): Promise<void> {
   await pool.query(`
+    -- Keep existing installations aligned with the revised first lesson.
+    -- Preserve its ID and slug so learner progress and prerequisites stay linked.
+    UPDATE lessons
+    SET title = 'Linux Basics & Filesystem',
+        estimated_time_minutes = 45,
+        description = 'Explore Linux distributions, command help, directory structure, navigation, absolute and relative paths, and hidden files.'
+    WHERE slug = 'lesson-1-linux-basics'
+      AND (title, estimated_time_minutes, description) IS DISTINCT FROM (
+        'Linux Basics & Filesystem', 45,
+        'Explore Linux distributions, command help, directory structure, navigation, absolute and relative paths, and hidden files.'
+      );
+
     CREATE OR REPLACE FUNCTION update_updated_at()
     RETURNS TRIGGER AS $$
     BEGIN
