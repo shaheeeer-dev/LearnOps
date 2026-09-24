@@ -21,6 +21,15 @@ INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes,
   'Create and organize files, inspect types and timestamps, and understand inodes, hard links, and symbolic links.'
 ),
 (
+  '66666666-6666-6666-6666-666666666666',
+  'lesson-3-reading-editing-finding',
+  'Reading, Editing & Finding Files',
+  'Linux Fundamentals',
+  'Beginner',
+  60,
+  'Read and edit text, search filenames and contents, compare file versions, and save command output safely.'
+),
+(
   '22222222-2222-2222-2222-222222222222',
   'lesson-4-linux-permissions',
   'Linux Permissions',
@@ -49,8 +58,8 @@ INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes,
 )
 ON CONFLICT (slug) DO NOTHING;
 
--- Published sequence: Basics -> Files & Links -> Permissions -> Users.
--- Lessons 3 and 5 will be inserted into this chain when authored.
+-- Published sequence: Basics -> Files & Links -> Reading -> Permissions -> Users.
+-- Lesson 5 will be inserted into this chain when authored.
 -- Shell Scripting lesson-1 has no prerequisites
 INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id) VALUES
 (
@@ -58,8 +67,12 @@ INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id) VALUES
   '11111111-1111-1111-1111-111111111111'
 ),
 (
-  '22222222-2222-2222-2222-222222222222',
+  '66666666-6666-6666-6666-666666666666',
   '55555555-5555-5555-5555-555555555555'
+),
+(
+  '22222222-2222-2222-2222-222222222222',
+  '66666666-6666-6666-6666-666666666666'
 ),
 (
   '33333333-3333-3333-3333-333333333333',

@@ -51,14 +51,20 @@ async function migrateSchema(): Promise<void> {
             'Files, Directories & Links', 'Linux Fundamentals', 'Beginner', 60,
             'Create and organize files, inspect types and timestamps, and understand inodes, hard links, and symbolic links.')
     ON CONFLICT (slug) DO NOTHING;
-    -- Replace only the previous Basics -> Permissions edge. Preserve other prerequisites.
+    INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes, description)
+    VALUES ('66666666-6666-6666-6666-666666666666', 'lesson-3-reading-editing-finding', 'Reading, Editing & Finding Files',
+            'Linux Fundamentals', 'Beginner', 60, 'Read and edit text, search filenames and contents, compare file versions, and save command output safely.')
+    ON CONFLICT (slug) DO NOTHING;
+    -- Replace earlier published prerequisites for Permissions with Reading.
+
     DELETE FROM lesson_prerequisites
     WHERE lesson_id = (SELECT id FROM lessons WHERE slug = 'lesson-4-linux-permissions')
-      AND prerequisite_lesson_id = (SELECT id FROM lessons WHERE slug = 'lesson-1-linux-basics');
+      AND prerequisite_lesson_id IN (SELECT id FROM lessons WHERE slug IN ('lesson-1-linux-basics', 'lesson-2-files-directories-links'));
     INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id)
     SELECT child.id, parent.id FROM lessons child JOIN lessons parent ON
       (child.slug = 'lesson-2-files-directories-links' AND parent.slug = 'lesson-1-linux-basics') OR
-      (child.slug = 'lesson-4-linux-permissions' AND parent.slug = 'lesson-2-files-directories-links')
+      (child.slug = 'lesson-3-reading-editing-finding' AND parent.slug = 'lesson-2-files-directories-links') OR
+      (child.slug = 'lesson-4-linux-permissions' AND parent.slug = 'lesson-3-reading-editing-finding')
     ON CONFLICT DO NOTHING;
 
     CREATE OR REPLACE FUNCTION update_updated_at()

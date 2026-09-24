@@ -1,0 +1,74 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "When would you use cat, less, head, or tail?",
+      "keyPoints": [
+        "cat displays a short file in full",
+        "less browses long text",
+        "head and tail select the beginning and end",
+        "tail -f follows appended data until interrupted"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "How do you save and exit in Nano and Vim?",
+      "keyPoints": [
+        "Nano: Ctrl+O, Enter, Ctrl+X",
+        "Vim: Esc, :wq, Enter",
+        "Vim :q! discards unsaved edits"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "How do find, locate, and grep differ?",
+      "keyPoints": [
+        "find searches the current filesystem tree",
+        "locate searches an index of paths which may be stale",
+        "grep searches lines inside files"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "How do > and >> differ?",
+      "keyPoints": [
+        "> creates or replaces output",
+        ">> creates or appends output",
+        "Do not redirect onto the input file"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "How do you interpret a unified diff?",
+      "keyPoints": [
+        "--- identifies old and +++ identifies new",
+        "Within hunks, - removes and + adds",
+        "Status 1 means different, not a comparison failure"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "Check a configuration change",
+    "description": "Compare two saved configuration versions before editing the working copy. Identify which setting changed and preserve the other settings.",
+    "setup": "In the standard lab, /opt/reading-reference/old.conf and new.conf differ in their mode setting. The editable working copy is ~/workspace/app.conf.",
+    "steps": [
+      "diff -u /opt/reading-reference/old.conf /opt/reading-reference/new.conf \u2014 inspect changed lines; exit status 1 is expected",
+      "nano ~/workspace/app.conf \u2014 change mode to production and debug to false; preserve port=8080",
+      "Ctrl+O, Enter, Ctrl+X \u2014 save and exit Nano",
+      "cat ~/workspace/app.conf \u2014 verify all three settings",
+      "grep -i error /opt/reading-reference/app.log \u2014 display all matching error lines"
+    ],
+    "expectedFinding": "The reference comparison changes mode from development to production. The final working copy should contain mode=production, port=8080, and debug=false.",
+    "lesson": "Compare versions, make a targeted edit, and verify the saved file instead of assuming an editor exit saved it."
+  },
+  "challengeLab": {
+    "title": "Independent Practice: Edit and Inspect",
+    "description": "Work in ~/workspace/review. Use cat or less to inspect the references, either editor to correct service.conf, and grep and find to produce the requested results. The grader checks saved files, not which editor was used.",
+    "tasks": [
+      "Edit ~/workspace/review/service.conf to match /opt/reading-review/expected.conf exactly",
+      "Save all case-insensitive error lines from /opt/reading-review/events.log to ~/workspace/review/errors.txt in original order",
+      "Find all regular .txt files under /opt/reading-review and save their absolute paths to ~/workspace/review/text-files.txt"
+    ],
+    "noHints": true
+  }
+}

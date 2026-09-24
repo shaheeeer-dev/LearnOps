@@ -1,0 +1,134 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Which command is best for browsing a long log without editing it?",
+      "options": [
+        "cat app.log",
+        "less app.log",
+        "nano app.log",
+        "touch app.log"
+      ],
+      "answer": "less app.log",
+      "explanation": "less provides paging and searching without editing. Press q to exit.",
+      "points": 10
+    },
+    {
+      "id": "q2",
+      "question": "Which command displays the last five lines of a file?",
+      "options": [
+        "head -n 5 app.log",
+        "tail -f app.log",
+        "tail -n 5 app.log",
+        "cat -n app.log"
+      ],
+      "answer": "tail -n 5 app.log",
+      "explanation": "tail -n 5 selects the last five lines; -f follows future output.",
+      "points": 10
+    },
+    {
+      "id": "q3",
+      "question": "How do you save in Nano and then exit?",
+      "options": [
+        "Ctrl+O, Enter, Ctrl+X",
+        "Esc, :q!, Enter",
+        "Ctrl+K, Ctrl+U",
+        "Ctrl+C, Ctrl+L"
+      ],
+      "answer": "Ctrl+O, Enter, Ctrl+X",
+      "explanation": "Ctrl+O writes the file, Enter confirms its name, and Ctrl+X exits.",
+      "points": 10
+    },
+    {
+      "id": "q4",
+      "question": "After editing in Vim Insert mode, how do you save and exit?",
+      "options": [
+        "Type :q! while still in Insert mode",
+        "Press Ctrl+O",
+        "Press i again",
+        "Press Esc, type :wq, then Enter"
+      ],
+      "answer": "Press Esc, type :wq, then Enter",
+      "explanation": "Esc returns to Normal mode; :wq writes the file and quits.",
+      "points": 10
+    },
+    {
+      "id": "q5",
+      "question": "Which command finds regular .conf files recursively?",
+      "options": [
+        "find /etc -type d -name '*.conf'",
+        "find /etc -type f -name '*.conf'",
+        "grep '.conf' /etc",
+        "locate -type f /etc"
+      ],
+      "answer": "find /etc -type f -name '*.conf'",
+      "explanation": "-type f excludes directories, and the quoted pattern is passed to find.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "Why might locate miss a file that find can see?",
+      "options": [
+        "locate reads only text files",
+        "find needs an index",
+        "The locate index has not been refreshed",
+        "The file has no extension"
+      ],
+      "answer": "The locate index has not been refreshed",
+      "explanation": "locate searches stored paths; find searches the current directory tree.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "Which command prints whole matching lines regardless of error capitalization?",
+      "options": [
+        "grep -i 'error' app.log",
+        "grep -c 'error' app.log",
+        "find app.log -name error",
+        "grep -v 'error' app.log"
+      ],
+      "answer": "grep -i 'error' app.log",
+      "explanation": "-i ignores case; no -n or -c means lines are printed without added numbering or counts.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "What does diff exit status 1 mean?",
+      "options": [
+        "The files match",
+        "Both files were edited",
+        "The command is missing",
+        "The files differ"
+      ],
+      "answer": "The files differ",
+      "explanation": "Status 1 is expected when differences are found; status 2 indicates trouble.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "Which operator appends output without replacing existing text?",
+      "options": [
+        ">",
+        ">>",
+        "-n",
+        "-u"
+      ],
+      "answer": ">>",
+      "explanation": ">> appends. > creates or truncates the destination.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "Why is cat app.conf > app.conf unsafe?",
+      "options": [
+        "cat cannot read configuration files",
+        "It changes permissions",
+        "The shell empties the file before cat reads it",
+        "It creates a hard link"
+      ],
+      "answer": "The shell empties the file before cat reads it",
+      "explanation": "Redirection is prepared before the command runs. Use a different destination.",
+      "points": 10
+    }
+  ]
+}

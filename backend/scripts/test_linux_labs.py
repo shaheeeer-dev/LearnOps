@@ -162,6 +162,40 @@ def files_and_links():
         lab.expect([1, 2], 'regular file cannot stand in for symbolic link')
 
 
+def reading_editing_finding():
+    with Lab('lesson-3-reading-editing-finding') as lab:
+        lab.solve('nano --version; vim --version; less --version; locate --version')
+        lab.solve('touch first-lines.txt last-lines.txt config-files.txt errors.txt config.diff report.txt indexed-file.txt')
+        lab.expect([], 'empty output files fail all tasks')
+        lab.solve('head -n 3 /opt/reading-reference/app.log > first-lines.txt; tail -n 2 /opt/reading-reference/app.log > last-lines.txt')
+        lab.expect([1], 'correct head and tail output')
+        lab.solve("printf 'mode=production\\nport=8080\\ndebug=true\\n' > app.conf")
+        lab.expect([1], 'partial edit fails')
+        lab.solve('cp /opt/reading-reference/new.conf app.conf; find /opt/reading-reference -name "*.conf" > config-files.txt; grep error /opt/reading-reference/app.log > errors.txt')
+        lab.expect([1, 2], 'directory matches and case-sensitive grep fail')
+        lab.solve('find /opt/reading-reference -type f -name "*.conf" > config-files.txt; grep -i error /opt/reading-reference/app.log > errors.txt')
+        lab.expect([1, 2, 3, 4], 'current file search and case-insensitive lines')
+        lab.solve('diff -u /opt/reading-reference/new.conf /opt/reading-reference/old.conf > config.diff || test $? -eq 1')
+        lab.expect([1, 2, 3, 4], 'reversed comparison fails')
+        lab.solve('diff -u /opt/reading-reference/old.conf /opt/reading-reference/new.conf > config.diff || test $? -eq 1')
+        lab.solve('cat /opt/reading-reference/header.txt > report.txt; cat /opt/reading-reference/footer.txt >> report.txt; locate -d /lesson/reading.db service.conf > indexed-file.txt')
+        lab.expect([1, 2, 3, 4, 5, 6, 7], 'complete standard solution')
+        lab.solve("touch new-unindexed.txt; test -z \"$(locate -d /lesson/reading.db new-unindexed.txt || true)\"; sort -r config-files.txt -o config-files.txt")
+        lab.expect([1, 2, 3, 4, 5, 6, 7], 'listing order is irrelevant and index is a snapshot')
+        lab.solve('cat /opt/reading-reference/footer.txt >> report.txt; grep -in error /opt/reading-reference/app.log > errors.txt')
+        lab.expect([1, 2, 3, 5, 7], 'duplicate append and line-number prefixes fail')
+        lab.solve('rm first-lines.txt; ln -s /lesson/expected/first-lines.txt first-lines.txt')
+        lab.expect([2, 3, 5, 7], 'symlink to expected answer rejected')
+
+    with Lab('lesson-3-reading-editing-finding', challenge=True) as lab:
+        lab.solve('cp /opt/reading-review/expected.conf review/service.conf; grep error /opt/reading-review/events.log > review/errors.txt; find /opt/reading-review -name "*.txt" > review/text-files.txt')
+        lab.expect([1], 'challenge requires all error cases and regular files')
+        lab.solve('grep -i error /opt/reading-review/events.log > review/errors.txt; find /opt/reading-review -type f -name "*.txt" > review/text-files.txt')
+        lab.expect([1, 2, 3], 'complete challenge solution')
+        lab.solve('echo extra >> review/service.conf; echo invented >> review/text-files.txt')
+        lab.expect([2], 'extra settings and invented paths fail')
+
+
 def permissions():
     with Lab('lesson-4-linux-permissions') as lab:
         lab.solve('chmod 645 permissions-lab/script.sh')
@@ -207,6 +241,7 @@ def users():
 if __name__ == '__main__':
     basics()
     files_and_links()
+    reading_editing_finding()
     permissions()
     users()
     print('All published Linux lab lifecycle tests passed.')

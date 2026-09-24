@@ -23,6 +23,7 @@ beforeEach(() => {
 it.each([
   ['lesson-1-linux-basics', ['no-new-privileges:true']],
   ['lesson-2-files-directories-links', ['no-new-privileges:true']],
+  ['lesson-3-reading-editing-finding', ['no-new-privileges:true']],
   ['lesson-4-linux-permissions', ['no-new-privileges:true']],
   ['lesson-6-users-groups', []],
 ])('starts %s with its required sudo policy and restricted container', async (lessonSlug, securityOpt) => {

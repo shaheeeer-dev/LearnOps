@@ -6,7 +6,7 @@
   "difficulty": "Beginner",
   "estimatedTimeMinutes": 75,
   "prerequisites": [
-    "lesson-2-files-directories-links"
+    "lesson-3-reading-editing-finding"
   ],
   "learningObjectives": [
     "Explain the Linux permission model: owner, group, others",

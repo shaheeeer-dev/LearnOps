@@ -1,0 +1,28 @@
+{
+  "id": "lesson-3-reading-editing-finding",
+  "slug": "lesson-3-reading-editing-finding",
+  "title": "Reading, Editing & Finding Files",
+  "topic": "Linux Fundamentals",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 60,
+  "prerequisites": [
+    "lesson-2-files-directories-links"
+  ],
+  "learningObjectives": [
+    "Read short files and browse long files with cat, less, head, and tail",
+    "Make and save simple text edits in Nano and Vim",
+    "Find current files with find and indexed paths with locate",
+    "Search file contents with basic grep options",
+    "Compare text files with diff and interpret its exit status",
+    "Save or append command output without overwriting source files"
+  ],
+  "labTasks": [
+    "Save the first 3 lines of /opt/reading-reference/app.log to ~/workspace/first-lines.txt and the last 2 lines to ~/workspace/last-lines.txt",
+    "Edit ~/workspace/app.conf so its only lines are mode=production, port=8080, and debug=false, in that order",
+    "Find all regular .conf files under /opt/reading-reference and save their absolute paths to ~/workspace/config-files.txt",
+    "Save every line containing error, ignoring case, from /opt/reading-reference/app.log to ~/workspace/errors.txt in original order",
+    "Save the unified diff from /opt/reading-reference/old.conf to /opt/reading-reference/new.conf to ~/workspace/config.diff using diff -u",
+    "Copy /opt/reading-reference/header.txt to ~/workspace/report.txt, then append the contents of /opt/reading-reference/footer.txt without replacing the header",
+    "Use locate with /lesson/reading.db to find the indexed file named service.conf and save its absolute path to ~/workspace/indexed-file.txt"
+  ]
+}
