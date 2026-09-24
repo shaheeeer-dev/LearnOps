@@ -78,7 +78,7 @@ it('requires every prerequisite, not just one', async () => {
 
 it('returns the configured lab credentials beside the lesson task data', async () => {
   (query as jest.Mock).mockResolvedValue([]);
-  const res = await request(app).get('/api/lessons/lesson-3-users-groups').set('Authorization', authorization);
+  const res = await request(app).get('/api/lessons/lesson-6-users-groups').set('Authorization', authorization);
   expect(res.status).toBe(200);
   expect(res.body.lesson.labCredentials).toEqual({ username: 'learner', password: 'user123' });
   expect(res.body.lesson.labTasks).toHaveLength(5);

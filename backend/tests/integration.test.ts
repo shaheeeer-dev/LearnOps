@@ -226,7 +226,7 @@ describe('Lessons routes', () => {
           },
           {
             id: '222',
-            slug: 'lesson-2-linux-permissions',
+            slug: 'lesson-4-linux-permissions',
             title: 'Linux Permissions',
             topic: 'Linux Fundamentals',
             difficulty: 'Beginner',
@@ -234,7 +234,7 @@ describe('Lessons routes', () => {
           },
           {
             id: '333',
-            slug: 'lesson-3-users-groups',
+            slug: 'lesson-6-users-groups',
             title: 'Users & Groups',
             topic: 'Linux Fundamentals',
             difficulty: 'Beginner',
@@ -244,7 +244,7 @@ describe('Lessons routes', () => {
         // Single batched prereq query: lesson-1 has none, lesson-2 requires lesson-1, lesson-3 requires lesson-2
         .mockResolvedValueOnce([
           { lesson_id: '222', prerequisite_slug: 'lesson-1-linux-basics' },
-          { lesson_id: '333', prerequisite_slug: 'lesson-2-linux-permissions' },
+          { lesson_id: '333', prerequisite_slug: 'lesson-4-linux-permissions' },
         ]);
 
       const res = await request(app).get('/api/lessons/courses');
@@ -267,7 +267,7 @@ describe('Lessons routes', () => {
       (queryOne as jest.Mock).mockResolvedValueOnce({ id: 'lesson-222' });
       (query as jest.Mock).mockResolvedValueOnce([{ prerequisite_id: 'lesson-111', prerequisite_slug: 'lesson-1-linux-basics' }]);
 
-      const res = await request(app).get('/api/lessons/lesson-2-linux-permissions/check-prerequisites');
+      const res = await request(app).get('/api/lessons/lesson-4-linux-permissions/check-prerequisites');
       expect(res.status).toBe(200);
       expect(res.body.canAccess).toBe(false);
       expect(res.body.missingPrerequisites).toEqual(['lesson-1-linux-basics']);
@@ -294,7 +294,7 @@ describe('Lessons routes', () => {
         .mockResolvedValueOnce([]); // none completed
 
       const res = await request(app)
-        .get('/api/lessons/lesson-2-linux-permissions/check-prerequisites')
+        .get('/api/lessons/lesson-4-linux-permissions/check-prerequisites')
         .set(authHeader());
       expect(res.status).toBe(200);
       expect(res.body.canAccess).toBe(false);

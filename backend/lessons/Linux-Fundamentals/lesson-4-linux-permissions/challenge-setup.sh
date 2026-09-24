@@ -1,6 +1,6 @@
 #!/bin/bash
 set -e
-# Lesson 2 Challenge: Permission Cleanup — environment setup
+# Lesson 4 Challenge: Permission Cleanup — environment setup
 
 echo "Setting up Permissions Challenge environment..."
 
@@ -29,7 +29,7 @@ chown -R learner:learner /home/learner/workspace/permissions-challenge || true
 echo "Challenge: Fix permissions in ${BASE} as described in the lesson." 
 echo "Tasks: make script executable, secure secrets.env (600), set report.txt to 640 and owner learner:developers, fix webroot to 755." 
 #!/bin/bash
-# Lesson 2 Challenge: Secure the Python Application — setup
+# Lesson 4 Challenge: Secure the Python Application — setup
 
 set -e
 

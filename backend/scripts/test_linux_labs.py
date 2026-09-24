@@ -127,8 +127,43 @@ def basics():
         lab.expect([2], 'invented findings rejected')
 
 
+def files_and_links():
+    with Lab('lesson-2-files-directories-links') as lab:
+        lab.solve('mkdir -p project/src project/docs; touch project/src/notes.txt')
+        lab.expect([1], 'create directories and empty notes')
+        lab.solve('ln -s ../../reference/plan.txt project/docs/plan.txt')
+        lab.expect([1], 'symlink is not an independent copy')
+        lab.solve('rm project/docs/plan.txt; cp reference/plan.txt project/docs/plan.txt; cp inbox/draft.txt project/src/release.txt')
+        lab.expect([1, 2], 'copying does not satisfy moving')
+        lab.solve('rm project/src/release.txt; mv inbox/draft.txt project/src/release.txt; rm cleanup/obsolete.txt; rmdir cleanup/empty-dir')
+        lab.expect([1, 2, 3, 4], 'move and selective cleanup')
+        lab.solve('cp project/docs/plan.txt project/docs/plan-hard.txt; ln -s missing.txt project/docs/plan-soft.txt')
+        lab.expect([1, 2, 3, 4], 'copy and dangling symlink rejected as correct links')
+        lab.solve('rm project/docs/plan-hard.txt project/docs/plan-soft.txt; ln project/docs/plan.txt project/docs/plan-hard.txt; ln -s plan.txt project/docs/plan-soft.txt')
+        lab.expect([1, 2, 3, 4, 5], 'real hard link and relative symlink accepted')
+        lab.solve('touch -r reference/timestamp.txt project/src/release.txt')
+        lab.expect([1, 2, 3, 4, 5, 6], 'reference timestamp solution')
+        lab.expect([1, 2, 3, 4, 5, 6], 'repeated validation preserves correct result')
+        lab.solve('echo changed > cleanup/keep.txt; echo changed > project/docs/plan-hard.txt')
+        lab.expect([1, 3, 6], 'shared inode edits affect both names and protected content is checked')
+        lab.solve('echo changed > project/src/release.txt; touch -r reference/timestamp.txt project/src/release.txt')
+        lab.expect([1], 'correct timestamp with wrong content rejected')
+
+    with Lab('lesson-2-files-directories-links', challenge=True) as lab:
+        lab.solve('cd link-review; ln source.txt backup.txt')
+        lab.expect([], 'challenge hard link is not a backup copy')
+        lab.solve('cd link-review; rm backup.txt; cp source.txt backup.txt; cp source.txt archive.txt')
+        lab.expect([1], 'archive copy does not satisfy hard link task')
+        lab.solve('cd link-review; rm archive.txt; ln source.txt archive.txt; rm source.txt')
+        lab.expect([1, 2], 'hard link survives removal and old symbolic link is broken')
+        lab.solve('cd link-review; rm current.txt; ln -s archive.txt current.txt')
+        lab.expect([1, 2, 3], 'repaired symbolic link completes challenge')
+        lab.solve('cd link-review; rm current.txt; cp archive.txt current.txt')
+        lab.expect([1, 2], 'regular file cannot stand in for symbolic link')
+
+
 def permissions():
-    with Lab('lesson-2-linux-permissions') as lab:
+    with Lab('lesson-4-linux-permissions') as lab:
         lab.solve('chmod 645 permissions-lab/script.sh')
         lab.expect([], 'other execute bit is not owner execute')
         lab.solve('chmod u+x permissions-lab/script.sh')
@@ -144,7 +179,7 @@ def permissions():
 
 
 def users():
-    with Lab('lesson-3-users-groups') as lab:
+    with Lab('lesson-6-users-groups') as lab:
         lab.solve('sudo useradd -m -s /bin/bash deploy')
         lab.expect([1], 'creating deploy does not satisfy account lock task')
         lab.solve('sudo groupadd webteam-extra; sudo usermod -aG webteam-extra deploy; sudo groupadd webteam')
@@ -171,6 +206,7 @@ def users():
 
 if __name__ == '__main__':
     basics()
+    files_and_links()
     permissions()
     users()
-    print('All three Linux lab lifecycle tests passed.')
+    print('All published Linux lab lifecycle tests passed.')

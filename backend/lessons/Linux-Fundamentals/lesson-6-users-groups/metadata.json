@@ -1,12 +1,12 @@
 {
-  "id": "lesson-3-users-groups",
-  "slug": "lesson-3-users-groups",
+  "id": "lesson-6-users-groups",
+  "slug": "lesson-6-users-groups",
   "title": "Users & Groups",
   "topic": "Linux Fundamentals",
   "difficulty": "Beginner",
   "estimatedTimeMinutes": 80,
   "prerequisites": [
-    "lesson-2-linux-permissions"
+    "lesson-4-linux-permissions"
   ],
   "learningObjectives": [
     "Explain how Linux manages users and groups",

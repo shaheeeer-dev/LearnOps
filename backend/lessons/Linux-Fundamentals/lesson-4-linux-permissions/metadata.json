@@ -1,12 +1,12 @@
 {
-  "id": "lesson-2-linux-permissions",
-  "slug": "lesson-2-linux-permissions",
+  "id": "lesson-4-linux-permissions",
+  "slug": "lesson-4-linux-permissions",
   "title": "Linux Permissions",
   "topic": "Linux Fundamentals",
   "difficulty": "Beginner",
   "estimatedTimeMinutes": 75,
   "prerequisites": [
-    "lesson-1-linux-basics"
+    "lesson-2-files-directories-links"
   ],
   "learningObjectives": [
     "Explain the Linux permission model: owner, group, others",

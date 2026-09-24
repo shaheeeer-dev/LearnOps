@@ -7,7 +7,7 @@ async function main() {
   const output = process.argv[2];
   if (!output) throw new Error('Pass an output directory for the sample portfolio');
   const root = path.join(__dirname, '../lessons/Linux-Fundamentals');
-  const slugs = ['lesson-1-linux-basics', 'lesson-2-linux-permissions', 'lesson-3-users-groups'];
+  const slugs = ['lesson-1-linux-basics', 'lesson-2-files-directories-links', 'lesson-4-linux-permissions', 'lesson-6-users-groups'];
   const lessons: PortfolioLesson[] = await Promise.all(slugs.map(async (slug, index) => {
     const metadata = JSON.parse(await fs.readFile(path.join(root, slug, 'metadata.json'), 'utf8'));
     return {

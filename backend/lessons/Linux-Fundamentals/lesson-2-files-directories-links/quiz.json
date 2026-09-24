@@ -1,0 +1,134 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "What does touch do to an existing regular file?",
+      "options": [
+        "Erases its contents",
+        "Updates access and modification times without erasing contents",
+        "Creates a second copy",
+        "Changes it into a directory"
+      ],
+      "answer": "Updates access and modification times without erasing contents",
+      "explanation": "touch preserves existing contents and updates timestamps. It creates an empty file only when the path does not exist.",
+      "points": 10
+    },
+    {
+      "id": "q2",
+      "question": "Which command creates project/src when project does not exist?",
+      "options": [
+        "mkdir project/src",
+        "touch project/src",
+        "mkdir -p project/src",
+        "cp project/src"
+      ],
+      "answer": "mkdir -p project/src",
+      "explanation": "mkdir -p creates missing parent directories.",
+      "points": 10
+    },
+    {
+      "id": "q3",
+      "question": "Which command copies a directory and its contents?",
+      "options": [
+        "cp -r source backup",
+        "cp source backup",
+        "mv source backup",
+        "ln source backup"
+      ],
+      "answer": "cp -r source backup",
+      "explanation": "cp -r copies recursively. Check whether backup already exists, because this affects the destination layout.",
+      "points": 10
+    },
+    {
+      "id": "q4",
+      "question": "Which command renames draft.txt to release.txt?",
+      "options": [
+        "cp draft.txt release.txt",
+        "touch release.txt",
+        "ln -s draft.txt release.txt",
+        "mv draft.txt release.txt"
+      ],
+      "answer": "mv draft.txt release.txt",
+      "explanation": "mv changes the name or location. A copy would leave draft.txt in place.",
+      "points": 10
+    },
+    {
+      "id": "q5",
+      "question": "Which command removes a directory only when it is empty?",
+      "options": [
+        "rm -r folder",
+        "rmdir folder",
+        "rm -i folder",
+        "touch folder"
+      ],
+      "answer": "rmdir folder",
+      "explanation": "rmdir fails for a non-empty directory, helping prevent accidental removal of its contents.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "What does a leading l in ls -l output identify?",
+      "options": [
+        "A regular log file",
+        "A locked file",
+        "A symbolic link",
+        "A hard link"
+      ],
+      "answer": "A symbolic link",
+      "explanation": "Symbolic links have type l. A hard link to a regular file still appears as a regular file with type -.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "What is ctime?",
+      "options": [
+        "The last inode metadata-change time",
+        "Always the file creation time",
+        "The last time someone read the file",
+        "The scheduled deletion time"
+      ],
+      "answer": "The last inode metadata-change time",
+      "explanation": "ctime records inode metadata changes, including those caused by writing content. Birth, when available, is creation time.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "Two names on the same filesystem have the same inode. What does this indicate?",
+      "options": [
+        "They are independent copies",
+        "They have identical names",
+        "One must be a directory",
+        "They refer to the same filesystem object"
+      ],
+      "answer": "They refer to the same filesystem object",
+      "explanation": "Hard links share an inode on the same filesystem. Identical content alone does not imply shared inodes.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "After ln plan.txt plan-hard.txt, what happens if plan.txt is removed?",
+      "options": [
+        "Both names disappear",
+        "plan-hard.txt still accesses the file",
+        "plan-hard.txt becomes a symbolic link",
+        "The file becomes empty"
+      ],
+      "answer": "plan-hard.txt still accesses the file",
+      "explanation": "The remaining hard link keeps the file accessible.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "A symlink at project/docs/current.txt stores target plan.txt. Where is the target resolved?",
+      "options": [
+        "The current terminal directory",
+        "The filesystem root",
+        "project/docs/plan.txt",
+        "The home directory"
+      ],
+      "answer": "project/docs/plan.txt",
+      "explanation": "A relative symlink target is resolved from the directory containing the link.",
+      "points": 10
+    }
+  ]
+}

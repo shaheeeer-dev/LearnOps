@@ -41,6 +41,24 @@ async function migrateSchema(): Promise<void> {
         'Explore Linux distributions, command help, directory structure, navigation, absolute and relative paths, and hidden files.'
       );
 
+    -- Reorder published Linux lessons without changing IDs referenced by learner progress.
+    UPDATE lessons SET slug = 'lesson-4-linux-permissions' WHERE slug = 'lesson-2-linux-permissions';
+    UPDATE lessons SET slug = 'lesson-6-users-groups' WHERE slug = 'lesson-3-users-groups';
+    INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes, description)
+    VALUES ('55555555-5555-5555-5555-555555555555', 'lesson-2-files-directories-links',
+            'Files, Directories & Links', 'Linux Fundamentals', 'Beginner', 60,
+            'Create and organize files, inspect types and timestamps, and understand inodes, hard links, and symbolic links.')
+    ON CONFLICT (slug) DO NOTHING;
+    -- Replace only the previous Basics -> Permissions edge. Preserve other prerequisites.
+    DELETE FROM lesson_prerequisites
+    WHERE lesson_id = (SELECT id FROM lessons WHERE slug = 'lesson-4-linux-permissions')
+      AND prerequisite_lesson_id = (SELECT id FROM lessons WHERE slug = 'lesson-1-linux-basics');
+    INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id)
+    SELECT child.id, parent.id FROM lessons child JOIN lessons parent ON
+      (child.slug = 'lesson-2-files-directories-links' AND parent.slug = 'lesson-1-linux-basics') OR
+      (child.slug = 'lesson-4-linux-permissions' AND parent.slug = 'lesson-2-files-directories-links')
+    ON CONFLICT DO NOTHING;
+
     CREATE OR REPLACE FUNCTION update_updated_at()
     RETURNS TRIGGER AS $$
     BEGIN

@@ -1,0 +1,74 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "How do cp and mv differ?",
+      "keyPoints": [
+        "cp makes an independent copy and keeps the source",
+        "mv changes a name or location",
+        "Both may replace an existing destination; -i requests confirmation"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "What happens when touch is used on an existing file?",
+      "keyPoints": [
+        "Contents are not erased",
+        "Access and modification times normally update",
+        "touch -r uses reference access and modification times"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "Explain mtime, atime, and ctime.",
+      "keyPoints": [
+        "mtime records content modification",
+        "atime records access subject to mount policies",
+        "ctime records inode metadata changes; it is not creation time"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "How can you distinguish a hard link from a copy?",
+      "keyPoints": [
+        "Compare inode numbers on the same filesystem with ls -li or stat",
+        "Hard links share an inode and data; copies are independent",
+        "Removing one hard-link name leaves the others usable"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "Why might a symbolic link break after a file is renamed?",
+      "keyPoints": [
+        "A symlink stores a path rather than another hard link to the target inode",
+        "A rename may leave its stored target path missing",
+        "Use readlink to inspect the path and recreate the link with the correct target"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "A symbolic link points to an old filename",
+    "description": "A file was renamed from source.txt to archive.txt. The symbolic link current.txt still points to source.txt. Explain why the link is broken and repair it.",
+    "setup": "This is a worked example. In the challenge lab, create archive.txt as a hard link to source.txt, then remove source.txt before using these steps.",
+    "steps": [
+      "cd ~/workspace/link-review \u2014 enter the directory containing the link",
+      "ls -li \u2014 inspect the entries and inode numbers",
+      "readlink current.txt \u2014 shows the missing target source.txt",
+      "rm -i current.txt \u2014 remove only the broken link; confirm when prompted",
+      "ln -s archive.txt current.txt \u2014 create a link to the existing file",
+      "ls -l current.txt \u2014 verify current.txt -> archive.txt"
+    ],
+    "expectedFinding": "archive.txt still holds the original data. The old symbolic link was broken because it stored the removed source.txt path.",
+    "lesson": "A hard link keeps the same inode accessible; a symbolic link depends on its stored target path."
+  },
+  "challengeLab": {
+    "title": "Independent Practice: Copies and Links",
+    "description": "Work in ~/workspace/link-review. The setup includes source.txt and a symbolic link current.txt pointing to it. Preserve the provided contents. Complete these tasks in order; each result is checked from the filesystem.",
+    "tasks": [
+      "Copy ~/workspace/link-review/source.txt to ~/workspace/link-review/backup.txt as an independent regular file with unchanged contents",
+      "Create ~/workspace/link-review/archive.txt as a hard link to source.txt, then remove source.txt while keeping archive.txt unchanged",
+      "Replace ~/workspace/link-review/current.txt with a symbolic link whose target is archive.txt"
+    ],
+    "noHints": true
+  }
+}

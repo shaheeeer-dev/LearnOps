@@ -1,6 +1,6 @@
 #!/bin/bash
 set -e
-# Lesson 3 Challenge: Users & Groups — environment setup
+# Lesson 6 Challenge: Users & Groups — environment setup
 
 echo "Setting up Users & Groups Challenge environment..."
 

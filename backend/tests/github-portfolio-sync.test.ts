@@ -51,11 +51,11 @@ it.each([401, 403, 500])('does not create a repository on GitHub error %i', asyn
 });
 it('refreshes the database and branch after a concurrent push', async () => {
   rest.git.updateRef.mockRejectedValueOnce({ status: 422 });
-  (query as jest.Mock).mockResolvedValueOnce([row]).mockResolvedValueOnce([row, { ...row, slug: 'lesson-2-linux-permissions', title: 'Permissions' }]);
+  (query as jest.Mock).mockResolvedValueOnce([row]).mockResolvedValueOnce([row, { ...row, slug: 'lesson-4-linux-permissions', title: 'Permissions' }]);
   expect((await githubService.pushProgressCommit(completion)).commitUrl).not.toBeNull();
   expect(rest.git.getRef).toHaveBeenCalledTimes(2);
   expect(query).toHaveBeenCalledTimes(2);
-  expect(JSON.stringify(rest.git.createTree.mock.calls[1][0].tree)).toContain('lesson-2-linux-permissions/submission.md');
+  expect(JSON.stringify(rest.git.createTree.mock.calls[1][0].tree)).toContain('lesson-4-linux-permissions/submission.md');
 });
 it('skips disconnected accounts', async () => {
   (redisGet as jest.Mock).mockResolvedValue(null);
@@ -63,7 +63,7 @@ it('skips disconnected accounts', async () => {
   expect(rest.git.createTree).not.toHaveBeenCalled();
 });
 it('does not export lab credentials from metadata', async () => {
-  (query as jest.Mock).mockResolvedValue([{ ...row, slug: 'lesson-3-users-groups' }]);
+  (query as jest.Mock).mockResolvedValue([{ ...row, slug: 'lesson-6-users-groups' }]);
   await githubService.pushProgressCommit(completion);
   expect(JSON.stringify(rest.git.createTree.mock.calls[0][0].tree)).not.toMatch(/user123|labCredentials/);
 });

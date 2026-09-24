@@ -1,5 +1,5 @@
 #!/bin/bash
-# Lesson 3 Challenge: Users & Groups — validation
+# Lesson 6 Challenge: Users & Groups — validation
 
 PASS=0
 FAIL=0

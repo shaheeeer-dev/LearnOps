@@ -122,6 +122,9 @@ jobs:
         env:
           LAB_IMAGE: learnops-lab:test
 
+      - name: Test Linux catalog migration
+        run: python3 backend/scripts/test_linux_catalog.py
+
       - name: Build backend image
         run: docker build -f backend/Dockerfile -t learnops-backend:test ./backend
 

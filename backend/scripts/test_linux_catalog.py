@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Test lesson catalog migration using disposable PostgreSQL, never the live DB."""
+from pathlib import Path
+import subprocess
+import time
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def run(args, input=None, check=True):
+    return subprocess.run(args, input=input, text=True, capture_output=True, check=check, timeout=90)
+
+
+container = run(['docker', 'run', '-d', '--rm', '--network=none', '-e',
+                 'POSTGRES_HOST_AUTH_METHOD=trust', 'postgres:16-alpine']).stdout.strip()
+
+
+def sql(text, database='postgres'):
+    return run(['docker', 'exec', '-i', container, 'psql', '-U', 'postgres', '-d', database,
+                '-v', 'ON_ERROR_STOP=1', '-At'], input=text).stdout.strip()
+
+
+try:
+    for attempt in range(30):
+        if run(['docker', 'exec', container, 'pg_isready', '-U', 'postgres'], check=False).returncode == 0:
+            break
+        time.sleep(0.5)
+    else:
+        raise AssertionError('PostgreSQL did not start')
+    schema = (ROOT / 'database/schema.sql').read_text()
+    seeds = (ROOT / 'database/seeds.sql').read_text()
+    legacy = seeds.replace('lesson-4-linux-permissions', 'lesson-2-linux-permissions').replace('lesson-6-users-groups', 'lesson-3-users-groups')
+    sql(schema)
+    sql(legacy)
+    sql("DELETE FROM lessons WHERE slug = 'lesson-2-files-directories-links'; "
+        "INSERT INTO lesson_prerequisites VALUES ('22222222-2222-2222-2222-222222222222','11111111-1111-1111-1111-111111111111'); "
+        "INSERT INTO users(id,email) VALUES ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','test@example.invalid'); "
+        "INSERT INTO lesson_progress(user_id,lesson_id,status,score) VALUES "
+        "('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','22222222-2222-2222-2222-222222222222','completed',100);")
+    source = (ROOT / 'backend/src/config/database.ts').read_text()
+    migration = source.split('await pool.query(`', 1)[1].split('`);', 1)[0]
+    sql(migration)
+    sql(migration)
+    assert sql("SELECT l.slug || ':' || p.status || ':' || p.score FROM lesson_progress p JOIN lessons l ON l.id=p.lesson_id") == 'lesson-4-linux-permissions:completed:100'
+    assert sql("SELECT count(*) FROM lessons WHERE slug IN ('lesson-2-linux-permissions','lesson-3-users-groups')") == '0'
+    query = "SELECT l.slug || '>' || p.slug FROM lesson_prerequisites e JOIN lessons l ON l.id=e.lesson_id JOIN lessons p ON p.id=e.prerequisite_lesson_id ORDER BY l.slug,p.slug"
+    expected = '\n'.join(['lesson-2-files-directories-links>lesson-1-linux-basics', 'lesson-4-linux-permissions>lesson-2-files-directories-links', 'lesson-6-users-groups>lesson-4-linux-permissions'])
+    assert sql(query) == expected
+    sql('CREATE DATABASE fresh')
+    sql(schema, 'fresh')
+    sql(seeds, 'fresh')
+    sql(migration, 'fresh')
+    assert sql(query, 'fresh') == expected
+    assert sql('SELECT count(*) FROM lessons', 'fresh') == '5'
+    print('PASS migration preserves progress, updates prerequisites, is repeatable, and matches fresh installs.')
+finally:
+    run(['docker', 'rm', '-f', container], check=False)

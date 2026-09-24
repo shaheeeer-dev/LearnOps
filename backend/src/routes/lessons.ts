@@ -109,7 +109,7 @@ async function loadCourseLessons(userId: string | null) {
   const lessonDirectories = await Promise.all(
     courseNames.map(async (courseName) => {
       const coursePath = path.join(LESSONS_DIR, courseName);
-      const lessonNames = (await getDirectoryNames(coursePath)).sort((a, b) => a.localeCompare(b));
+      const lessonNames = (await getDirectoryNames(coursePath)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
       return {
         courseName,

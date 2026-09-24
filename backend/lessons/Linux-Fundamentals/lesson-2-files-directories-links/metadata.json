@@ -1,0 +1,26 @@
+{
+  "id": "lesson-2-files-directories-links",
+  "slug": "lesson-2-files-directories-links",
+  "title": "Files, Directories & Links",
+  "topic": "Linux Fundamentals",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 60,
+  "prerequisites": [
+    "lesson-1-linux-basics"
+  ],
+  "learningObjectives": [
+    "Create, copy, move, rename, and remove files and directories safely",
+    "Recognize common Linux file types using ls -l and file",
+    "Inspect access, modification, and metadata-change timestamps with stat",
+    "Explain how filenames, inodes, and hard-link counts relate",
+    "Create hard and symbolic links and explain their different behavior when a target is moved or deleted"
+  ],
+  "labTasks": [
+    "Create ~/workspace/project/src and ~/workspace/project/docs, and create an empty regular file at ~/workspace/project/src/notes.txt",
+    "Copy ~/workspace/reference/plan.txt to ~/workspace/project/docs/plan.txt as an independent regular file with unchanged contents",
+    "Move and rename ~/workspace/inbox/draft.txt to ~/workspace/project/src/release.txt with unchanged contents",
+    "Remove ~/workspace/cleanup/obsolete.txt and the empty directory ~/workspace/cleanup/empty-dir, keeping ~/workspace/cleanup/keep.txt unchanged",
+    "Create ~/workspace/project/docs/plan-hard.txt as a hard link to plan.txt and ~/workspace/project/docs/plan-soft.txt as a symbolic link with target plan.txt",
+    "Set the modification timestamp of ~/workspace/project/src/release.txt to match ~/workspace/reference/timestamp.txt without changing its contents"
+  ]
+}

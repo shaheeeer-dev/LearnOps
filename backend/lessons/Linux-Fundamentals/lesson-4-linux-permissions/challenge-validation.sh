@@ -1,5 +1,5 @@
 #!/bin/bash
-# Lesson 2 Challenge: Permission Cleanup — validation
+# Lesson 4 Challenge: Permission Cleanup — validation
 
 PASS=0
 FAIL=0
