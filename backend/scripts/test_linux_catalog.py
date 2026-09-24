@@ -2,13 +2,17 @@
 """Test lesson catalog migration using disposable PostgreSQL, never the live DB."""
 from pathlib import Path
 import subprocess
+import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def run(args, input=None, check=True):
-    return subprocess.run(args, input=input, text=True, capture_output=True, check=check, timeout=90)
+    result = subprocess.run(args, input=input, text=True, capture_output=True, timeout=90)
+    if check and result.returncode:
+        raise RuntimeError(f"Command failed ({result.returncode}): {args}\n{result.stdout}\n{result.stderr}")
+    return result
 
 
 container = run(['docker', 'run', '-d', '--rm', '--network=none', '-e',
@@ -16,17 +20,23 @@ container = run(['docker', 'run', '-d', '--rm', '--network=none', '-e',
 
 
 def sql(text, database='postgres'):
-    return run(['docker', 'exec', '-i', container, 'psql', '-U', 'postgres', '-d', database,
+    return run(['docker', 'exec', '-i', container, 'psql', '-h', '127.0.0.1', '-U', 'postgres', '-d', database,
                 '-v', 'ON_ERROR_STOP=1', '-At'], input=text).stdout.strip()
 
 
 try:
-    for attempt in range(30):
-        if run(['docker', 'exec', container, 'pg_isready', '-U', 'postgres'], check=False).returncode == 0:
+    # The official image starts a temporary socket-only server during initdb.
+    # Wait for the final TCP server, and use the same connection for all SQL.
+    deadline = time.monotonic() + 60
+    while time.monotonic() < deadline:
+        ready = run(['docker', 'exec', '-e', 'PGCONNECT_TIMEOUT=2', container,
+                     'psql', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'postgres',
+                     '-At', '-c', 'SELECT 1'], check=False)
+        if ready.returncode == 0 and ready.stdout.strip() == '1':
             break
         time.sleep(0.5)
     else:
-        raise AssertionError('PostgreSQL did not start')
+        raise AssertionError(f'PostgreSQL TCP server did not start: {ready.stderr}')
     schema = (ROOT / 'database/schema.sql').read_text()
     seeds = (ROOT / 'database/seeds.sql').read_text()
     legacy = seeds.replace('lesson-4-linux-permissions', 'lesson-2-linux-permissions').replace('lesson-6-users-groups', 'lesson-3-users-groups')
@@ -70,5 +80,9 @@ try:
     assert sql(completed) == '1'  # Quiz alone does not complete the lab.
     print('PASS prerequisite eligibility requires both quiz and lab; failed retakes preserve prior passes.')
     print('PASS migration preserves progress, updates prerequisites, is repeatable, and matches fresh installs.')
+except Exception:
+    logs = run(['docker', 'logs', '--tail=100', container], check=False)
+    print(logs.stdout + logs.stderr, file=sys.stderr)
+    raise
 finally:
     run(['docker', 'rm', '-f', container], check=False)
