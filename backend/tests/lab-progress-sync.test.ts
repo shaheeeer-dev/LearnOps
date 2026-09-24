@@ -30,6 +30,9 @@ it('saves completion before syncing the dashboard and keeps completion when GitH
   const result = await request(app).post('/labs/validate')
     .set('Authorization', `Bearer ${jwt.sign({ userId: 'learner' }, process.env.JWT_SECRET)}`)
     .send({ sessionId: 'session' });
+  const completionSql = (query as jest.Mock).mock.calls.find(([sql]) => /UPDATE lesson_progress/.test(sql))![0];
+  expect(completionSql).not.toMatch(/score\s*=/);
+  expect(completionSql).not.toMatch(/quiz_passed\s*=/);
   expect(result.status).toBe(200);
   expect(result.body.passed).toBe(true);
   expect(githubService.pushProgressCommit).toHaveBeenCalledTimes(1);

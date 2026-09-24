@@ -29,6 +29,8 @@ export async function connectDB(): Promise<void> {
 
 async function migrateSchema(): Promise<void> {
   await pool.query(`
+    ALTER TABLE lesson_progress ADD COLUMN IF NOT EXISTS quiz_passed BOOLEAN NOT NULL DEFAULT FALSE;
+
     -- Keep existing installations aligned with the revised first lesson.
     -- Preserve its ID and slug so learner progress and prerequisites stay linked.
     UPDATE lessons

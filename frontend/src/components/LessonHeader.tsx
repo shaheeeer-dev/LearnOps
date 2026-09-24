@@ -3,7 +3,6 @@
 import {
   Award,
   Clock3,
-  Lock,
   ShieldCheck,
   TrendingUp,
 } from 'lucide-react';
@@ -12,15 +11,11 @@ import type { Lesson } from '@/lib/types';
 
 interface LessonHeaderProps {
   lesson: Lesson;
-  locked: boolean;
-  missingPrereqs: string[];
   activeTab: 'learn' | 'quiz' | 'lab' | 'scenarios';
 }
 
 export function LessonHeader({
   lesson,
-  locked,
-  missingPrereqs,
   activeTab,
 }: LessonHeaderProps) {
   const xp =
@@ -159,46 +154,6 @@ export function LessonHeader({
 
         </div>
 
-        {locked && (
-
-          <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5">
-
-            <div className="flex items-start gap-3">
-
-              <Lock className="mt-0.5 h-5 w-5 text-amber-600" />
-
-              <div>
-
-                <h3 className="font-semibold text-amber-900">
-                  Lesson Locked
-                </h3>
-
-                <p className="mt-1 text-sm text-amber-700">
-                  Complete the following prerequisite lessons before continuing.
-                </p>
-
-                <div className="mt-3 flex flex-wrap gap-2">
-
-                  {missingPrereqs.map((item) => (
-
-                    <span
-                      key={item}
-                      className="rounded-full border border-amber-200 bg-white px-3 py-1 text-sm text-amber-800"
-                    >
-                      {item}
-                    </span>
-
-                  ))}
-
-                </div>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        )}
 
       </div>
 

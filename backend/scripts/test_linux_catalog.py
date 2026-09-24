@@ -52,6 +52,23 @@ try:
     sql(migration, 'fresh')
     assert sql(query, 'fresh') == expected
     assert sql('SELECT count(*) FROM lessons', 'fresh') == '5'
+    # Old lab-written scores must not count as evidence of passing a quiz.
+    assert sql("SELECT quiz_passed FROM lesson_progress") == 'f'
+    quiz_source = (ROOT / 'backend/src/routes/progress.ts').read_text()
+    quiz_sql = quiz_source.split('`INSERT INTO lesson_progress', 1)[1].split('`,', 1)[0]
+    quiz_sql = 'INSERT INTO lesson_progress' + quiz_sql
+    def submit_quiz(lesson_id, score):
+        sql(quiz_sql.replace('$1', "'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'").replace('$2', "'" + lesson_id + "'").replace('$3', str(score)))
+    completed = "SELECT count(*) FROM lesson_progress WHERE status='completed' AND quiz_passed=TRUE"
+    submit_quiz('22222222-2222-2222-2222-222222222222', 70)
+    assert sql(completed) == '0'
+    submit_quiz('22222222-2222-2222-2222-222222222222', 80)
+    assert sql(completed) == '1'
+    submit_quiz('22222222-2222-2222-2222-222222222222', 20)
+    assert sql(completed) == '1'
+    submit_quiz('11111111-1111-1111-1111-111111111111', 100)
+    assert sql(completed) == '1'  # Quiz alone does not complete the lab.
+    print('PASS prerequisite eligibility requires both quiz and lab; failed retakes preserve prior passes.')
     print('PASS migration preserves progress, updates prerequisites, is repeatable, and matches fresh installs.')
 finally:
     run(['docker', 'rm', '-f', container], check=False)

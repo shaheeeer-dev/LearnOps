@@ -14,6 +14,7 @@ export interface User {
 
 export interface LessonProgress {
   status: 'not_started' | 'in_progress' | 'completed';
+  quiz_passed?: boolean;
   score: number | null;
 }
 

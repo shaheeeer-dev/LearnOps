@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useAuth } from '@/contexts/auth-context';
@@ -77,6 +77,41 @@ function GuestLockPanel({
   );
 }
 
+function ActivityLockPanel({ prerequisites, lessons, activity, isGuest, slug, tab }: {
+  prerequisites: string[];
+  lessons: Lesson[];
+  activity: string;
+  isGuest: boolean;
+  slug: string;
+  tab: Tab;
+}) {
+  return (
+    <section className="overflow-hidden rounded-3xl border border-zinc-200 bg-white px-6 py-10 text-center shadow-md sm:p-10">
+      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600">
+        <Lock className="h-8 w-8" aria-hidden="true" />
+      </div>
+      <h2 className="mt-6 text-2xl font-bold text-zinc-900">{activity} Locked</h2>
+      <p className="mx-auto mt-3 max-w-2xl leading-7 text-zinc-600">
+        Pass the quiz and complete the lab in each prerequisite lesson to unlock this activity. You can continue reading all lesson notes.
+      </p>
+      <ul className="mt-6 flex flex-wrap justify-center gap-3">
+        {prerequisites.map((prerequisite) => (
+          <li key={prerequisite}>
+            <Link className="inline-flex rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 font-semibold text-primary-main transition hover:border-primary-main/40 hover:bg-primary-main/5" href={`/lessons/${prerequisite}`}>
+              {lessons.find((lesson) => lesson.slug === prerequisite)?.title ?? prerequisite.replace(/^lesson-\d+-/, '').replaceAll('-', ' ')}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {isGuest && (
+        <Link className="mt-6 inline-flex rounded-2xl bg-primary-main px-6 py-3 font-semibold text-white" href={`/login?redirect=${encodeURIComponent(`/lessons/${slug}?tab=${tab}`)}`}>
+          Sign In to Continue
+        </Link>
+      )}
+    </section>
+  );
+}
+
 function MobileLabLockPanel() {
   return (
     <div className="mt-8 overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 text-center shadow-md sm:p-10">
@@ -94,7 +129,6 @@ function MobileLabLockPanel() {
 function LessonPageContent() {
   const params = useParams();
   const searchParams = useSearchParams();
-  const router = useRouter();
   const slug = params.slug as string;
   const { user, loading: authLoading } = useAuth();
   const isGuest = !user;
@@ -103,10 +137,6 @@ function LessonPageContent() {
   const [tab, setTab] = useState<Tab>(initialTab);
 
   const handleTabChange = (nextTab: Tab) => {
-    if (isGuest && nextTab !== 'learn') {
-      router.push(`/login?redirect=${encodeURIComponent(`/lessons/${slug}?tab=${nextTab}`)}`);
-      return;
-    }
     setTab(nextTab);
   };
 
@@ -155,11 +185,10 @@ function LessonPageContent() {
       if (!isMounted.current || version !== loadVersion.current) return;
       setLocked(!prereqData.canAccess);
       setMissingPrereqs(prereqData.missingPrerequisites);
-      if (!prereqData.canAccess) return;
       const [lessonData, coursesData, activeLabData] = await Promise.all([
         fetchLesson(slug),
         fetchCourses(),
-        fetchActiveLab(slug),
+        user && prereqData.canAccess ? fetchActiveLab(slug) : Promise.resolve({ active: false, session: null }),
       ]);
       if (!isMounted.current || version !== loadVersion.current) return;
       setLesson(lessonData);
@@ -174,7 +203,7 @@ function LessonPageContent() {
       setLocked(!prereqData.canAccess);
       setMissingPrereqs(prereqData.missingPrerequisites);
 
-      setQuizPassed(lessonData.progress?.score != null ? lessonData.progress.score >= 80 : false);
+      setQuizPassed(lessonData.progress?.quiz_passed === true);
       setLabPassed(lessonData.progress?.status === 'completed');
 
       if (activeLabData.active && activeLabData.session) {
@@ -190,7 +219,7 @@ function LessonPageContent() {
     } finally {
       if (isMounted.current && version === loadVersion.current) setLoading(false);
     }
-  }, [slug]);
+  }, [slug, user]);
 
   useEffect(() => {
     isMounted.current = true;
@@ -266,23 +295,10 @@ function LessonPageContent() {
         {loading && <p className="mt-8 text-zinc-500">Loading lesson...</p>}
         {error && <p className="mt-8 text-red-400">{error}</p>}
 
-        {!loading && locked && !error && (
-          <section className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-6">
-            <h1 className="text-2xl font-bold text-amber-900">Lesson Locked</h1>
-            <p className="mt-2 text-amber-800">Complete these prerequisite lessons before continuing:</p>
-            <ul className="mt-4 space-y-2">
-              {missingPrereqs.map((prerequisite) => (
-                <li key={prerequisite}><Link className="underline" href={`/lessons/${prerequisite}`}>{prerequisite}</Link></li>
-              ))}
-            </ul>
-          </section>
-        )}
-        {!loading && !error && !locked && lesson && (
+        {!loading && !error && lesson && (
           <>
             <LessonHeader
               lesson={lesson}
-              locked={locked}
-              missingPrereqs={missingPrereqs}
               activeTab={tab}
             />
 
@@ -303,7 +319,7 @@ function LessonPageContent() {
               )}
 
               {tab === 'quiz' && (
-                isMobile ? (
+                locked ? <ActivityLockPanel prerequisites={missingPrereqs} lessons={courseLessons} activity="Quiz" isGuest={isGuest} slug={slug} tab={tab} /> : isMobile ? (
                   <MobileLabLockPanel />
                 ) : isGuest ? (
                   <GuestLockPanel
@@ -329,7 +345,7 @@ function LessonPageContent() {
               )}
 
               {tab === 'lab' && (
-                isMobile ? (
+                locked ? <ActivityLockPanel prerequisites={missingPrereqs} lessons={courseLessons} activity="Lab" isGuest={isGuest} slug={slug} tab={tab} /> : isMobile ? (
                   <MobileLabLockPanel />
                 ) : isGuest ? (
                   <GuestLockPanel
@@ -459,7 +475,7 @@ function LessonPageContent() {
               )}
 
               {tab === 'scenarios' && (
-                isGuest ? (
+                locked ? <ActivityLockPanel prerequisites={missingPrereqs} lessons={courseLessons} activity="Scenarios" isGuest={isGuest} slug={slug} tab={tab} /> : isGuest ? (
                   <GuestLockPanel
                     title="Sign In to Access Real-World Scenarios"
                     description="Practice real incident debugging and interview scenarios by signing in to your account."

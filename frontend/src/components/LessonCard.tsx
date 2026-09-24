@@ -7,7 +7,7 @@ function statusBadge(lesson: Lesson, locked: boolean) {
   if (locked) {
     return (
       <span className="rounded-full bg-zinc-800 px-2.5 py-0.5 text-xs font-medium text-zinc-400">
-        Locked
+        Activities locked
       </span>
     );
   }
@@ -42,7 +42,7 @@ export function LessonCard({ lesson, locked = false }: LessonCardProps) {
     <article
       className={`rounded-xl border p-5 transition-all ${
         locked
-          ? 'border-zinc-800 bg-zinc-900/30 opacity-60'
+          ? 'border-zinc-800 bg-zinc-900/50 hover:border-emerald-800'
           : 'border-zinc-800 bg-zinc-900/50 hover:border-emerald-800 hover:bg-zinc-900'
       }`}
     >
@@ -78,9 +78,6 @@ export function LessonCard({ lesson, locked = false }: LessonCardProps) {
     </article>
   );
 
-  if (locked) {
-    return content;
-  }
 
   return (
     <Link href={`/lessons/${lesson.slug}`} className="block">

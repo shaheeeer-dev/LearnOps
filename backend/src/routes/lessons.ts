@@ -12,7 +12,7 @@ import { createError } from '../middleware/errorHandler';
 import { LESSONS_DIR, formatCourseTitle, getDirectoryNames, resolveLessonLocation } from '../utils/lessons';
 import { XP, LESSON_TOTAL_XP } from '../utils/xp';
 
-import { checkPrerequisites, requireLessonAccess } from '../services/lesson-access.service';
+import { checkPrerequisites } from '../services/lesson-access.service';
 
 const router = Router();
 
@@ -307,7 +307,8 @@ router.get('/:slug', async (req: Request, res: Response, next: NextFunction) => 
 
     if (!lesson) return next(createError('Lesson not found', 404, 'LESSON_NOT_FOUND'));
 
-    await requireLessonAccess(userId, lesson.id);
+    const access = await checkPrerequisites(userId, lesson.id);
+    const interactiveAccess = Boolean(userId) && access.canAccess;
 
     // Load content files from disk
     const location = await resolveLessonLocation(slug);
@@ -330,7 +331,7 @@ router.get('/:slug', async (req: Request, res: Response, next: NextFunction) => 
     let progress = null;
     if (userId) {
       progress = await queryOne<{ status: string; score: number | null }>(
-        `SELECT status, score FROM lesson_progress
+        `SELECT status, score, quiz_passed FROM lesson_progress
          WHERE user_id = $1 AND lesson_id = $2`,
         [userId, lesson.id]
       );
@@ -342,8 +343,8 @@ router.get('/:slug', async (req: Request, res: Response, next: NextFunction) => 
       progress,
       xp: { quiz: XP.QUIZ, lab: XP.LAB, scenario: XP.SCENARIO, total: LESSON_TOTAL_XP },
       content: contentMd.status === 'fulfilled' ? contentMd.value : undefined,
-      quiz: quizJson.status === 'fulfilled' ? safeParseJson(quizJson.value, 'quiz.json') : undefined,
-      scenarios: scenariosJson.status === 'fulfilled' ? safeParseJson(scenariosJson.value, 'scenarios.json') : undefined,
+      quiz: interactiveAccess && quizJson.status === 'fulfilled' ? safeParseJson(quizJson.value, 'quiz.json') : undefined,
+      scenarios: interactiveAccess && scenariosJson.status === 'fulfilled' ? safeParseJson(scenariosJson.value, 'scenarios.json') : undefined,
       courseSlug: location?.courseSlug ?? null,
       courseTitle: location?.courseTitle ?? null,
     };
@@ -354,8 +355,8 @@ router.get('/:slug', async (req: Request, res: Response, next: NextFunction) => 
       if (meta) {
         Object.assign(lessonData, {
           learningObjectives: meta.learningObjectives,
-          labTasks: meta.labTasks,
-          labCredentials: meta.labCredentials,
+          labTasks: interactiveAccess ? meta.labTasks : undefined,
+          labCredentials: interactiveAccess ? meta.labCredentials : undefined,
         });
       }
     }

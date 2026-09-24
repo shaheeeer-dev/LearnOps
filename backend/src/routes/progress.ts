@@ -224,10 +224,11 @@ router.post('/:lessonSlug/quiz', requireAuth, async (req: Request, res: Response
 
     // Update progress with quiz score if no existing higher score
     await query(
-      `INSERT INTO lesson_progress (id, user_id, lesson_id, status, started_at, score)
-       VALUES (gen_random_uuid(), $1, $2, 'in_progress', NOW(), $3)
+      `INSERT INTO lesson_progress (id, user_id, lesson_id, status, started_at, score, quiz_passed)
+       VALUES (gen_random_uuid(), $1, $2, 'in_progress', NOW(), $3, $3 >= 80)
        ON CONFLICT (user_id, lesson_id)
-       DO UPDATE SET score = GREATEST(lesson_progress.score, $3)`,
+       DO UPDATE SET score = GREATEST(lesson_progress.score, $3),
+                     quiz_passed = lesson_progress.quiz_passed OR ($3 >= 80)`,
       [req.user!.userId, lesson.id, score]
     );
 

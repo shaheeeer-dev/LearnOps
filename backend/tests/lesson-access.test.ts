@@ -32,16 +32,19 @@ beforeEach(() => {
   (query as jest.Mock).mockImplementation(async (sql: string) => sql.includes('FROM lesson_prerequisites') ? [prerequisite] : []);
 });
 
-it('blocks anonymous users from prerequisite-protected content', async () => {
-  const res = await request(app).get('/api/lessons/locked');
-  expect(res.status).toBe(403);
-  expect(res.body.code).toBe('PREREQUISITES_NOT_MET');
-  expect(res.body.error).toContain(prerequisite.prerequisite_slug);
-  expect(res.body.lesson).toBeUndefined();
+it.each([false, true])('allows public notes with incomplete prerequisites (signed in: %s)', async (signedIn) => {
+  const req = request(app).get('/api/lessons/lesson-2-files-directories-links');
+  if (signedIn) req.set('Authorization', authorization);
+  const res = await req;
+  expect(res.status).toBe(200);
+  expect(res.body.lesson.content).toContain('Inodes');
+  expect(res.body.lesson.quiz).toBeUndefined();
+  expect(res.body.lesson.scenarios).toBeUndefined();
+  expect(res.body.lesson.labTasks).toBeUndefined();
+  expect(res.body.lesson.labCredentials).toBeUndefined();
 });
 
 it.each([
-  ['get', '/api/lessons/locked', {}],
   ['post', '/api/progress/locked/quiz', { answers: {} }],
   ['post', '/api/labs/start', { lessonSlug: 'locked' }],
   ['post', '/api/labs/start', { lessonSlug: 'locked', mode: 'challenge' }],
@@ -62,6 +65,8 @@ it('allows introductory lessons for guests', async () => {
   const res = await request(app).get('/api/lessons/lesson-1-linux-basics');
   expect(res.status).toBe(200);
   expect(res.body.lesson.content).toBeTruthy();
+  expect(res.body.lesson.quiz).toBeUndefined();
+  expect(res.body.lesson.scenarios).toBeUndefined();
 });
 
 it('allows content when all prerequisites are completed', async () => {
@@ -82,4 +87,9 @@ it('returns the configured lab credentials beside the lesson task data', async (
   expect(res.status).toBe(200);
   expect(res.body.lesson.labCredentials).toEqual({ username: 'learner', password: 'user123' });
   expect(res.body.lesson.labTasks).toHaveLength(5);
+});
+
+it('requires a recorded quiz pass as well as completed lab progress', async () => {
+  await checkPrerequisites('learner', 'locked');
+  expect((query as jest.Mock).mock.calls[1][0]).toContain("status = 'completed' AND quiz_passed = TRUE");
 });

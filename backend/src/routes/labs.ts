@@ -216,9 +216,9 @@ router.post('/validate', requireAuth, async (req: Request, res: Response, next: 
       // Persist completion before building the GitHub dashboard snapshot.
       await query(
         `UPDATE lesson_progress
-         SET status = 'completed', completed_at = NOW(), score = $1
-         WHERE user_id = $2 AND lesson_id = $3`,
-        [result.score, req.user!.userId, session.lesson_id]
+         SET status = 'completed', completed_at = NOW()
+         WHERE user_id = $1 AND lesson_id = $2`,
+        [req.user!.userId, session.lesson_id]
       );
 
       const pushResult = await githubService.pushProgressCommit({

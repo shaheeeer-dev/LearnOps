@@ -75,6 +75,7 @@ CREATE TABLE IF NOT EXISTS lesson_progress (
   status        VARCHAR(32) NOT NULL DEFAULT 'not_started'
                   CHECK (status IN ('not_started', 'in_progress', 'completed')),
   score         INT DEFAULT 0 CHECK (score >= 0 AND score <= 100),
+  quiz_passed   BOOLEAN NOT NULL DEFAULT FALSE,
   started_at    TIMESTAMP WITH TIME ZONE,
   completed_at  TIMESTAMP WITH TIME ZONE,
   UNIQUE (user_id, lesson_id)
