@@ -1,43 +1,54 @@
 #!/usr/bin/env bash
-# Validate observable learner results, never the existence of setup fixtures.
 set -u
-export LC_ALL=C
 PASS=0
 FAIL=0
-check_task() {
-  local id="$1" description="$2" hint="$3"
-  shift 3
+file_mode() { [[ -f "$1" && ! -L "$1" && $(stat -c %a "$1") == "$2" ]]; }
+dir_mode() { [[ -d "$1" && ! -L "$1" && $(stat -c %a "$1") == "$2" ]]; }
+owner() { [[ $(stat -c '%U:%G' "$1") == "$2" ]]; }
+contents() { cmp -s "$1" "$2"; }
+original_tree() {
+  [[ -d "$LAB/$1" && ! -L "$LAB/$1" ]] || return 1
+  [[ -z $(find "$LAB/$1" -type l -print) ]] && diff -qr "/lesson/expected/$1" "$LAB/$1" >/dev/null 2>&1
+}
+mask_answer() {
+  [[ -f "$LAB/mask.txt" && ! -L "$LAB/mask.txt" ]] || return 1
+  local saved
+  saved=$(cat "$LAB/mask.txt")
+  [[ "$saved" == "$1" || "$saved" == "0$1" ]]
+}
+check() {
+  local id="$1" description="$2"; shift 2
   if "$@"; then
-    printf 'TASK:%s:%s:PASS:Correct\n' "$id" "$description"
-    PASS=$((PASS + 1))
+    printf 'TASK:%s:%s:PASS:Correct\n' "$id" "$description"; PASS=$((PASS+1))
   else
-    printf 'TASK:%s:%s:FAIL:%s\n' "$id" "$description" "$hint"
-    FAIL=$((FAIL + 1))
+    printf 'TASK:%s:%s:FAIL:Check the required owner, group, mode, file type, and preserved contents.\n' "$id" "$description"; FAIL=$((FAIL+1))
   fi
 }
-regular_file() { [[ -f "$1" && ! -L "$1" ]]; }
-directory() { [[ -d "$1" && ! -L "$1" ]]; }
-
 LAB=/home/learner/workspace/permissions-lab
-owner_executable() {
-  regular_file "$LAB/script.sh" || return 1
-  local mode
-  mode=$(stat -c %a "$LAB/script.sh") || return 1
-  (( (8#$mode & 0100) != 0 ))
+script_answer() { file_mode "$LAB/script.sh" 740 && contents /lesson/expected/script.sh "$LAB/script.sh"; }
+files_answer() {
+  file_mode "$LAB/report.txt" 640 && file_mode "$LAB/secrets.env" 600 &&
+  contents /lesson/expected/report.txt "$LAB/report.txt" && contents /lesson/expected/secrets.env "$LAB/secrets.env"
 }
-file_mode() { regular_file "$1" && [[ $(stat -c %a "$1") == "$2" ]]; }
-directory_mode() { directory "$1" && [[ $(stat -c %a "$1") == "$2" ]]; }
-
-check_task T1 'Make the owner execute bit active on ~/workspace/permissions-lab/script.sh' 'Add execute permission for the owner, for example chmod u+x script.sh.' owner_executable
-check_task T2 'Set ~/workspace/permissions-lab/report.txt permissions to 640' 'Expected a regular report.txt file with mode 640.' file_mode "$LAB/report.txt" 640
-check_task T3 'Set ~/workspace/permissions-lab/shared directory permissions to 770' 'Expected the shared directory with mode 770.' directory_mode "$LAB/shared" 770
-check_task T4 'Set ~/workspace/permissions-lab/secrets.env permissions to 600' 'Expected a regular secrets.env file with mode 600.' file_mode "$LAB/secrets.env" 600
-check_task T5 'Set ~/workspace/permissions-lab/webroot directory permissions to 755' 'Expected the webroot directory with mode 755.' directory_mode "$LAB/webroot" 755
-
+shared_answer() { dir_mode "$LAB/shared" 770 && owner "$LAB/shared" learner:webteam; }
+release_answer() {
+  original_tree release || return 1
+  [[ -z $(find "$LAB/release" \( ! -user deploy -o ! -group webteam \) -print) ]]
+}
+web_answer() {
+  original_tree webroot || return 1
+  [[ -z $(find "$LAB/webroot" \( -type d ! -perm 750 -o -type f ! -perm 640 \) -print) ]]
+}
+defaults_answer() {
+  mask_answer 027 && file_mode "$LAB/private.txt" 640 && [[ ! -s "$LAB/private.txt" ]] && dir_mode "$LAB/private-dir" 750
+}
+check T1 'Set ~/workspace/permissions-lab/script.sh to mode 740 while preserving its contents' script_answer
+check T2 'Set ~/workspace/permissions-lab/report.txt to mode 640 and secrets.env to mode 600 while preserving their contents' files_answer
+check T3 'Set ~/workspace/permissions-lab/shared to group webteam and mode 770, keeping learner as its owner' shared_answer
+check T4 'Set the owner and group of ~/workspace/permissions-lab/release and all its existing contents to owner deploy and group webteam without deleting or altering any files' release_answer
+check T5 'Set every directory in ~/workspace/permissions-lab/webroot to mode 750 and every regular file to mode 640 without deleting or altering any files' web_answer
+check T6 'Set umask to 027 and save its numeric output to ~/workspace/permissions-lab/mask.txt, then create private.txt as an empty file with mode 640 and private-dir as a directory with mode 750 inside permissions-lab' defaults_answer
 printf '\nResults: %s passed, %s failed\n' "$PASS" "$FAIL"
-if (( FAIL == 0 )); then
-  echo 'LAB_STATUS:COMPLETE'
-  exit 0
-fi
+if (( FAIL == 0 )); then echo 'LAB_STATUS:COMPLETE'; exit 0; fi
 echo 'LAB_STATUS:INCOMPLETE'
 exit 1

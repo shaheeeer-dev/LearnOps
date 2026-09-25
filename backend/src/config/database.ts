@@ -67,6 +67,12 @@ async function migrateSchema(): Promise<void> {
       (child.slug = 'lesson-4-linux-permissions' AND parent.slug = 'lesson-3-reading-editing-finding')
     ON CONFLICT DO NOTHING;
 
+    UPDATE lessons SET title = 'Permissions & Ownership', estimated_time_minutes = 60,
+      description = 'Understand file and directory permissions, numeric and symbolic chmod, ownership, recursive changes, and umask defaults.'
+    WHERE slug = 'lesson-4-linux-permissions'
+      AND (title, estimated_time_minutes, description) IS DISTINCT FROM
+      ('Permissions & Ownership', 60, 'Understand file and directory permissions, numeric and symbolic chmod, ownership, recursive changes, and umask defaults.');
+
     CREATE OR REPLACE FUNCTION update_updated_at()
     RETURNS TRIGGER AS $$
     BEGIN

@@ -32,11 +32,11 @@ INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes,
 (
   '22222222-2222-2222-2222-222222222222',
   'lesson-4-linux-permissions',
-  'Linux Permissions',
+  'Permissions & Ownership',
   'Linux Fundamentals',
   'Beginner',
-  75,
-  'Understand how Linux controls access to files and directories. Learn chmod, chown, chgrp, and why permissions are critical in production systems.'
+  60,
+  'Understand file and directory permissions, numeric and symbolic chmod, ownership, recursive changes, and umask defaults.'
 ),
 (
   '33333333-3333-3333-3333-333333333333',

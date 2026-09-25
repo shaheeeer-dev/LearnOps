@@ -1,27 +1,32 @@
 {
   "id": "lesson-4-linux-permissions",
   "slug": "lesson-4-linux-permissions",
-  "title": "Linux Permissions",
+  "title": "Permissions & Ownership",
   "topic": "Linux Fundamentals",
   "difficulty": "Beginner",
-  "estimatedTimeMinutes": 75,
+  "estimatedTimeMinutes": 60,
   "prerequisites": [
     "lesson-3-reading-editing-finding"
   ],
   "learningObjectives": [
-    "Explain the Linux permission model: owner, group, others",
-    "Read and interpret rwx permission notation",
-    "Convert between numeric (755) and symbolic (rwxr-xr-x) permissions",
-    "Use chmod to change file permissions (both numeric and symbolic)",
-    "Use chown and chgrp to change file ownership",
-    "Apply recursive permissions safely with -R",
-    "Explain special permissions: setuid, setgid, sticky bit"
+    "Identify owner, group, and others and interpret rwx permissions",
+    "Explain the different effects of permissions on files and directories",
+    "Set exact permissions using numeric and symbolic chmod",
+    "Change file ownership and group assignment with chown and chgrp",
+    "Apply recursive changes while distinguishing files from directories",
+    "Use umask to control permissions on newly created files and directories"
   ],
   "labTasks": [
-    "Make the owner execute bit active on ~/workspace/permissions-lab/script.sh",
-    "Set ~/workspace/permissions-lab/report.txt permissions to 640",
-    "Set ~/workspace/permissions-lab/shared directory permissions to 770",
-    "Set ~/workspace/permissions-lab/secrets.env permissions to 600",
-    "Set ~/workspace/permissions-lab/webroot directory permissions to 755"
-  ]
+    "Set ~/workspace/permissions-lab/script.sh to mode 740 while preserving its contents",
+    "Set ~/workspace/permissions-lab/report.txt to mode 640 and secrets.env to mode 600 while preserving their contents",
+    "Set ~/workspace/permissions-lab/shared to group webteam and mode 770, keeping learner as its owner",
+    "Set the owner and group of ~/workspace/permissions-lab/release and all its existing contents to owner deploy and group webteam without deleting or altering any files",
+    "Set every directory in ~/workspace/permissions-lab/webroot to mode 750 and every regular file to mode 640 without deleting or altering any files",
+    "Set umask to 027 and save its numeric output to ~/workspace/permissions-lab/mask.txt, then create private.txt as an empty file with mode 640 and private-dir as a directory with mode 750 inside permissions-lab"
+  ],
+  "requiresSudo": true,
+  "labCredentials": {
+    "username": "learner",
+    "password": "user123"
+  }
 }
