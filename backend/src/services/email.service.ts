@@ -1,4 +1,4 @@
-import nodemailer from 'nodemailer';
+import axios from 'axios';
 import { logger } from '../config/logger';
 
 interface EmailOptions {
@@ -8,66 +8,38 @@ interface EmailOptions {
   html: string;
 }
 
-// Singleton transporter setup
-let transporter: nodemailer.Transporter | null = null;
-
-function getTransporter(): nodemailer.Transporter | null {
-  if (transporter) return transporter;
-
-  const host = process.env.SMTP_HOST;
-  const port = Number(process.env.SMTP_PORT) || 587;
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS;
-
-  if (host && user && pass) {
-    transporter = nodemailer.createTransport({
-      host,
-      port,
-      secure: port === 465,
-      auth: { user, pass },
-    });
-    logger.info({ host, port }, '📧 Configured SMTP mail transporter');
-    return transporter;
+/** Send via HTTPS: Render free services block the standard SMTP ports. */
+export async function sendEmail({ to, subject, text, html }: EmailOptions): Promise<boolean> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.EMAIL_FROM?.trim() || 'LearnOps <no-reply@learnops.dev>';
+  if (!apiKey) {
+    logger.error('Email delivery unavailable: RESEND_API_KEY is not configured');
+    return false;
   }
 
-  logger.info('📧 SMTP credentials not configured. Email service will run in log-only mode.');
-  return null;
-}
-
-/**
- * Send an email using SMTP transporter if configured, or fall back to logging in dev/test environment.
- */
-export async function sendEmail({ to, subject, text, html }: EmailOptions): Promise<boolean> {
-  const from = process.env.EMAIL_FROM || '"LearnOps Security" <no-reply@learnops.dev>';
-  const activeTransporter = getTransporter();
-
-  if (activeTransporter) {
-    try {
-      const info = await activeTransporter.sendMail({
-        from,
-        to,
-        subject,
-        text,
-        html,
-      });
-      logger.info({ messageId: info.messageId, to, subject }, '✉️ Email sent successfully');
-      return true;
-    } catch (err) {
-      logger.error({ err, to, subject }, '❌ Failed to send email via SMTP');
+  try {
+    const { data } = await axios.post<{ id?: string }>(
+      'https://api.resend.com/emails',
+      { from, to: [to], subject, text, html },
+      {
+        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+        timeout: 10000,
+        maxRedirects: 0,
+      }
+    );
+    if (typeof data?.id !== 'string' || !data.id) {
+      logger.error('Resend returned no email ID');
       return false;
     }
+    logger.info({ messageId: data.id, provider: 'resend' }, 'Email accepted for delivery');
+    return true;
+  } catch (err) {
+    // Axios errors include request headers and message bodies. Never log them,
+    // provider response bodies, or subjects: these can contain credentials/OTPs.
+    const status = axios.isAxiosError(err) ? err.response?.status : undefined;
+    logger.error({ provider: 'resend', status }, 'Email delivery failed; check Resend configuration and service status');
+    return false;
   }
-
-  // Development / fallback logging mode
-  logger.info(
-    {
-      to,
-      subject,
-      text,
-    },
-    '✉️ [DEV MAIL LOG] Simulated email delivery'
-  );
-  return true;
 }
 
 /**

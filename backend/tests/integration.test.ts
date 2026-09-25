@@ -58,6 +58,12 @@ jest.mock('../src/services/github.service', () => ({
   },
 }));
 
+jest.mock('../src/services/email.service', () => ({
+  sendRegistrationVerificationEmail: jest.fn(),
+  sendVerificationCodeEmail: jest.fn(),
+  sendPasswordChangedEmail: jest.fn().mockResolvedValue(true),
+}));
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 import jwt from 'jsonwebtoken';
@@ -87,6 +93,30 @@ describe('Auth routes', () => {
     app.use('/api/auth', authRouter);
     const { errorHandler } = require('../src/middleware/errorHandler');
     app.use(errorHandler);
+  });
+
+  describe('verification email delivery', () => {
+    it.each([true, false])('registration reports provider success=%s accurately', async delivered => {
+      const { queryOne } = require('../src/config/database');
+      const { sendRegistrationVerificationEmail } = require('../src/services/email.service');
+      queryOne.mockResolvedValue(null);
+      sendRegistrationVerificationEmail.mockResolvedValue(delivered);
+      const res = await request(app).post('/api/auth/register-initiate')
+        .send({ email: 'learner@example.com', password: 'password123' });
+      expect(res.status).toBe(delivered ? 200 : 503);
+      expect(res.body.success).toBe(delivered);
+      if (!delivered) expect(res.body.code).toBe('EMAIL_DELIVERY_FAILED');
+    });
+    it.each([true, false])('profile verification reports provider success=%s accurately', async delivered => {
+      const { queryOne } = require('../src/config/database');
+      const { sendVerificationCodeEmail } = require('../src/services/email.service');
+      queryOne.mockResolvedValue({ id: 'user-uuid-1234', email: 'learner@example.com' });
+      sendVerificationCodeEmail.mockResolvedValue(delivered);
+      const res = await request(app).post('/api/auth/send-verification-code').set(authHeader());
+      expect(res.status).toBe(delivered ? 200 : 503);
+      expect(res.body.success).toBe(delivered);
+      if (!delivered) expect(res.body.code).toBe('EMAIL_DELIVERY_FAILED');
+    });
   });
 
   describe('POST /api/auth/register', () => {

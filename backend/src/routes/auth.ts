@@ -266,7 +266,9 @@ router.post('/register-initiate', async (req: Request, res: Response, next: Next
       [email, hash, name, code, expiresAt]
     );
 
-    await sendRegistrationVerificationEmail(email, code, name);
+    if (!await sendRegistrationVerificationEmail(email, code, name)) {
+      return next(createError('Unable to send verification email. Please try again shortly.', 503, 'EMAIL_DELIVERY_FAILED'));
+    }
 
     res.status(200).json({ success: true, message: `Verification code sent to ${email}` });
   } catch (err) {
@@ -582,7 +584,9 @@ router.post('/send-verification-code', requireAuth, async (req: Request, res: Re
       [user.id, code, 'profile_update', expiresAt]
     );
 
-    await sendVerificationCodeEmail(user.email, code, user.display_name || undefined);
+    if (!await sendVerificationCodeEmail(user.email, code, user.display_name || undefined)) {
+      return next(createError('Unable to send verification email. Please try again shortly.', 503, 'EMAIL_DELIVERY_FAILED'));
+    }
 
     res.json({ success: true, message: `Verification code sent to ${user.email}` });
   } catch (err) {
