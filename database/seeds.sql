@@ -39,6 +39,11 @@ INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes,
   'Understand file and directory permissions, numeric and symbolic chmod, ownership, recursive changes, and umask defaults.'
 ),
 (
+  '77777777-7777-7777-7777-777777777777', 'lesson-5-advanced-permissions', 'Advanced Permissions',
+  'Linux Fundamentals', 'Beginner', 65,
+  'Manage ACLs, effective masks, default access, special permission bits, and file attributes.'
+),
+(
   '33333333-3333-3333-3333-333333333333',
   'lesson-6-users-groups',
   'Users & Groups',
@@ -58,8 +63,7 @@ INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes,
 )
 ON CONFLICT (slug) DO NOTHING;
 
--- Published sequence: Basics -> Files & Links -> Reading -> Permissions -> Users.
--- Lesson 5 will be inserted into this chain when authored.
+-- Published sequence: Basics -> Files & Links -> Reading -> Permissions -> Advanced Permissions -> Users.
 -- Shell Scripting lesson-1 has no prerequisites
 INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id) VALUES
 (
@@ -75,7 +79,11 @@ INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id) VALUES
   '66666666-6666-6666-6666-666666666666'
 ),
 (
-  '33333333-3333-3333-3333-333333333333',
+  '77777777-7777-7777-7777-777777777777',
   '22222222-2222-2222-2222-222222222222'
+),
+(
+  '33333333-3333-3333-3333-333333333333',
+  '77777777-7777-7777-7777-777777777777'
 )
 ON CONFLICT DO NOTHING;

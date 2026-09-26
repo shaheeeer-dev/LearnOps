@@ -1,0 +1,134 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "What does a named user ACL allow?",
+      "options": [
+        "Granting one extra user access without changing the owning group",
+        "Creating a Linux account",
+        "Changing a file into a directory",
+        "Bypassing all parent permissions"
+      ],
+      "answer": "Granting one extra user access without changing the owning group",
+      "explanation": "ACLs extend the owner/group/others model with named entries.",
+      "points": 10
+    },
+    {
+      "id": "q2",
+      "question": "Which command grants reviewer read access?",
+      "options": [
+        "chmod reviewer+r report.txt",
+        "setfacl -m u:reviewer:r-- report.txt",
+        "chattr +r report.txt",
+        "getfacl -m reviewer report.txt"
+      ],
+      "answer": "setfacl -m u:reviewer:r-- report.txt",
+      "explanation": "setfacl -m adds or changes a named user entry.",
+      "points": 10
+    },
+    {
+      "id": "q3",
+      "question": "A named entry is rw- and its mask is r--. What is effective?",
+      "options": [
+        "Read-write",
+        "Execute only",
+        "Read only",
+        "No access"
+      ],
+      "answer": "Read only",
+      "explanation": "The mask limits named-user and group entries.",
+      "points": 10
+    },
+    {
+      "id": "q4",
+      "question": "Which entries are not limited by the ACL mask?",
+      "options": [
+        "Named users",
+        "Named groups",
+        "Owning group",
+        "Owner and others"
+      ],
+      "answer": "Owner and others",
+      "explanation": "The owner and others entries are outside the mask.",
+      "points": 10
+    },
+    {
+      "id": "q5",
+      "question": "What does a default ACL affect?",
+      "options": [
+        "New children created inside its directory",
+        "All existing files automatically",
+        "All files on the machine",
+        "Only the directory owner"
+      ],
+      "answer": "New children created inside its directory",
+      "explanation": "It is inherited during creation; requested creation modes still limit permissions.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "Which mode enables setgid with owner and group full access and no others access?",
+      "options": [
+        "1770",
+        "2770",
+        "4770",
+        "0770"
+      ],
+      "answer": "2770",
+      "explanation": "The leading 2 enables setgid; 770 sets ordinary permissions.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "What does directory setgid guarantee for newly created files?",
+      "options": [
+        "They are executable",
+        "They are group writable",
+        "They inherit the directory group",
+        "They cannot be deleted"
+      ],
+      "answer": "They inherit the directory group",
+      "explanation": "Setgid controls group inheritance, not write permission.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "What does sticky on a shared directory restrict?",
+      "options": [
+        "Reading all files",
+        "Writing all files",
+        "Creating new files",
+        "Removing or renaming entries belonging to other users"
+      ],
+      "answer": "Removing or renaming entries belonging to other users",
+      "explanation": "File owners, directory owners, and suitably privileged processes are exceptions.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "What does uppercase S in the owner execute position mean?",
+      "options": [
+        "Setuid is set without owner execute",
+        "The file is a shell script",
+        "Sticky is set",
+        "Setgid is disabled"
+      ],
+      "answer": "Setuid is set without owner execute",
+      "explanation": "Lowercase s includes execute; uppercase S does not.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "Why might sudo chattr +i fail inside a container?",
+      "options": [
+        "Immutable works only on directories",
+        "The required capability or filesystem support is unavailable",
+        "chmod must first be 777",
+        "The ACL mask must be rwx"
+      ],
+      "answer": "The required capability or filesystem support is unavailable",
+      "explanation": "Sudo does not automatically grant capabilities removed from the container.",
+      "points": 10
+    }
+  ]
+}

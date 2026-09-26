@@ -31,6 +31,8 @@ class Lab:
     def __enter__(self):
         flags = ['--cap-drop=ALL', '--cap-add=CHOWN', '--cap-add=DAC_OVERRIDE',
                  '--cap-add=FOWNER', '--cap-add=SETUID', '--cap-add=SETGID']
+        if self.metadata['slug'] == 'lesson-5-advanced-permissions':
+            flags += ['--cap-add=FSETID']
         if self.metadata.get('requiresSudo'):
             flags += ['--cap-add=AUDIT_WRITE']
         else:
@@ -231,6 +233,37 @@ def permissions():
         lab.expect([1], 'excess access fails previously completed tasks')
 
 
+def advanced_permissions():
+    with Lab('lesson-5-advanced-permissions') as lab:
+        lab.solve('cd advanced-lab; chmod 644 report.txt')
+        lab.expect([], 'world-readable mode is not a named ACL')
+        lab.solve('cd advanced-lab; chmod 600 report.txt; setfacl -m u:reviewer:r-- report.txt; setfacl -m m::rw- edit.txt')
+        lab.expect([1, 2], 'named access and mask repair')
+        lab.solve('cd advanced-lab; sudo -u reviewer test -r report.txt; sudo -u reviewer test -w edit.txt')
+        lab.solve('cd advanced-lab; setfacl -m d:u::rwx,d:u:reviewer:r-x,d:g::---,d:m::r-x,d:o::--- drafts')
+        lab.expect([1, 2], 'default ACL without a new child remains incomplete')
+        lab.solve('cd advanced-lab; touch drafts/new.txt; sudo chgrp webteam team; touch team/new.txt')
+        lab.expect([1, 2, 3], 'default inheritance works; group assignment alone is insufficient')
+        lab.solve('cd advanced-lab; sudo chmod 2770 team')
+        lab.expect([1, 2, 3], 'setgid does not repair an existing child group')
+        lab.solve('cd advanced-lab; rm team/new.txt; touch team/new.txt; sudo chmod 1777 dropbox; chmod u-s tool; chattr +d cache.txt')
+        lab.expect([1, 2, 3, 4, 5, 6, 7], 'complete standard solution')
+        lab.expect([1, 2, 3, 4, 5, 6, 7], 'repeated validation preserves state')
+        lab.solve('cd advanced-lab; if rm dropbox/teammate.txt 2>/dev/null; then exit 1; fi; sudo -u reviewer test -r drafts/new.txt')
+        lab.solve('cd advanced-lab; chmod g-w edit.txt; echo changed > cache.txt; chmod 770 team')
+        lab.expect([1, 3, 5, 6], 'mask regression, lost setgid and changed contents fail')
+        lab.solve('cd advanced-lab; rm report.txt; ln -s edit.txt report.txt; rm tool; mkdir tool; chmod 755 tool')
+        lab.expect([3, 5], 'symlinks and directories cannot replace regular files')
+
+    with Lab('lesson-5-advanced-permissions', challenge=True) as lab:
+        lab.solve('cd advanced-review; setfacl -m u:reviewer:rw-,m::r-- review.txt; sudo chgrp webteam shared; sudo chmod 2770 shared; touch shared/new.txt')
+        lab.expect([], 'challenge rejects restricted mask and missing sticky bit')
+        lab.solve('cd advanced-review; setfacl -m m::rw- review.txt; sudo chmod 3770 shared; chattr -d archive.txt')
+        lab.expect([1, 2, 3], 'complete challenge solution')
+        lab.solve('cd advanced-review; echo changed > archive.txt; setfacl -m o::r-- review.txt')
+        lab.expect([2], 'excess access and changed content rejected')
+
+
 def users():
     with Lab('lesson-6-users-groups') as lab:
         lab.solve('sudo useradd -m -s /bin/bash deploy')
@@ -262,5 +295,6 @@ if __name__ == '__main__':
     files_and_links()
     reading_editing_finding()
     permissions()
+    advanced_permissions()
     users()
     print('All published Linux lab lifecycle tests passed.')

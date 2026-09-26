@@ -69,7 +69,7 @@ export const dockerService = {
         NetworkMode: 'none',
         ReadonlyRootfs: false,
         CapDrop: ['ALL'],
-        CapAdd: ['CHOWN', 'DAC_OVERRIDE', 'FOWNER', 'SETUID', 'SETGID', ...(requiresSudo ? ['AUDIT_WRITE'] : [])],
+        CapAdd: ['CHOWN', 'DAC_OVERRIDE', 'FOWNER', 'SETUID', 'SETGID', ...(requiresSudo ? ['AUDIT_WRITE'] : []), ...(lessonSlug === 'lesson-5-advanced-permissions' ? ['FSETID'] : [])],
         ExtraHosts: ['lab:127.0.0.1'],
         SecurityOpt: requiresSudo ? [] : ['no-new-privileges:true'],
       },

@@ -73,6 +73,18 @@ async function migrateSchema(): Promise<void> {
       AND (title, estimated_time_minutes, description) IS DISTINCT FROM
       ('Permissions & Ownership', 60, 'Understand file and directory permissions, numeric and symbolic chmod, ownership, recursive changes, and umask defaults.');
 
+    INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes, description)
+    VALUES ('77777777-7777-7777-7777-777777777777', 'lesson-5-advanced-permissions', 'Advanced Permissions',
+            'Linux Fundamentals', 'Beginner', 65, 'Manage ACLs, effective masks, default access, special permission bits, and file attributes.')
+    ON CONFLICT (slug) DO NOTHING;
+    DELETE FROM lesson_prerequisites WHERE lesson_id = (SELECT id FROM lessons WHERE slug = 'lesson-6-users-groups')
+      AND prerequisite_lesson_id = (SELECT id FROM lessons WHERE slug = 'lesson-4-linux-permissions');
+    INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id)
+    SELECT child.id, parent.id FROM lessons child JOIN lessons parent ON
+      (child.slug = 'lesson-5-advanced-permissions' AND parent.slug = 'lesson-4-linux-permissions') OR
+      (child.slug = 'lesson-6-users-groups' AND parent.slug = 'lesson-5-advanced-permissions')
+    ON CONFLICT DO NOTHING;
+
     CREATE OR REPLACE FUNCTION update_updated_at()
     RETURNS TRIGGER AS $$
     BEGIN

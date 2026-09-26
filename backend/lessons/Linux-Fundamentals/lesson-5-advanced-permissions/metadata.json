@@ -1,0 +1,32 @@
+{
+  "id": "lesson-5-advanced-permissions",
+  "slug": "lesson-5-advanced-permissions",
+  "title": "Advanced Permissions",
+  "topic": "Linux Fundamentals",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 65,
+  "prerequisites": [
+    "lesson-4-linux-permissions"
+  ],
+  "learningObjectives": [
+    "Read and modify named user and group ACLs",
+    "Diagnose effective access using the ACL mask",
+    "Use default ACLs for newly created objects",
+    "Explain and manage setuid, setgid, and sticky bits",
+    "Inspect file attributes and change supported flags"
+  ],
+  "labTasks": [
+    "In ~/workspace/advanced-lab, give reviewer read-only access to report.txt with a named ACL; keep owner read-write, owning group and others with no access, and mask read-only",
+    "In ~/workspace/advanced-lab, repair edit.txt so reviewer has effective read-write access; keep owner read-write, owning group and others with no access",
+    "In ~/workspace/advanced-lab, set a default ACL on drafts granting reviewer read and traverse, owner full access, owning group and others no access, and mask read and traverse; then create an empty drafts/new.txt with effective reviewer read-only access",
+    "In ~/workspace/advanced-lab, set team to group webteam and mode 2770, then create an empty team/new.txt owned by learner with inherited group webteam",
+    "In ~/workspace/advanced-lab, set dropbox to mode 1777 while preserving its owner root and teammate.txt contents and ownership",
+    "In ~/workspace/advanced-lab, remove setuid from tool so its mode is 755; preserve its contents and learner ownership",
+    "In ~/workspace/advanced-lab, set the nodump attribute on cache.txt without changing its contents"
+  ],
+  "requiresSudo": true,
+  "labCredentials": {
+    "username": "learner",
+    "password": "user123"
+  }
+}

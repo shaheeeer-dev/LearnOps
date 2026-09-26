@@ -6,7 +6,7 @@
   "difficulty": "Beginner",
   "estimatedTimeMinutes": 80,
   "prerequisites": [
-    "lesson-4-linux-permissions"
+    "lesson-5-advanced-permissions"
   ],
   "learningObjectives": [
     "Explain how Linux manages users and groups",

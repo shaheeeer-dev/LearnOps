@@ -30,6 +30,8 @@ RUN apt-get update && apt-get install -y --reinstall --no-install-recommends \
     file \
     sudo \
     passwd \
+    acl \
+    e2fsprogs \
     ncurses-term \
     && rm -rf /var/lib/apt/lists/*
 

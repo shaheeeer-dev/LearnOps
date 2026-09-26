@@ -1,0 +1,71 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "Why can a named ACL user still get permission denied?",
+      "keyPoints": [
+        "Check the effective mask",
+        "Check parent traversal",
+        "Inspect file attributes"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "How do default ACLs differ from access ACLs?",
+      "keyPoints": [
+        "Access ACL controls this object",
+        "Default ACL is inherited by new children",
+        "Existing children are unchanged"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "How do setuid and setgid differ?",
+      "keyPoints": [
+        "Setuid executable uses owner identity",
+        "Setgid executable uses group identity",
+        "Directory setgid makes new children inherit its group"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "Does sticky prevent editing other users\u2019 files?",
+      "keyPoints": [
+        "It restricts deletion and renaming",
+        "File access still follows ordinary permissions and ACLs"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "How would you investigate a file that cannot be edited even with sudo?",
+      "keyPoints": [
+        "Inspect lsattr for immutable or append-only",
+        "Check filesystem and capabilities",
+        "Clear a flag only when authorized"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "An ACL grants write, but editing fails",
+    "description": "A reviewer has a named read-write entry, yet cannot edit a report.",
+    "setup": "The standard lab edit.txt has reviewer rw- but mask r--.",
+    "steps": [
+      "getfacl edit.txt \u2014 inspect the named entry and effective rights",
+      "Identify mask::r-- as the write restriction",
+      "setfacl -m m::rw- edit.txt \u2014 allow the intended effective rights",
+      "getfacl edit.txt \u2014 confirm reviewer now has effective rw-"
+    ],
+    "expectedFinding": "The entry was correct but the mask removed write access.",
+    "lesson": "Check effective access rather than relying on a named entry alone."
+  },
+  "challengeLab": {
+    "title": "Independent Practice: Shared Access",
+    "description": "Work in ~/workspace/advanced-review. The reviewer account and webteam group already exist. Preserve existing files. Use the displayed sudo password when needed.",
+    "tasks": [
+      "Give reviewer effective read-write access to review.txt with a named ACL and read-write mask; keep owner read-write and owning group and others with no access",
+      "Set shared to group webteam and mode 3770; then create an empty shared/new.txt owned by learner with inherited group webteam",
+      "Remove the nodump attribute from archive.txt without changing its contents"
+    ],
+    "noHints": true
+  }
+}
