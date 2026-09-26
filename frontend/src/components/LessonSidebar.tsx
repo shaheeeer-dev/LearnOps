@@ -25,7 +25,7 @@ interface LessonSidebarProps {
   labPassed: boolean;
 
   // Lessons within the same course as the current lesson, in filesystem sort order.
-  // This ensures prev/next navigation never crosses course boundaries.
+  // Navigation stays within the current course.
   lessons: Lesson[];
 
   // Current lesson slug
@@ -52,16 +52,6 @@ export function LessonSidebar({
   }
 
   const currentIndex = lessons.findIndex((l) => l.slug === currentSlug);
-
-  const previousLesson =
-    currentIndex > 0
-      ? lessons[currentIndex - 1]
-      : null;
-
-  const nextLesson =
-    currentIndex >= 0 && currentIndex < lessons.length - 1
-      ? lessons[currentIndex + 1]
-      : null;
 
   // -------------------------------------------------
   // Progress
@@ -93,6 +83,7 @@ export function LessonSidebar({
       {!open && (
         <button
           onClick={() => setOpen(true)}
+          aria-label="Open lesson navigation"
           className="
             fixed bottom-8 right-8 z-50
             flex h-14 w-14 items-center justify-center
@@ -134,6 +125,7 @@ export function LessonSidebar({
               <h2 className="text-xl font-bold text-black">Lesson Companion</h2>
               <button
                 onClick={() => setOpen(false)}
+                aria-label="Close lesson navigation"
                 className="
                   rounded-full border border-white/30
                   bg-white/20 p-2
@@ -144,6 +136,47 @@ export function LessonSidebar({
               </button>
 
             </div>
+
+            {/* ─── Course Lessons ─── */}
+            <nav aria-label="Course lessons" className="mt-8 rounded-3xl border border-white/25 bg-white/40 p-4 backdrop-blur-2xl">
+              <div className="mb-4 flex items-center justify-between gap-3 px-1">
+                <h3 className="font-semibold text-black">Course lessons</h3>
+                <span className="shrink-0 text-xs text-zinc-600">
+                  {currentIndex >= 0 ? `${currentIndex + 1} of ${lessons.length}` : `${lessons.length} lessons`}
+                </span>
+              </div>
+              <ol className="space-y-2">
+                {lessons.map((item, index) => {
+                  const isCurrent = item.slug === currentSlug;
+                  return (
+                    <li key={item.slug}>
+                      <Link
+                        href={`/lessons/${item.slug}`}
+                        aria-current={isCurrent ? 'page' : undefined}
+                        onNavigate={() => setOpen(false)}
+                        className={`flex items-start gap-3 rounded-2xl border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-main focus-visible:ring-offset-2 ${
+                          isCurrent
+                            ? 'border-primary-main/30 bg-primary-main/10 px-4 py-5 shadow-sm'
+                            : 'border-transparent bg-white/30 px-3 py-3 hover:border-primary-main/20 hover:bg-white/70'
+                        }`}
+                      >
+                        <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full font-semibold ${isCurrent ? 'h-9 w-9 bg-primary-main text-sm text-white' : 'h-6 w-6 bg-black/5 text-xs text-zinc-600'}`}>
+                          {index + 1}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          {isCurrent && <span className="mb-1 block text-xs font-semibold text-primary-main">Current lesson</span>}
+                          <span className={`block break-words ${isCurrent ? 'text-base font-bold leading-6 text-black' : 'text-sm font-medium leading-6 text-zinc-700'}`}>
+                            {item.title}
+                          </span>
+                          {isCurrent && <span className="mt-2 block text-xs text-zinc-600">{item.estimated_time_minutes} min · {item.difficulty}</span>}
+                        </span>
+                        {item.progress?.status === 'completed' && <CheckCircle2 aria-label="Completed" className="mt-1 h-4 w-4 shrink-0 text-green-600" />}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ol>
+            </nav>
 
             {/* ─── Next Lesson Prerequisites ─── */}
             <div
@@ -179,53 +212,6 @@ export function LessonSidebar({
                   </div>
                 ))}
               </div>
-            </div>
-
-            {/* ─── Navigation ─── */}
-            <div className="mt-6 grid grid-cols-2 gap-4">
-              {previousLesson ? (
-                <Link
-                  href={`/lessons/${previousLesson.slug}`}
-                  className="
-                    rounded-2xl border border-white/25
-                    bg-white/20 p-5
-                    backdrop-blur-xl
-                    transition
-                    hover:bg-primary-main/10 hover:border-primary-main/30
-                  "
-                >
-                  <p className="text-xs uppercase text-zinc-600">Previous</p>
-                  <p className="mt-2 font-semibold text-black">
-                    {previousLesson.title}
-                  </p>
-                </Link>
-              ) : (
-                <div className="rounded-2xl border border-dashed border-white/20 p-5 opacity-50">
-                  <p className="text-sm text-zinc-600">First Lesson</p>
-                </div>
-              )}
-
-              {nextLesson ? (
-                <Link
-                  href={`/lessons/${nextLesson.slug}`}
-                  className="
-                    rounded-2xl border border-white/25
-                    bg-white/20 p-5 text-right
-                    backdrop-blur-xl
-                    transition
-                    hover:bg-primary-main/10 hover:border-primary-main/30
-                  "
-                >
-                  <p className="text-xs uppercase text-zinc-600">Next</p>
-                  <p className="mt-2 font-semibold text-black">
-                    {nextLesson.title}
-                  </p>
-                </Link>
-              ) : (
-                <div className="rounded-2xl border border-dashed border-white/20 p-5 text-right opacity-50">
-                  <p className="text-sm text-zinc-600">Last Lesson</p>
-                </div>
-              )}
             </div>
 
             {/* ─── Lesson Progress ─── */}
