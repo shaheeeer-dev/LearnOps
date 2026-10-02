@@ -1,0 +1,28 @@
+{
+  "id": "lesson-8-processes-terminal-sessions",
+  "slug": "lesson-8-processes-terminal-sessions",
+  "title": "Processes & Terminal Sessions",
+  "topic": "Linux Fundamentals",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 75,
+  "prerequisites": [
+    "lesson-7-package-management"
+  ],
+  "learningObjectives": [
+    "Explain process hierarchy, PID, PPID, states, and zombies",
+    "Inspect processes with ps, top, pgrep, and pstree",
+    "Send targeted signals with kill and pkill",
+    "Control shell jobs with jobs, fg, bg, and terminal shortcuts",
+    "Set and change niceness with nice and renice",
+    "Use nohup and tmux to preserve work across terminal disconnects"
+  ],
+  "labTasks": [
+    "Save the supplied lo-observer PID and PPID as two numbers on one line in ~/workspace/process-ids.txt and keep that process alive",
+    "Resume the supplied stopped lo-paused process and leave it alive and not stopped",
+    "Terminate the supplied lo-retired process while leaving the original lo-keeper alive and not stopped",
+    "Set the supplied lo-batch process niceness to 10 and leave it alive and not stopped",
+    "Start /opt/process-lab/lo-nice 7200 as learner with niceness 5 and save its PID alone in ~/workspace/nice.pid, leaving it alive and not stopped",
+    "Start /opt/process-lab/lo-detached 7200 with nohup as learner, redirect input from /dev/null and both output streams to ~/workspace/detached.log, and save its PID alone in ~/workspace/detached.pid, leaving it alive and not stopped",
+    "Create a detached learner tmux session named study with a pane running exec /opt/process-lab/lo-session 7200"
+  ]
+}

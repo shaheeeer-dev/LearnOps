@@ -1,0 +1,79 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "How do PID, PPID, and a shell job number differ?",
+      "keyPoints": [
+        "PID identifies a process and PPID its parent",
+        "PIDs can be reused after exit",
+        "A job number is local to one shell and may represent a pipeline",
+        "Inspect ps and pstree for relationships"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "How would you distinguish a sleeping, stopped, and zombie process?",
+      "keyPoints": [
+        "S waits for an event and may be normal",
+        "T means execution is stopped; CONT resumes it",
+        "Z means exited but unreaped",
+        "Inspect the parent of a zombie instead of repeatedly sending KILL"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "How would you stop one worker without disrupting unrelated work?",
+      "keyPoints": [
+        "Preview owner and exact-name matches using pgrep",
+        "Use a verified PID or narrow pkill selectors",
+        "Request TERM before considering KILL",
+        "Recheck state and confirm unrelated workers remain alive"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "How do fg, bg, nice, and renice affect a process?",
+      "keyPoints": [
+        "fg and bg control terminal job placement and resume stopped shell jobs",
+        "They do not control CPU scheduling weight",
+        "nice adjusts inherited niceness at launch",
+        "renice changes an existing process subject to ownership and privilege limits"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "When would you choose nohup versus tmux?",
+      "keyPoints": [
+        "nohup starts with hangup ignored; background and redirect explicitly",
+        "tmux allows later reattachment to an interactive terminal",
+        "Detaching is different from killing a session",
+        "Neither survives loss of the server process or container"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "The worker is stopped, not crashed",
+    "description": "A worker is still listed, consumes no CPU, and appears unresponsive. Starting another copy could duplicate its work.",
+    "setup": "The standard lab supplies lo-paused owned by learner and deliberately stopped. It is a quiet sleep process, so CPU usage alone is not a useful health check.",
+    "steps": [
+      "Use pgrep -a -u learner -x lo-paused to find the current PID",
+      "Use ps -p PID -o pid,ppid,stat,ni,args with that PID and identify state T",
+      "Run kill -CONT PID to resume the original process",
+      "Inspect the same PID again; S is expected because this practice worker sleeps",
+      "Use pstree -p to inspect its parent and explain why it does not appear in the browser shell\u2019s jobs list"
+    ],
+    "expectedFinding": "The original worker was stopped rather than exited. Continuing it restores execution without starting another instance.",
+    "lesson": "Inspect identity and state before restarting or killing a process. Zero CPU usage alone does not establish a fault."
+  },
+  "challengeLab": {
+    "title": "Independent Practice: Recover and Preserve Work",
+    "description": "Work as learner without sudo. lo-stale and lo-keeper are alive; lo-paused is stopped with niceness 0. Practice executables under /opt/process-lab are harmless copies of sleep and accept 7200 as their duration. Use current PIDs rather than hardcoded numbers. Validate while the requested processes and tmux session still exist; starting a fresh lab resets them.",
+    "tasks": [
+      "Terminate the supplied lo-stale process while leaving the original lo-keeper alive and not stopped",
+      "Resume the supplied lo-paused process and set its niceness to 12, leaving it alive and not stopped",
+      "Start /opt/process-lab/lo-review 7200 as learner using nohup with niceness 8, redirect input from /dev/null and both output streams to ~/workspace/review.log, and save its PID alone in ~/workspace/review.pid, leaving it alive and not stopped",
+      "Create a detached learner tmux session named review with a pane running exec /opt/process-lab/lo-session 7200"
+    ],
+    "noHints": true
+  }
+}

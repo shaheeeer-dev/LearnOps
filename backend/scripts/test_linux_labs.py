@@ -376,6 +376,127 @@ def packages():
 
 
 
+def processes():
+    with Lab('lesson-8-processes-terminal-sessions') as lab:
+        lab.solve('ps -ef; pstree -p; top -b -n 1 >/dev/null; pgrep -a -u learner -x lo-observer')
+        lab.solve("printf '1 1\n' > process-ids.txt; touch nice.pid detached.pid detached.log")
+        lab.expect([], 'invented IDs and empty answer files rejected')
+        lab.solve('ps -C lo-observer -o pid=,ppid= > process-ids.txt')
+        lab.expect([1], 'live PID and parent recorded')
+        lab.solve('kill -CONT "$(pgrep -u learner -x lo-paused)"')
+        lab.expect([1, 2], 'original stopped worker resumed')
+        lab.solve('kill -STOP "$(pgrep -u learner -x lo-retired)"')
+        lab.expect([1, 2], 'stopped is not terminated')
+        lab.solve('kill -CONT "$(pgrep -u learner -x lo-retired)"; pkill -TERM -u learner -x lo-retired; sleep 0.1')
+        lab.expect([1, 2, 3], 'targeted TERM leaves keeper alive')
+        lab.solve('renice -n 5 -p "$(pgrep -u learner -x lo-batch)"')
+        lab.expect([1, 2, 3], 'wrong niceness rejected')
+        lab.solve('renice -n 10 -p "$(pgrep -u learner -x lo-batch)"; nice -n 5 /opt/process-lab/lo-nice 7200 </dev/null >/dev/null 2>&1 & echo $! > nice.pid; sleep 0.1')
+        lab.expect([1, 2, 3, 4, 5], 'renice and nice adjust actual process priority')
+        lab.solve('/opt/process-lab/lo-detached 7200 > detached.log 2>&1 < /dev/null & echo $! > detached.pid; sleep 0.1')
+        lab.expect([1, 2, 3, 4, 5], 'backgrounding and log file do not imply hangup protection')
+        lab.solve('kill -TERM "$(cat detached.pid)"; nohup /opt/process-lab/lo-detached 7200 > detached.log 2>&1 < /dev/null & echo $! > detached.pid; sleep 0.1')
+        lab.expect([1, 2, 3, 4, 5, 6], 'nohup process has ignored hangup and correct streams')
+        lab.solve('kill -HUP "$(cat detached.pid)"; sleep 0.1; kill -0 "$(cat detached.pid)"')
+        lab.expect([1, 2, 3, 4, 5, 6], 'nohup survives an actual hangup signal')
+        lab.solve("tmux new-session -d -s study 'exec sleep 7200'")
+        lab.expect([1, 2, 3, 4, 5, 6], 'session name alone does not satisfy required pane process')
+        lab.solve("tmux kill-session -t study; tmux new-session -d -s study 'exec /opt/process-lab/lo-session 7200'; sleep 0.1")
+        lab.expect([1, 2, 3, 4, 5, 6, 7], 'complete standard solution')
+        process_terminal_checks(lab)
+        lab.expect([1, 2, 3, 4, 5, 6, 7], 'PTY job-control checks leave completed tasks intact')
+        lab.solve('kill -STOP "$(cat nice.pid)"; kill -TERM "$(cat detached.pid)"; tmux kill-session -t study; sleep 0.1')
+        lab.expect([1, 2, 3, 4], 'stopped, dead, and destroyed session regressions rejected')
+        lab.solve('pkill -TERM -u learner -x lo-keeper; sleep 0.1; echo 0 >> process-ids.txt; kill -STOP "$(pgrep -u learner -x lo-paused)"')
+        lab.expect([4], 'extra ID fields, collateral termination, and restopped worker rejected')
+
+    with Lab('lesson-8-processes-terminal-sessions', challenge=True) as lab:
+        lab.solve('pkill -TERM -u learner -x lo-stale; sleep 0.1; renice -n 12 -p "$(pgrep -u learner -x lo-paused)"')
+        lab.expect([1], 'correct priority without resuming remains incomplete')
+        lab.solve('kill -CONT "$(pgrep -u learner -x lo-paused)"')
+        lab.expect([1, 2], 'resumed process at requested niceness')
+        lab.solve('nohup nice -n 5 /opt/process-lab/lo-review 7200 > review.log 2>&1 < /dev/null & echo $! > review.pid; sleep 0.1')
+        lab.expect([1, 2], 'challenge rejects wrong background priority')
+        lab.solve('renice -n 8 -p "$(cat review.pid)"; kill -HUP "$(cat review.pid)"; sleep 0.1')
+        lab.expect([1, 2, 3], 'challenge checks priority and actual hangup survival')
+        lab.solve("tmux new-session -d -s review 'exec /opt/process-lab/lo-session 7200'; sleep 0.1")
+        lab.expect([1, 2, 3, 4], 'complete challenge solution')
+        lab.expect([1, 2, 3, 4], 'repeated validation does not alter processes')
+        lab.solve('kill -TERM "$(cat review.pid)"; sleep 0.1; rm review.pid; ln -s /dev/null review.pid; tmux kill-session -t review')
+        lab.expect([1, 2], 'symlink PID answer and destroyed session rejected')
+        lab.solve('pkill -TERM -u learner -x lo-paused; /opt/process-lab/lo-paused 7200 </dev/null >/dev/null 2>&1 & sleep 0.1')
+        lab.expect([1], 'replacement process does not count as resuming the original')
+
+
+def process_terminal_checks(lab):
+    """Exercise real Ctrl+Z, bg/fg, Ctrl+C, and tmux detach through a PTY."""
+    import pty
+    import select
+    import time
+    master, slave = pty.openpty()
+    terminal = subprocess.Popen(['docker', 'exec', '-it', '--user=learner',
+                                 '--env=TERM=xterm-256color', '--env=PS1=LAB8> ', lab.id,
+                                 'bash', '--noprofile', '--norc', '-i'],
+                                stdin=slave, stdout=slave, stderr=slave, close_fds=True)
+    os.close(slave)
+    pending = bytearray()
+
+    def until(marker, timeout=8):
+        deadline = time.monotonic() + timeout
+        while marker not in pending:
+            if time.monotonic() >= deadline:
+                raise AssertionError(f'PTY timeout waiting for {marker!r}: {bytes(pending)!r}')
+            ready, _, _ = select.select([master], [], [], 0.1)
+            if ready:
+                pending.extend(os.read(master, 65536))
+        end = pending.index(marker) + len(marker)
+        result = bytes(pending[:end])
+        del pending[:end]
+        return result
+
+    def command(text):
+        os.write(master, text.encode() + b'\n')
+        return until(b'LAB8> ')
+
+    try:
+        until(b'LAB8> ')
+        command('sleep 7200 &')
+        assert b'Running' in command('jobs -l')
+        os.write(master, b'fg %1\n')
+        until(b'sleep 7200')
+        os.write(master, b'\x1a')
+        assert b'Stopped' in until(b'LAB8> ')
+        assert b'Stopped' in command('jobs -l')
+        command('bg %1')
+        assert b'Running' in command('jobs -l')
+        os.write(master, b'fg %1\n')
+        until(b'sleep 7200')
+        os.write(master, b'\x03')
+        until(b'LAB8> ')
+        assert b'sleep 7200' not in command('jobs -l')
+        os.write(master, b'tmux attach-session -t study\n')
+        deadline = time.monotonic() + 5
+        while True:
+            attached = docker('exec', '--user=learner', lab.id, 'tmux', 'display-message', '-p', '-t', '=study:', '#{session_attached}').stdout.strip()
+            if attached == '1':
+                break
+            assert time.monotonic() < deadline, 'tmux did not attach'
+            time.sleep(0.05)
+        lab.expect([1, 2, 3, 4, 5, 6], 'attached tmux session must be detached to complete task')
+        os.write(master, b'\x02d')
+        until(b'LAB8> ')
+        os.write(master, b'exit\n')
+        terminal.wait(timeout=5)
+        assert terminal.returncode == 0
+        print('PASS real PTY foreground/background transitions, Ctrl+Z, Ctrl+C, tmux attach and detach', flush=True)
+    finally:
+        os.close(master)
+        if terminal.poll() is None:
+            terminal.terminate()
+            terminal.wait(timeout=5)
+
+
+
 if __name__ == '__main__':
     basics()
     files_and_links()
@@ -384,4 +505,5 @@ if __name__ == '__main__':
     advanced_permissions()
     users()
     packages()
+    processes()
     print('All published Linux lab lifecycle tests passed.')

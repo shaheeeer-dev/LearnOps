@@ -35,6 +35,9 @@ RUN apt-get update && apt-get install -y --reinstall --no-install-recommends \
     gpg \
     gpg-agent \
     apt-utils \
+    procps \
+    psmisc \
+    tmux \
     ncurses-term \
     && rm -rf /var/lib/apt/lists/*
 

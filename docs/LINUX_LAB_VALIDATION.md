@@ -14,6 +14,7 @@ The UI maps results by ID rather than fragments of descriptions.
 | 5. Advanced Permissions | 7 | 3 |
 | 6. Users, Groups & Sudo | 8 | 4 |
 | 7. Package Management | 6 | 3 |
+| 8. Processes & Terminal Sessions | 7 | 4 |
 
 Every fresh lab starts with zero tasks passing. Validators report the complete
 task set on every run and exit 1 until all tasks pass. Backend completion requires
@@ -60,6 +61,28 @@ without running update on the learner's behalf. Tests cover missing keys,
 verification bypasses, wrong versions, modified files, remove-versus-purge, and
 an incomplete dependency repair. Both fresh modes start with zero tasks passing.
 
+## Lesson 8 coverage
+
+The image supplies procps (`ps`, `top`, `pgrep`, `pkill`), psmisc (`pstree`),
+and tmux. Setup launches named, quiet copies of sleep as learner and stops one
+worker as that same owner. This lesson retains `no-new-privileges` and needs no
+sudo, extra scheduling capabilities, or permission to signal other users.
+
+Seven standard tasks check the original PID/PPID, a resumed worker, targeted
+termination with a surviving keeper, renice, a newly niced process, nohup with
+explicit stream redirection, and a detached tmux session with the right pane
+process. The four-task challenge combines recovery, priority, hangup protection,
+and a separate tmux session. Seeded identities include kernel start times to
+reject replacing a worker instead of resuming it. Dead or stopped workers,
+symlink PID files, and fabricated output do not count as completed work.
+
+Regression tests send an actual HUP signal and use a real pseudo-terminal to
+exercise Ctrl+Z, bg, fg, Ctrl+C, tmux attach, and its detach key sequence. The
+validator inspects current state without changing it. Learners must validate
+while their requested processes and sessions exist; a lab reset discards them.
+Setup workers belong to another shell, so jobs/fg/bg practice uses a job started
+in the learner's interactive terminal rather than pretending to adopt a setup PID.
+
 ## Running the regression tests
 
 Build the lab image if needed, then run the tests from the repository root:
@@ -101,3 +124,8 @@ context (use the command above). Its catalog entry and Lesson 6 prerequisite are
 added automatically at backend startup. Existing lesson IDs and progress remain
 unchanged. Start a fresh lab after rebuilding; existing containers retain their
 old image and package state.
+
+Lesson 8 also requires the rebuilt image for process tools and tmux. Its catalog
+entry and Lesson 7 prerequisite are added at backend startup. Run both its
+standard and challenge labs as learner without sudo. Processes and tmux sessions
+survive only while that disposable lab remains alive.

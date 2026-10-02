@@ -106,3 +106,14 @@ it('returns the complete package-management curriculum to an eligible learner', 
   expect(res.body.lesson.scenarios.challengeLab.tasks).toHaveLength(3);
   expect(res.body.lesson.labCredentials).toEqual({ username: 'learner', password: 'user123' });
 });
+
+it('returns the process curriculum and unprivileged lab tasks to an eligible learner', async () => {
+  (query as jest.Mock).mockResolvedValue([]);
+  const res = await request(app).get('/api/lessons/lesson-8-processes-terminal-sessions').set('Authorization', authorization);
+  expect(res.status).toBe(200);
+  expect(res.body.lesson.content).toContain('Foreground, Background, and Stopped Jobs');
+  expect(res.body.lesson.labTasks).toHaveLength(7);
+  expect(res.body.lesson.quiz.questions).toHaveLength(10);
+  expect(res.body.lesson.scenarios.challengeLab.tasks).toHaveLength(4);
+  expect(res.body.lesson.labCredentials).toBeUndefined();
+});

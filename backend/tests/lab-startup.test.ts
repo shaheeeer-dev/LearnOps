@@ -28,6 +28,7 @@ it.each([
   ['lesson-5-advanced-permissions', []],
   ['lesson-6-users-groups', []],
   ['lesson-7-package-management', []],
+  ['lesson-8-processes-terminal-sessions', ['no-new-privileges:true']],
 ])('starts %s with its required sudo policy and restricted container', async (lessonSlug, securityOpt) => {
   await dockerService.createLabContainer({ sessionId: 'session-id', userId: 'learner', lessonSlug: lessonSlug as string });
   expect(docker.createContainer).toHaveBeenCalledWith(expect.objectContaining({

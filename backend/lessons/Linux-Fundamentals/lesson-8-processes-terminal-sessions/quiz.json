@@ -1,0 +1,134 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "What does a process PPID identify?",
+      "options": [
+        "Its terminal window number",
+        "Its parent process",
+        "Its priority limit",
+        "Its package version"
+      ],
+      "answer": "Its parent process",
+      "explanation": "PID identifies the process; PPID identifies its parent. Neither is a permanent application identifier.",
+      "points": 10
+    },
+    {
+      "id": "q2",
+      "question": "Which tool provides an updating resource display rather than a single snapshot?",
+      "options": [
+        "ps",
+        "pwd",
+        "top",
+        "id"
+      ],
+      "answer": "top",
+      "explanation": "top refreshes its display; ps normally prints a snapshot.",
+      "points": 10
+    },
+    {
+      "id": "q3",
+      "question": "What does Z in the main process-state field mean?",
+      "options": [
+        "The process exited but its parent has not collected its status",
+        "The process is paused and needs CONT",
+        "The process uses zero memory",
+        "The process is a root shell"
+      ],
+      "answer": "The process exited but its parent has not collected its status",
+      "explanation": "A zombie has already exited. Reaping is the parent\u2019s responsibility; repeatedly sending KILL will not fix it.",
+      "points": 10
+    },
+    {
+      "id": "q4",
+      "question": "Which signal resumes a stopped process?",
+      "options": [
+        "TERM",
+        "KILL",
+        "STOP",
+        "CONT"
+      ],
+      "answer": "CONT",
+      "explanation": "CONT continues a stopped process. STOP pauses it without terminating it.",
+      "points": 10
+    },
+    {
+      "id": "q5",
+      "question": "Which termination signal normally allows application cleanup?",
+      "options": [
+        "KILL",
+        "TERM",
+        "STOP",
+        "CONT"
+      ],
+      "answer": "TERM",
+      "explanation": "TERM can be handled by the application. KILL cannot be caught and prevents application-level cleanup.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "How should you preview pkill -TERM -u learner -x lo-retired?",
+      "options": [
+        "ps -ef | head",
+        "kill -KILL lo-retired",
+        "pgrep -a -u learner -x lo-retired",
+        "jobs -l in any shell"
+      ],
+      "answer": "pgrep -a -u learner -x lo-retired",
+      "explanation": "Using the same owner and exact-name selectors shows which processes will match.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "A setup worker appears in ps but not jobs. Why?",
+      "options": [
+        "jobs lists only the current shell\u2019s jobs",
+        "The worker must be a zombie",
+        "Only root can run jobs",
+        "ps lists files rather than processes"
+      ],
+      "answer": "jobs lists only the current shell\u2019s jobs",
+      "explanation": "Job tables belong to individual shells. fg and bg cannot adopt arbitrary setup processes.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "What is the usual effect of changing niceness from 0 to 10?",
+      "options": [
+        "A fixed 10% CPU limit",
+        "Higher scheduling priority",
+        "An immediate process restart",
+        "Less favorable CPU scheduling under contention"
+      ],
+      "answer": "Less favorable CPU scheduling under contention",
+      "explanation": "Larger nice values give less favorable scheduling weight; they do not set a hard CPU quota.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "What does nohup do by itself?",
+      "options": [
+        "Runs a managed service after reboot",
+        "Starts the command with SIGHUP ignored",
+        "Automatically starts a background job",
+        "Keeps a deleted container running"
+      ],
+      "answer": "Starts the command with SIGHUP ignored",
+      "explanation": "Use & for backgrounding and redirect streams deliberately. nohup cannot preserve a process after its container is removed.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "Which default tmux action leaves the session running while returning to the outer terminal?",
+      "options": [
+        "Exit the only pane\u2019s shell",
+        "Run tmux kill-session",
+        "Press Ctrl+B, release, then D",
+        "Press Ctrl+C in the only running command"
+      ],
+      "answer": "Press Ctrl+B, release, then D",
+      "explanation": "Detaching disconnects the client without intentionally ending the session or its commands.",
+      "points": 10
+    }
+  ]
+}
