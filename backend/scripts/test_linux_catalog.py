@@ -63,6 +63,10 @@ try:
     sql(migration, 'fresh')
     assert sql(query, 'fresh') == expected
     assert sql('SELECT count(*) FROM lessons', 'fresh') == '7'
+    for database in ['postgres', 'fresh']:
+        assert sql("SELECT title || ':' || estimated_time_minutes FROM lessons WHERE slug='lesson-6-users-groups'", database) == 'Users, Groups & Sudo:80'
+        assert sql("SELECT id FROM lessons WHERE slug='lesson-6-users-groups'", database) == '33333333-3333-3333-3333-333333333333'
+
     # Old lab-written scores must not count as evidence of passing a quiz.
     assert sql("SELECT quiz_passed FROM lesson_progress") == 'f'
     quiz_source = (ROOT / 'backend/src/routes/progress.ts').read_text()

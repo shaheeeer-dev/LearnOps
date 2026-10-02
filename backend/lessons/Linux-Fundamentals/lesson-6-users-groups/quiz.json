@@ -2,58 +2,133 @@
   "questions": [
     {
       "id": "q1",
-      "question": "Which file contains user account information (username, UID, home directory, shell)?",
-      "options": ["/etc/shadow", "/etc/passwd", "/etc/group", "/etc/sudoers"],
-      "answer": "/etc/passwd",
-      "explanation": "/etc/passwd lists all user accounts. /etc/shadow stores encrypted passwords and is readable only by root.",
-      "points": 20
+      "question": "What does the fourth field in /etc/passwd identify?",
+      "options": [
+        "The password hash",
+        "The primary group GID",
+        "Every supplementary group",
+        "The password expiration date"
+      ],
+      "answer": "The primary group GID",
+      "explanation": "The fourth field is the primary GID; supplementary memberships are resolved separately.",
+      "points": 10
     },
     {
       "id": "q2",
-      "question": "Which command creates a user with a home directory?",
-      "options": ["useradd deploy", "useradd -m deploy", "adduser --no-home deploy", "usermod -m deploy"],
-      "answer": "useradd -m deploy",
-      "explanation": "The -m flag tells useradd to create the home directory (/home/deploy).",
-      "points": 20
+      "question": "What is stored in /etc/shadow on a system using shadow passwords?",
+      "options": [
+        "Only public usernames",
+        "Plaintext passwords",
+        "Password hashes or lock markers and aging information",
+        "Only sudo rules"
+      ],
+      "answer": "Password hashes or lock markers and aging information",
+      "explanation": "Shadow records contain protected password information and aging fields, not plaintext passwords.",
+      "points": 10
     },
     {
       "id": "q3",
-      "question": "How do you add an existing user to a group without removing their other groups?",
+      "question": "Which command explicitly creates deploy with a home and Bash shell?",
       "options": [
-        "usermod -G webteam deploy",
-        "usermod -aG webteam deploy",
-        "groupadd webteam deploy",
-        "chgrp webteam deploy"
+        "useradd -m -s /bin/bash deploy",
+        "usermod -m deploy",
+        "groupadd deploy",
+        "useradd -M -s /bin/bash deploy"
       ],
-      "answer": "usermod -aG webteam deploy",
-      "explanation": "-aG appends the group. Using -G alone replaces the user's supplementary groups.",
-      "points": 20
+      "answer": "useradd -m -s /bin/bash deploy",
+      "explanation": "-m creates the home and -s sets the shell; account creation alone does not grant sudo.",
+      "points": 10
     },
     {
       "id": "q4",
-      "question": "What is the difference between `su deploy` and `su - deploy`?",
+      "question": "Which command appends reviewers without removing existing supplementary memberships?",
       "options": [
-        "There is no difference",
-        "su - loads a login shell and the user's environment (like a fresh login)",
-        "su - requires sudo",
-        "su deploy only works for root"
+        "usermod -g reviewers deploy",
+        "groupmod reviewers deploy",
+        "usermod -G reviewers deploy",
+        "usermod -aG reviewers deploy"
       ],
-      "answer": "su - loads a login shell and the user's environment (like a fresh login)",
-      "explanation": "su - (or su -l) simulates a full login: changes to home directory, loads .profile/.bashrc.",
-      "points": 20
+      "answer": "usermod -aG reviewers deploy",
+      "explanation": "-aG appends; -G alone replaces the supplementary list and -g changes the primary group.",
+      "points": 10
     },
     {
       "id": "q5",
-      "question": "Why use sudo instead of logging in directly as root?",
+      "question": "What does groupmod -n ops legacyops change?",
       "options": [
-        "sudo is faster",
-        "sudo provides an audit trail and limits privilege to specific commands",
-        "root login is disabled on all Linux systems",
-        "sudo doesn't require a password"
+        "Every file content",
+        "The group name while keeping its GID",
+        "The group into a user",
+        "All members into root users"
       ],
-      "answer": "sudo provides an audit trail and limits privilege to specific commands",
-      "explanation": "sudo logs who ran what as root. You can grant specific commands instead of full root access.",
-      "points": 20
+      "answer": "The group name while keeping its GID",
+      "explanation": "A group rename preserves the numeric identity used by file ownership.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "You must remove retired but keep its home for review. Which command fits?",
+      "options": [
+        "userdel -r retired",
+        "passwd -d retired",
+        "userdel retired",
+        "groupdel retired"
+      ],
+      "answer": "userdel retired",
+      "explanation": "userdel without -r retains the home. Review retained numeric ownership before reusing the UID.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "What does usermod -L contractor do?",
+      "options": [
+        "Locks the stored password but does not revoke SSH keys or stop existing sessions",
+        "Deletes contractor",
+        "Removes every authentication method",
+        "Terminates all contractor processes"
+      ],
+      "answer": "Locks the stored password but does not revoke SSH keys or stop existing sessions",
+      "explanation": "Password locking affects password authentication, not every path to account access.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "Which statement about chage settings is correct?",
+      "options": [
+        "-W sets account expiration",
+        "-E removes all passwords",
+        "-M sets the primary group",
+        "-M sets password maximum age while -E sets account expiration"
+      ],
+      "answer": "-M sets password maximum age while -E sets account expiration",
+      "explanation": "Password aging and account expiration are separate; unlocking a password does not clear account expiration.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "Which command explicitly creates a system account without a home and with a non-login shell?",
+      "options": [
+        "useradd -m appuser",
+        "useradd -s /bin/bash appuser",
+        "useradd -r -M -s /usr/sbin/nologin appuser",
+        "usermod -G appuser"
+      ],
+      "answer": "useradd -r -M -s /usr/sbin/nologin appuser",
+      "explanation": "-r selects system-account allocation, -M avoids creating a home, and -s sets the shell.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "Deploy has a narrow sudoers file but also belongs to the sudo group. What should you check?",
+      "options": [
+        "Only the narrow file name",
+        "The full effective policy with sudo -l -U deploy",
+        "Whether /etc/passwd is writable",
+        "Only the home directory name"
+      ],
+      "answer": "The full effective policy with sudo -l -U deploy",
+      "explanation": "Rules can add permissions from several sources; a narrow rule does not cancel broad access elsewhere.",
+      "points": 10
     }
   ]
 }

@@ -1,17 +1,14 @@
-#!/bin/bash
-set -e
-# Lesson 6 Challenge: Users & Groups — environment setup
-
-echo "Setting up Users & Groups Challenge environment..."
-
-BASE="/home/learner/workspace/users-challenge"
-mkdir -p "${BASE}"
-
-# Ensure no test users exist
-userdel -r staging 2>/dev/null || true
-groupdel ops 2>/dev/null || true
-userdel -r svcuser 2>/dev/null || true
-
-echo "Challenge: Create user 'staging' with home directory, create group 'ops' and add staging to it, create system user 'svcuser' with no login shell, and grant sudo to 'staging' or add sudoers.d entry for staging." 
-
-chown -R learner:learner /home/learner/workspace || true
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p /etc/sudoers.d
+groupadd auditors
+useradd -m -s /bin/bash returning
+printf 'returning:TrainingOnly-42!\n' | chpasswd
+usermod -L returning
+chage -M 99999 -W 0 -E 2000-01-01 returning
+echo 'Users, Groups & Sudo challenge ready. Use the displayed sudo password.'
+echo 'auditors exists; create ops, staging, and svcuser. returning starts locked and expired.'
+printf '%s\n' '1. Create staging with /home/staging owned by staging and /bin/bash as its shell and ops as its primary group and auditors as a supplementary group'
+printf '%s\n' '2. Create svcuser as a system user with a non-login shell and no /home/svcuser directory'
+printf '%s\n' '3. Allow staging to run only /usr/bin/whoami as root without a password using /etc/sudoers.d/staging'
+printf '%s\n' '4. Unlock returning and set its password maximum age to 60 days and warning to 10 days and remove its account expiration'

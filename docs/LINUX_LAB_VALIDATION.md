@@ -1,26 +1,42 @@
 # Linux lab validation
 
-The three standard Linux Fundamentals labs use five task IDs (`T1`–`T5`). Their
-order matches `metadata.json` → `labTasks`, the lab setup instructions, and the
-Interactive Lab section of each lesson. The UI maps results by ID rather than
-matching fragments of task descriptions.
+Each standard lab's sequential task IDs (`T1`, `T2`, ...) match `metadata.json`
+→ `labTasks` and its setup instructions. Challenge IDs (`C1`, `C2`, ...) match
+`scenarios.json` → `challengeLab.tasks`. Notes remain separate from lab tasks.
+The UI maps results by ID rather than fragments of descriptions.
 
-- **Linux Basics:** navigation, file search and text search produce named answer
-  files. Expected output is captured during setup under `/lesson/expected`;
-  changing a source file cannot change the expected answer. The copy exercise
-  checks both the required text and the copied file contents.
-- **Linux Permissions:** validation checks the owner execute bit and exact modes
-  on the appropriate file/directory types. Numeric and symbolic solutions work.
-- **Users & Groups:** the grader checks the home and shell, exact group membership,
-  effective command-specific sudo policy, system UID plus non-login shell, and
-  two independently observable password states. `contractor` starts unlocked;
-  `returning` starts locked. The learner must reverse both states.
+| Linux Fundamentals lesson | Standard tasks | Challenge tasks |
+| --- | --- | --- |
+| 1. Linux Basics & Filesystem | 5 | 3 |
+| 2. Files, Directories & Links | 6 | 3 |
+| 3. Reading, Editing & Finding Files | 7 | 3 |
+| 4. Permissions & Ownership | 6 | 3 |
+| 5. Advanced Permissions | 7 | 3 |
+| 6. Users, Groups & Sudo | 8 | 4 |
 
-Every new lab starts with 0/5 tasks passing. Validation reports all five tasks on
-every run and exits 1 until all tasks pass. Backend completion requires the full
-expected task set, a COMPLETE marker and exit code 0. Missing, duplicate or
-truncated task output cannot award completion. Docker output is decoded using
-its framing protocol, including when headers span stream chunks.
+Every fresh lab starts with zero tasks passing. Validators report the complete
+task set on every run and exit 1 until all tasks pass. Backend completion requires
+all expected tasks, a COMPLETE marker and exit code 0. Missing, duplicate or
+truncated output cannot award completion. Docker output is decoded using its
+framing protocol, including headers split across stream chunks.
+
+## Lesson 6 coverage
+
+The standard lab checks actual home ownership and shell, primary and supplementary
+groups, effective command-specific sudo, system UID plus non-login shell and no
+home directory, independently observable password locks, password aging and account
+expiration, group renaming with a preserved GID, and deletion with retained data.
+
+`contractor` starts password-unlocked; `returning` starts password-locked and
+account-expired. Unlocking returning alone cannot complete the aging task.
+`legacyops` owns a fixture whose GID and contents must survive renaming to `ops`.
+Removing `retired` must retain its home and handover file but remove `retiredteam`.
+
+The fresh challenge uses `staging`, `ops`, `auditors`, `svcuser`, and `returning`.
+It checks the same account and sudo properties with different aging values.
+Neither exercise requires systemd, nginx, SSH, or network access. Regression tests
+execute the permitted sudo command as the target user and verify a different
+command is refused; merely creating a sudoers filename cannot pass.
 
 ## Running the regression tests
 
@@ -42,8 +58,8 @@ validation output, setup failure cleanup and container privilege selection.
 
 ## Container privilege policy
 
-`metadata.requiresSudo: true` explicitly enables setuid sudo for Users & Groups,
-whose exercises require account administration. It remains a non-root terminal
+`metadata.requiresSudo: true` explicitly enables setuid sudo for lessons 4–6,
+whose exercises require privileged ownership or account changes. It remains a non-root terminal
 in a container with no network or host mounts, with the existing capability and
 resource limits. Sudo-enabled labs add only `AUDIT_WRITE` for sudo audit messages,
 map the `lab` hostname to loopback, and configure password authentication using
@@ -55,4 +71,5 @@ trusted repository content, not a value accepted from the learner's request.
 
 Restart the backend if it does not reload code automatically. Stop and start any
 already-running lab to get fresh setup scripts and fixtures: existing containers
-keep the scripts copied when they were created. No database migration is needed.
+keep the scripts copied when they were created. The Lesson 6 catalog title and description update automatically at backend startup.
+Its existing ID and slug stay unchanged, preserving learner progress and links.

@@ -1,7 +1,7 @@
 {
   "id": "lesson-6-users-groups",
   "slug": "lesson-6-users-groups",
-  "title": "Users & Groups",
+  "title": "Users, Groups & Sudo",
   "topic": "Linux Fundamentals",
   "difficulty": "Beginner",
   "estimatedTimeMinutes": 80,
@@ -9,21 +9,22 @@
     "lesson-5-advanced-permissions"
   ],
   "learningObjectives": [
-    "Explain how Linux manages users and groups",
-    "Read and interpret /etc/passwd and /etc/group",
-    "Create users with useradd and adduser",
-    "Create and manage groups with groupadd and groupmod",
-    "Modify users with usermod (add to groups, change shell, etc.)",
-    "Delete users with userdel",
-    "Configure and use sudo safely",
-    "Switch users with su and su -"
+    "Read account records in /etc/passwd, /etc/shadow, and /etc/group",
+    "Create, modify, and delete users and groups while handling retained files deliberately",
+    "Distinguish primary and supplementary groups and update membership",
+    "Manage passwords, password locks, aging, and account expiration",
+    "Create system accounts with non-login shells",
+    "Compare su and sudo and configure restricted rules with visudo"
   ],
   "labTasks": [
     "Create deploy with /home/deploy owned by deploy and /bin/bash as its login shell",
-    "Create webteam and add deploy as a member",
+    "Create webteam as the primary group of deploy and add deploy to the existing reviewers supplementary group",
     "Allow deploy to run only /usr/bin/whoami as root without a password using /etc/sudoers.d/deploy",
-    "Create appuser as a system user with a non-login shell",
-    "Lock the contractor password and unlock the returning password"
+    "Create appuser as a system user with a non-login shell and no /home/appuser directory",
+    "Lock the contractor password and unlock the returning password",
+    "Set returning password maximum age to 90 days and warning to 7 days and remove its account expiration",
+    "Rename legacyops to ops while preserving its GID and the group ownership of /opt/team-record.txt",
+    "Delete retired and the retiredteam group while preserving /home/retired and its handover.txt contents"
   ],
   "requiresSudo": true,
   "labCredentials": {

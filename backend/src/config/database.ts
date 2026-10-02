@@ -46,6 +46,11 @@ async function migrateSchema(): Promise<void> {
     -- Reorder published Linux lessons without changing IDs referenced by learner progress.
     UPDATE lessons SET slug = 'lesson-4-linux-permissions' WHERE slug = 'lesson-2-linux-permissions';
     UPDATE lessons SET slug = 'lesson-6-users-groups' WHERE slug = 'lesson-3-users-groups';
+    UPDATE lessons SET title = 'Users, Groups & Sudo', estimated_time_minutes = 80,
+      description = 'Manage users and groups, primary and supplementary membership, password aging and expiration, service accounts, and restricted sudo access.'
+    WHERE slug = 'lesson-6-users-groups'
+      AND (title, estimated_time_minutes, description) IS DISTINCT FROM
+      ('Users, Groups & Sudo', 80, 'Manage users and groups, primary and supplementary membership, password aging and expiration, service accounts, and restricted sudo access.');
     INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes, description)
     VALUES ('55555555-5555-5555-5555-555555555555', 'lesson-2-files-directories-links',
             'Files, Directories & Links', 'Linux Fundamentals', 'Beginner', 60,

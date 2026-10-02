@@ -46,11 +46,11 @@ INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes,
 (
   '33333333-3333-3333-3333-333333333333',
   'lesson-6-users-groups',
-  'Users & Groups',
+  'Users, Groups & Sudo',
   'Linux Fundamentals',
   'Beginner',
   80,
-  'Learn how Linux manages user accounts and groups. Master useradd, usermod, sudo, and sudoers — essential for multi-user systems.'
+  'Manage users and groups, primary and supplementary membership, password aging and expiration, service accounts, and restricted sudo access.'
 ),
 (
   '44444444-4444-4444-4444-444444444444',

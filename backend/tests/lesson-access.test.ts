@@ -86,7 +86,9 @@ it('returns the configured lab credentials beside the lesson task data', async (
   const res = await request(app).get('/api/lessons/lesson-6-users-groups').set('Authorization', authorization);
   expect(res.status).toBe(200);
   expect(res.body.lesson.labCredentials).toEqual({ username: 'learner', password: 'user123' });
-  expect(res.body.lesson.labTasks).toHaveLength(5);
+  expect(res.body.lesson.labTasks).toHaveLength(8);
+  expect(res.body.lesson.quiz.questions).toHaveLength(10);
+  expect(res.body.lesson.scenarios.challengeLab.tasks).toHaveLength(4);
 });
 
 it('requires a recorded quiz pass as well as completed lab progress', async () => {
