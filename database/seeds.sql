@@ -60,10 +60,11 @@ INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes,
   'Beginner',
   60,
   'Learn the fundamentals of Bash scripting by understanding the shell, creating and running your first scripts, using the shebang, managing executable permissions, and exploring environment variables.'
-)
+),
+('88888888-8888-8888-8888-888888888888', 'lesson-7-package-management', 'Package Management', 'Linux Fundamentals', 'Beginner', 70, 'Use APT and DNF/YUM, inspect packages and repositories, verify signing keys, manage installations and upgrades, and troubleshoot dependencies.')
 ON CONFLICT (slug) DO NOTHING;
 
--- Published sequence: Basics -> Files & Links -> Reading -> Permissions -> Advanced Permissions -> Users.
+-- Published sequence: Basics -> Files & Links -> Reading -> Permissions -> Advanced Permissions -> Users -> Packages.
 -- Shell Scripting lesson-1 has no prerequisites
 INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id) VALUES
 (
@@ -85,5 +86,6 @@ INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id) VALUES
 (
   '33333333-3333-3333-3333-333333333333',
   '77777777-7777-7777-7777-777777777777'
-)
+),
+('88888888-8888-8888-8888-888888888888', '33333333-3333-3333-3333-333333333333')
 ON CONFLICT DO NOTHING;

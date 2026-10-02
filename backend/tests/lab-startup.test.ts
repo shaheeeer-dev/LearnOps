@@ -27,6 +27,7 @@ it.each([
   ['lesson-4-linux-permissions', []],
   ['lesson-5-advanced-permissions', []],
   ['lesson-6-users-groups', []],
+  ['lesson-7-package-management', []],
 ])('starts %s with its required sudo policy and restricted container', async (lessonSlug, securityOpt) => {
   await dockerService.createLabContainer({ sessionId: 'session-id', userId: 'learner', lessonSlug: lessonSlug as string });
   expect(docker.createContainer).toHaveBeenCalledWith(expect.objectContaining({
@@ -35,7 +36,7 @@ it.each([
   }));
   const config = docker.createContainer.mock.calls[0][0];
   expect(config.HostConfig.CapAdd.includes('FSETID')).toBe(lessonSlug === 'lesson-5-advanced-permissions');
-  if (lessonSlug === 'lesson-6-users-groups' || lessonSlug === 'lesson-4-linux-permissions' || lessonSlug === 'lesson-5-advanced-permissions') {
+  if (lessonSlug === 'lesson-7-package-management' || lessonSlug === 'lesson-6-users-groups' || lessonSlug === 'lesson-4-linux-permissions' || lessonSlug === 'lesson-5-advanced-permissions') {
     expect(config.HostConfig.CapAdd).toContain('AUDIT_WRITE');
     expect(runDockerCommand).toHaveBeenCalledWith(container, ['/bin/bash', '/lesson/configure-lab-sudo.sh', 'user123']);
   } else {

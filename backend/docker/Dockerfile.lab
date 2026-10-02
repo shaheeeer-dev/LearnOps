@@ -32,8 +32,14 @@ RUN apt-get update && apt-get install -y --reinstall --no-install-recommends \
     passwd \
     acl \
     e2fsprogs \
+    gpg \
+    gpg-agent \
+    apt-utils \
     ncurses-term \
     && rm -rf /var/lib/apt/lists/*
+
+# Signed offline package repository fixtures for Lesson 7.
+COPY backend/docker/setup-package-lab.sh /usr/local/lib/learnops/setup-package-lab.sh
 
 # Create non-root learner user with passwordless sudo for lab tasks
 RUN useradd -m -s /bin/bash -u 1001 learner \

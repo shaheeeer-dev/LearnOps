@@ -95,3 +95,14 @@ it('requires a recorded quiz pass as well as completed lab progress', async () =
   await checkPrerequisites('learner', 'locked');
   expect((query as jest.Mock).mock.calls[1][0]).toContain("status = 'completed' AND quiz_passed = TRUE");
 });
+
+it('returns the complete package-management curriculum to an eligible learner', async () => {
+  (query as jest.Mock).mockResolvedValue([]);
+  const res = await request(app).get('/api/lessons/lesson-7-package-management').set('Authorization', authorization);
+  expect(res.status).toBe(200);
+  expect(res.body.lesson.content).toContain('Repositories and Signing Keys');
+  expect(res.body.lesson.labTasks).toHaveLength(6);
+  expect(res.body.lesson.quiz.questions).toHaveLength(10);
+  expect(res.body.lesson.scenarios.challengeLab.tasks).toHaveLength(3);
+  expect(res.body.lesson.labCredentials).toEqual({ username: 'learner', password: 'user123' });
+});

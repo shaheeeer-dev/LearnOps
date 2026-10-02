@@ -1,0 +1,31 @@
+{
+  "id": "lesson-7-package-management",
+  "slug": "lesson-7-package-management",
+  "title": "Package Management",
+  "topic": "Linux Fundamentals",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 70,
+  "prerequisites": [
+    "lesson-6-users-groups"
+  ],
+  "learningObjectives": [
+    "Distinguish APT and dpkg from DNF, YUM, and RPM",
+    "Explain repositories, indexes, signing keys, and dependency resolution",
+    "Inspect package information, installed files, and versions",
+    "Install and upgrade packages and distinguish removal from purging",
+    "Diagnose source, signature, dependency, and interrupted-installation problems"
+  ],
+  "labTasks": [
+    "Install the supplied /opt/package-materials/learnops-lab.gpg key at /etc/apt/keyrings/learnops-lab.gpg, set Enabled to yes in the supplied learnops.sources, and refresh the signed repository index",
+    "Install learnops-tool version 2.0 and its learnops-runtime version 1.0 dependency with their packaged files intact",
+    "Upgrade the installed learnops-agent from version 1.0 to version 2.0 with its packaged files intact",
+    "Save the installed learnops-tool package name and version as one line in ~/workspace/tool-package.txt using the format learnops-tool 2.0",
+    "Remove learnops-retired while keeping /etc/learnops-retired.conf unchanged",
+    "Purge learnops-obsolete so its executable and /etc/learnops-obsolete.conf are removed"
+  ],
+  "requiresSudo": true,
+  "labCredentials": {
+    "username": "learner",
+    "password": "user123"
+  }
+}

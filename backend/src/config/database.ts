@@ -90,6 +90,14 @@ async function migrateSchema(): Promise<void> {
       (child.slug = 'lesson-6-users-groups' AND parent.slug = 'lesson-5-advanced-permissions')
     ON CONFLICT DO NOTHING;
 
+    INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes, description)
+    VALUES ('88888888-8888-8888-8888-888888888888', 'lesson-7-package-management', 'Package Management', 'Linux Fundamentals', 'Beginner', 70, 'Use APT and DNF/YUM, inspect packages and repositories, verify signing keys, manage installations and upgrades, and troubleshoot dependencies.')
+    ON CONFLICT (slug) DO NOTHING;
+    INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id)
+    SELECT child.id, parent.id FROM lessons child JOIN lessons parent ON
+      child.slug = 'lesson-7-package-management' AND parent.slug = 'lesson-6-users-groups'
+    ON CONFLICT DO NOTHING;
+
     CREATE OR REPLACE FUNCTION update_updated_at()
     RETURNS TRIGGER AS $$
     BEGIN

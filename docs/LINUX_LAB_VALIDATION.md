@@ -13,6 +13,7 @@ The UI maps results by ID rather than fragments of descriptions.
 | 4. Permissions & Ownership | 6 | 3 |
 | 5. Advanced Permissions | 7 | 3 |
 | 6. Users, Groups & Sudo | 8 | 4 |
+| 7. Package Management | 6 | 3 |
 
 Every fresh lab starts with zero tasks passing. Validators report the complete
 task set on every run and exit 1 until all tasks pass. Backend completion requires
@@ -38,6 +39,27 @@ Neither exercise requires systemd, nginx, SSH, or network access. Regression tes
 execute the permitted sudo command as the target user and verify a different
 command is refused; merely creating a sudoers filename cannot pass.
 
+## Lesson 7 coverage
+
+The shared image includes GPG and apt-utils plus the package-fixture builder.
+Setup creates small real `.deb` packages, a signed local repository, and a
+per-container public key. The temporary signing key is discarded. Internet
+sources are disabled only within this disposable lab; no network access or new
+container capabilities are required. DNF/YUM is covered in notes and assessment;
+the executable exercises use Ubuntu APT.
+
+The six standard tasks cover enabling the supplied signed source and refreshing
+its index, installing a version and dependency, upgrading an existing package,
+saving an installed-version query, removing while retaining configuration, and
+purging. The three challenge tasks repair an unpacked package with a missing
+runtime and an outdated dependency, then purge an obsolete application.
+
+Validators inspect actual package state and verify packaged file checksums.
+Source configuration, key readability, and cached signed metadata are checked
+without running update on the learner's behalf. Tests cover missing keys,
+verification bypasses, wrong versions, modified files, remove-versus-purge, and
+an incomplete dependency repair. Both fresh modes start with zero tasks passing.
+
 ## Running the regression tests
 
 Build the lab image if needed, then run the tests from the repository root:
@@ -58,8 +80,8 @@ validation output, setup failure cleanup and container privilege selection.
 
 ## Container privilege policy
 
-`metadata.requiresSudo: true` explicitly enables setuid sudo for lessons 4–6,
-whose exercises require privileged ownership or account changes. It remains a non-root terminal
+`metadata.requiresSudo: true` explicitly enables setuid sudo for lessons 4–7,
+whose exercises require privileged ownership, account, or package changes. It remains a non-root terminal
 in a container with no network or host mounts, with the existing capability and
 resource limits. Sudo-enabled labs add only `AUDIT_WRITE` for sudo audit messages,
 map the `lab` hostname to loopback, and configure password authentication using
@@ -73,3 +95,9 @@ Restart the backend if it does not reload code automatically. Stop and start any
 already-running lab to get fresh setup scripts and fixtures: existing containers
 keep the scripts copied when they were created. The Lesson 6 catalog title and description update automatically at backend startup.
 Its existing ID and slug stay unchanged, preserving learner progress and links.
+
+Lesson 7 requires rebuilding the lab image with the repository root as the build
+context (use the command above). Its catalog entry and Lesson 6 prerequisite are
+added automatically at backend startup. Existing lesson IDs and progress remain
+unchanged. Start a fresh lab after rebuilding; existing containers retain their
+old image and package state.

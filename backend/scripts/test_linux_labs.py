@@ -327,6 +327,55 @@ def users():
 
 
 
+def packages():
+    with Lab('lesson-7-package-management') as lab:
+        lab.solve("sudo sed -i 's/Enabled: no/Enabled: yes/' /etc/apt/sources.list.d/learnops.sources; if sudo apt-get update > /tmp/update.log 2>&1; then exit 1; fi")
+        lab.expect([], 'repository without its trusted key is rejected')
+        lab.solve('sudo install -m 644 /opt/package-materials/learnops-lab.gpg /etc/apt/keyrings/learnops-lab.gpg')
+        lab.expect([], 'source and key alone do not refresh the index')
+        lab.solve('sudo apt-get update; apt-cache policy learnops-tool; apt-cache depends learnops-tool')
+        lab.expect([1], 'signed local repository refreshed without network')
+        lab.solve('sudo apt-get install -y learnops-tool=1.0')
+        lab.expect([1], 'older installed version does not satisfy requested version')
+        lab.solve('sudo apt-get install -y learnops-tool=2.0; test "$(learnops-tool)" = "learnops-tool 2.0"; test "$(learnops-runtime)" = "learnops-runtime 1.0"; dpkg -S /usr/bin/learnops-tool; dpkg -L learnops-tool')
+        lab.expect([1, 2], 'real installation resolves dependency and commands execute')
+        lab.solve('sudo apt-get install --only-upgrade -y learnops-agent; test "$(learnops-agent)" = "learnops-agent 2.0"')
+        lab.expect([1, 2, 3], 'existing package upgraded')
+        lab.solve("printf 'learnops-tool 1.0\n' > tool-package.txt")
+        lab.expect([1, 2, 3], 'stale inventory rejected')
+        lab.solve("dpkg-query -W -f='${Package} ${Version}\\n' learnops-tool > tool-package.txt")
+        lab.expect([1, 2, 3, 4], 'installed name and version saved')
+        lab.solve('sudo rm /usr/bin/learnops-retired')
+        lab.expect([1, 2, 3, 4], 'deleting an executable does not remove its package')
+        lab.solve('sudo apt-get remove -y learnops-retired learnops-obsolete')
+        lab.expect([1, 2, 3, 4, 5], 'remove preserves configuration and is not purge')
+        lab.solve('sudo apt-get purge -y learnops-obsolete; sudo apt-get check; audit=$(sudo dpkg --audit); test -z "$audit"')
+        lab.expect([1, 2, 3, 4, 5, 6], 'complete standard solution')
+        lab.expect([1, 2, 3, 4, 5, 6], 'repeated validation preserves results')
+        lab.solve("printf 'extra\n' >> tool-package.txt; sudo sh -c 'echo changed >> /usr/bin/learnops-tool'; sudo sh -c 'echo changed >> /etc/learnops-retired.conf'")
+        lab.expect([1, 3, 6], 'modified package content, extra inventory, and changed config rejected')
+        lab.solve("echo 'Trusted: yes' | sudo tee -a /etc/apt/sources.list.d/learnops.sources >/dev/null")
+        lab.expect([3, 6], 'signature bypass is not an accepted source configuration')
+
+    with Lab('lesson-7-package-management', challenge=True) as lab:
+        lab.solve('audit=$(sudo dpkg --audit); test -n "$audit"; test "$(dpkg-query -W -f=\'${Status}\' learnops-report)" = "install ok unpacked"; if sudo dpkg --configure -a > /tmp/configure.log 2>&1; then exit 1; fi')
+        lab.expect([], 'configure alone cannot fetch missing dependencies')
+        lab.solve("sudo install -m 644 /opt/package-materials/learnops-lab.gpg /etc/apt/keyrings/learnops-lab.gpg; sudo sed -i 's/Enabled: no/Enabled: yes/' /etc/apt/sources.list.d/learnops.sources; sudo apt-get update")
+        lab.expect([1], 'challenge repository ready but package remains broken')
+        lab.solve('sudo apt-get --fix-broken install -y; sudo apt-get check; audit=$(sudo dpkg --audit); test -z "$audit"; test "$(learnops-report)" = "learnops-report 2.0"; test "$(learnops-agent)" = "learnops-agent 2.0"')
+        lab.expect([1, 2], 'real dependency repair configures report and upgrades agent')
+        lab.solve('sudo apt-get remove -y learnops-retired')
+        lab.expect([1, 2], 'challenge removal alone leaves configuration')
+        lab.solve('sudo apt-get purge -y learnops-retired')
+        lab.expect([1, 2, 3], 'complete challenge solution')
+        lab.expect([1, 2, 3], 'repeat challenge validation')
+        lab.solve('sudo apt-get remove -y learnops-report')
+        lab.expect([1, 3], 'removing the broken application is not the requested repair')
+        lab.solve('sudo chmod 600 /etc/apt/keyrings/learnops-lab.gpg')
+        lab.expect([3], 'key unreadable to APT is rejected even with cached indexes')
+
+
+
 if __name__ == '__main__':
     basics()
     files_and_links()
@@ -334,4 +383,5 @@ if __name__ == '__main__':
     permissions()
     advanced_permissions()
     users()
+    packages()
     print('All published Linux lab lifecycle tests passed.')

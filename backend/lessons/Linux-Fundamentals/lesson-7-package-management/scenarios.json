@@ -1,0 +1,79 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "How do APT and dpkg differ, and what are their RPM-family counterparts?",
+      "keyPoints": [
+        "APT resolves repository dependencies",
+        "dpkg manages local Debian package states",
+        "DNF manages RPM repository transactions",
+        "RPM provides lower-level package operations; YUM varies by system"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "How do repository signatures and Signed-By help?",
+      "keyPoints": [
+        "A trusted key authenticates repository metadata",
+        "Metadata carries checksums used to validate package data",
+        "Signed-By scopes the accepted repository key",
+        "Authenticity does not guarantee harmless software"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "Why might an installed version differ from the candidate?",
+      "keyPoints": [
+        "Refreshing metadata does not install updates",
+        "Candidate selection uses available versions and priorities",
+        "The package may be held or its source may be unavailable",
+        "Inspect apt-cache policy and update errors"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "How do remove, purge, autoremove, and clean differ?",
+      "keyPoints": [
+        "Remove keeps package-managed configuration",
+        "Purge removes that configuration too",
+        "Autoremove proposes unused automatic dependencies",
+        "Clean deletes cached archives, not installed applications"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "How would you diagnose an unpacked package that does not work?",
+      "keyPoints": [
+        "Inspect sudo dpkg --audit and package status",
+        "Identify missing or too-old dependencies",
+        "Verify enabled sources and indexes",
+        "Review fix-broken before applying and verify the program afterward"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "A local application is unpacked but not configured",
+    "description": "An application archive was unpacked directly. Its runtime is missing and the installed agent version is too old.",
+    "setup": "The challenge container has learnops-report 2.0 unpacked, learnops-agent 1.0 installed, and no learnops-runtime. The signed local source is disabled and its supplied public key has not been installed.",
+    "steps": [
+      "Run sudo dpkg --audit and inspect learnops-report with dpkg-query to confirm its incomplete state",
+      "Install the supplied public key at the Signed-By path and enable the supplied learnops.sources",
+      "Run sudo apt update and inspect any repository authentication errors",
+      "Use apt show learnops-report and apt-cache policy learnops-runtime learnops-agent to inspect requirements and candidates",
+      "Run sudo apt --fix-broken install and confirm the proposal installs the runtime and upgrades the agent rather than removing the report",
+      "Run sudo dpkg --audit, sudo apt-get check, and learnops-report to verify the repaired installation"
+    ],
+    "expectedFinding": "Unpacking created files without satisfying dependencies. The configured repository supplies both the missing runtime and the required agent version.",
+    "lesson": "Repair dependencies and package state through the package manager rather than treating executable presence as proof of installation."
+  },
+  "challengeLab": {
+    "title": "Independent Practice: Repair a Package Installation",
+    "description": "Use the displayed sudo password in this fresh Ubuntu container. A signed local repository is at /opt/learnops-repo, with its public key at /opt/package-materials/learnops-lab.gpg. The supplied /etc/apt/sources.list.d/learnops.sources is disabled. learnops-report 2.0 is unpacked, learnops-agent 1.0 is installed, learnops-runtime is missing, and learnops-retired is installed. Keep signature checking enabled. No internet or DNF installation is needed.",
+    "tasks": [
+      "Install the supplied /opt/package-materials/learnops-lab.gpg key at /etc/apt/keyrings/learnops-lab.gpg, set Enabled to yes in the supplied learnops.sources, and refresh the signed repository index",
+      "Repair learnops-report so version 2.0 is fully installed with learnops-runtime 1.0 and learnops-agent 2.0, preserving their packaged files",
+      "Purge learnops-retired so its executable and /etc/learnops-retired.conf are removed"
+    ],
+    "noHints": true
+  }
+}

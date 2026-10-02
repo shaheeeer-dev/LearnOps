@@ -1,0 +1,134 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Which pair is appropriate for an Ubuntu system?",
+      "options": [
+        "DNF and RPM",
+        "APT and dpkg",
+        "APT and RPM",
+        "YUM and dpkg"
+      ],
+      "answer": "APT and dpkg",
+      "explanation": "Ubuntu uses Debian packages; APT resolves repository dependencies and dpkg manages the local package state.",
+      "points": 10
+    },
+    {
+      "id": "q2",
+      "question": "What does apt update do?",
+      "options": [
+        "Upgrades every installed package",
+        "Removes unused packages",
+        "Refreshes available-package metadata",
+        "Restarts all services"
+      ],
+      "answer": "Refreshes available-package metadata",
+      "explanation": "Refreshing indexes is separate from installing upgrades.",
+      "points": 10
+    },
+    {
+      "id": "q3",
+      "question": "What does Signed-By in an APT source specify?",
+      "options": [
+        "The keyring allowed to authenticate that repository",
+        "The user who may run the application",
+        "A password for sudo",
+        "A guarantee that every package is harmless"
+      ],
+      "answer": "The keyring allowed to authenticate that repository",
+      "explanation": "The configured key authenticates repository metadata; trust in software still depends on the publisher.",
+      "points": 10
+    },
+    {
+      "id": "q4",
+      "question": "Where should you look for APT installed and candidate versions?",
+      "options": [
+        "chmod PACKAGE",
+        "passwd PACKAGE",
+        "apt clean PACKAGE",
+        "apt-cache policy PACKAGE"
+      ],
+      "answer": "apt-cache policy PACKAGE",
+      "explanation": "The installed version and selected repository candidate can differ.",
+      "points": 10
+    },
+    {
+      "id": "q5",
+      "question": "A package needs another package to run. What is that requirement called?",
+      "options": [
+        "A shell alias",
+        "A dependency",
+        "A home directory",
+        "A file attribute"
+      ],
+      "answer": "A dependency",
+      "explanation": "Repository-aware managers resolve dependencies from the available package metadata.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "How does apt purge differ from apt remove?",
+      "options": [
+        "Purge upgrades the package first",
+        "Remove always erases home directories",
+        "Purge also removes package-managed configuration",
+        "There is no difference"
+      ],
+      "answer": "Purge also removes package-managed configuration",
+      "explanation": "Removal keeps package configuration; purge removes it too, but does not clean all user data.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "Which command identifies the installed Debian package owning /usr/bin/tree?",
+      "options": [
+        "dpkg -S /usr/bin/tree",
+        "apt update /usr/bin/tree",
+        "dnf install /usr/bin/tree",
+        "useradd tree"
+      ],
+      "answer": "dpkg -S /usr/bin/tree",
+      "explanation": "dpkg -S searches the installed package database for file ownership.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "What is the usual purpose of dnf upgrade or yum update?",
+      "options": [
+        "Only refresh package indexes",
+        "Delete every cached package",
+        "Change repository signing keys",
+        "Upgrade installed packages"
+      ],
+      "answer": "Upgrade installed packages",
+      "explanation": "Do not translate apt update literally into yum update; their meanings differ.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "APT reports a repository signature error. What is the appropriate response?",
+      "options": [
+        "Add trusted=yes immediately",
+        "Verify the publisher key, source configuration, permissions, and clock",
+        "Delete the package database",
+        "Run chmod 777 on /etc"
+      ],
+      "answer": "Verify the publisher key, source configuration, permissions, and clock",
+      "explanation": "Investigate the authentication failure instead of disabling verification.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "A package is unpacked but dependencies are missing. What should you do?",
+      "options": [
+        "Delete the package-manager lock",
+        "Create a fake executable with the expected name",
+        "Check sources, refresh indexes, and review a fix-broken installation",
+        "Edit /var/lib/dpkg/status to say installed"
+      ],
+      "answer": "Check sources, refresh indexes, and review a fix-broken installation",
+      "explanation": "Repair the actual dependency and configuration state; a proposed repair may remove packages, so review it.",
+      "points": 10
+    }
+  ]
+}
