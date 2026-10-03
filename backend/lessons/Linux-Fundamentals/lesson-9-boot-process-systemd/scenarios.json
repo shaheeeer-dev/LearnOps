@@ -1,0 +1,79 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "Walk through a typical Linux boot from power-on to a login prompt.",
+      "keyPoints": [
+        "Firmware initializes hardware and selects a boot entry",
+        "The boot loader loads the kernel and usually an initramfs",
+        "Early userspace prepares the real root filesystem",
+        "The system manager runs as PID 1 and activates units toward a target; many jobs run in parallel"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "How can a service be enabled but failed, or disabled but active?",
+      "keyPoints": [
+        "Enablement describes installation links, not health",
+        "A start can fail even for an enabled unit",
+        "A disabled unit can be started manually or pulled in by another unit",
+        "Inspect is-enabled, status, and the unit journal separately"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "How do Wants=, Requires=, and After= differ?",
+      "keyPoints": [
+        "Wants pulls in another unit without making its successful activation mandatory",
+        "Requires expresses a stronger dependency; failure and ordering semantics matter",
+        "After controls ordering when both jobs are present",
+        "Ordering alone neither pulls in a service nor proves network readiness"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "How would you safely change a vendor service command?",
+      "keyPoints": [
+        "Inspect the base unit and existing drop-ins",
+        "Use an administrator drop-in instead of editing package-owned files",
+        "Reset ExecStart before the replacement for a simple service",
+        "Verify, daemon-reload, deliberately restart, then inspect status and journal on a live host"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "How would you investigate a slow boot or a service start failure?",
+      "keyPoints": [
+        "Identify the failed unit and read the first useful error in its journal",
+        "Inspect command paths, permissions, service user, configuration, and dependencies",
+        "Use critical-chain alongside blame because startup can be parallel",
+        "Avoid masking essential units or changing targets merely to hide an error"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "The service starts manually but disappears after reboot",
+    "description": "A worker ran after an administrator started it manually, but it was absent after the next boot. A restart policy was already configured, so the team expected it to return.",
+    "setup": "On a live systemd server, inspect the worker runtime state and enablement separately. In this browser lab, use the offline root to practice the corresponding unit repair and enablement; no reboot or live start takes place.",
+    "steps": [
+      "On the live server inspect systemctl status learnops-worker.service and systemctl is-enabled learnops-worker.service",
+      "Read the unit and its drop-ins; check the ExecStart path, service user, and [Install] WantedBy target",
+      "Explain why Restart=on-failure handles an already-started service but does not install boot enablement links",
+      "In the offline lab repair the supplied worker unit, then run systemctl --root=\"$HOME/workspace/system-root\" enable learnops-worker.service",
+      "Confirm the offline unit is enabled and passes static verification; on a live host separately test startup and review journalctl -u learnops-worker.service -b"
+    ],
+    "expectedFinding": "The worker lacked the correct boot enablement. A restart policy did not substitute for enabling it under the target reached during boot.",
+    "lesson": "Check configuration, enablement, and runtime health separately. A successful offline check does not prove that a service has started."
+  },
+  "challengeLab": {
+    "title": "Independent Practice: Prepare a Service Image",
+    "description": "Work as learner without sudo on the supplied offline root at ~/workspace/system-root. It is a minimal unit-file fixture, not a bootable OS. Repair collector, retire legacy, block debug, override reporter, and select a text-mode boot target. Keep the original keeper enabled. Only edit the named administrator unit and reporter override; preserve supplied vendor units, target files, and the sleep executable. Use real systemctl --root operations; do not start services, reboot, or use --now.",
+    "tasks": [
+      "Repair and enable learnops-collector.service in the offline root with Type=simple, User=learner, ExecStart=/usr/bin/sleep 3600, Restart=on-failure, After=network.target, and WantedBy=multi-user.target",
+      "Disable learnops-legacy.service and mask learnops-debug.service in the offline root while preserving their vendor units and keeping learnops-keeper.service enabled and unchanged",
+      "Create only learnops-reporter.service.d/override.conf under the offline root administrator unit directory, resetting ExecStart to /usr/bin/sleep 1200 and setting Restart=on-failure while preserving the supplied vendor unit",
+      "Set the offline root default target to multi-user.target"
+    ],
+    "noHints": true
+  }
+}

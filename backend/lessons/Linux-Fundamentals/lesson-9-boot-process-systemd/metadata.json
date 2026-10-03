@@ -1,0 +1,27 @@
+{
+  "id": "lesson-9-boot-process-systemd",
+  "slug": "lesson-9-boot-process-systemd",
+  "title": "Boot Process & Systemd",
+  "topic": "Linux Fundamentals",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 85,
+  "prerequisites": [
+    "lesson-8-processes-terminal-sessions"
+  ],
+  "learningObjectives": [
+    "Trace firmware, boot loader, kernel, initramfs, and system-manager responsibilities",
+    "Identify PID 1 and distinguish a booted system from a shell-based container",
+    "Explain systemd units, targets, ordering, and dependency relationships",
+    "Distinguish service runtime state from enablement and masking",
+    "Read, repair, and override service units with real systemd tools",
+    "Use service status, journal entries, and boot timing to investigate failures"
+  ],
+  "labTasks": [
+    "Repair learnops-worker.service in the offline root with Type=simple, User=learner, ExecStart=/usr/bin/sleep 7200, Restart=on-failure, After=network.target, and WantedBy=multi-user.target",
+    "Enable the repaired learnops-worker.service for multi-user.target in the offline root",
+    "Disable learnops-retired.service in the offline root while keeping its supplied vendor unit unchanged",
+    "Mask learnops-debug.service in the offline root while keeping its supplied vendor unit unchanged",
+    "Set the offline root default target to multi-user.target",
+    "Create only learnops-reporter.service.d/override.conf under the offline root administrator unit directory, resetting ExecStart to /usr/bin/sleep 900 and setting Restart=on-failure while preserving the supplied vendor unit"
+  ]
+}

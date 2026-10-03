@@ -38,6 +38,8 @@ RUN apt-get update && apt-get install -y --reinstall --no-install-recommends \
     procps \
     psmisc \
     tmux \
+    systemd \
+    python3 \
     ncurses-term \
     && rm -rf /var/lib/apt/lists/*
 

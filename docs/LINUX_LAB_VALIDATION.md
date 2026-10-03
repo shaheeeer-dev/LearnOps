@@ -15,6 +15,7 @@ The UI maps results by ID rather than fragments of descriptions.
 | 6. Users, Groups & Sudo | 8 | 4 |
 | 7. Package Management | 6 | 3 |
 | 8. Processes & Terminal Sessions | 7 | 4 |
+| 9. Boot Process & Systemd | 6 | 4 |
 
 Every fresh lab starts with zero tasks passing. Validators report the complete
 task set on every run and exit 1 until all tasks pass. Backend completion requires
@@ -129,3 +130,29 @@ Lesson 8 also requires the rebuilt image for process tools and tmux. Its catalog
 entry and Lesson 7 prerequisite are added at backend startup. Run both its
 standard and challenge labs as learner without sudo. Processes and tmux sessions
 survive only while that disposable lab remains alive.
+
+## Lesson 9 coverage
+
+The browser container retains Bash as PID 1. Lesson 9 uses actual `systemctl
+--root` and `systemd-analyze verify` operations against a learner-owned fixture
+at `~/workspace/system-root`. It does not simulate successful service starts or
+boot a nested systemd instance. The fixture is not a complete OS image.
+
+The standard lab repairs a service definition, enables it under the correct
+target, disables a retired vendor unit, masks another, changes the default
+target, and overrides a vendor service using an ExecStart reset. The challenge
+uses different service names and durations and requires preserving an enabled
+keeper unit. Both run without sudo and retain `no-new-privileges`.
+
+Validators check unit-file state with systemctl, verify repaired units and
+drop-ins with systemd-analyze as learner, and compare immutable fixture hashes.
+A narrow configuration contract checks the specified exercise settings and
+rejects unexpected overrides; it is not a general replacement for systemd's
+parser. Test cases cover enabling a broken unit, incorrect enablement targets,
+missing ExecStart resets, vendor edits or deletion, unintended keeper changes,
+extra global overrides, and replacement executables. Fresh labs award no credit.
+Static verification does not prove runtime startup or application health.
+
+Rebuild the lab image for the systemd tools and Python validator runtime.
+The new catalog entry and Lesson 8 prerequisite are added at backend startup.
+Start a fresh lab after rebuilding to receive the updated image and fixtures.

@@ -42,7 +42,7 @@ try:
     legacy = seeds.replace('lesson-4-linux-permissions', 'lesson-2-linux-permissions').replace('lesson-6-users-groups', 'lesson-3-users-groups')
     sql(schema)
     sql(legacy)
-    sql("DELETE FROM lessons WHERE slug IN ('lesson-2-files-directories-links','lesson-3-reading-editing-finding','lesson-5-advanced-permissions','lesson-7-package-management','lesson-8-processes-terminal-sessions'); "
+    sql("DELETE FROM lessons WHERE slug IN ('lesson-2-files-directories-links','lesson-3-reading-editing-finding','lesson-5-advanced-permissions','lesson-7-package-management','lesson-8-processes-terminal-sessions','lesson-9-boot-process-systemd'); "
         "INSERT INTO lesson_prerequisites VALUES ('22222222-2222-2222-2222-222222222222','11111111-1111-1111-1111-111111111111'); "
         "INSERT INTO users(id,email) VALUES ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','test@example.invalid'); "
         "INSERT INTO lesson_progress(user_id,lesson_id,status,score) VALUES "
@@ -55,14 +55,14 @@ try:
     assert sql("SELECT l.slug || ':' || p.status || ':' || p.score FROM lesson_progress p JOIN lessons l ON l.id=p.lesson_id") == 'lesson-4-linux-permissions:completed:100'
     assert sql("SELECT count(*) FROM lessons WHERE slug IN ('lesson-2-linux-permissions','lesson-3-users-groups')") == '0'
     query = "SELECT l.slug || '>' || p.slug FROM lesson_prerequisites e JOIN lessons l ON l.id=e.lesson_id JOIN lessons p ON p.id=e.prerequisite_lesson_id ORDER BY l.slug,p.slug"
-    expected = '\n'.join(['lesson-2-files-directories-links>lesson-1-linux-basics', 'lesson-3-reading-editing-finding>lesson-2-files-directories-links', 'lesson-4-linux-permissions>lesson-3-reading-editing-finding', 'lesson-5-advanced-permissions>lesson-4-linux-permissions', 'lesson-6-users-groups>lesson-5-advanced-permissions', 'lesson-7-package-management>lesson-6-users-groups', 'lesson-8-processes-terminal-sessions>lesson-7-package-management'])
+    expected = '\n'.join(['lesson-2-files-directories-links>lesson-1-linux-basics', 'lesson-3-reading-editing-finding>lesson-2-files-directories-links', 'lesson-4-linux-permissions>lesson-3-reading-editing-finding', 'lesson-5-advanced-permissions>lesson-4-linux-permissions', 'lesson-6-users-groups>lesson-5-advanced-permissions', 'lesson-7-package-management>lesson-6-users-groups', 'lesson-8-processes-terminal-sessions>lesson-7-package-management', 'lesson-9-boot-process-systemd>lesson-8-processes-terminal-sessions'])
     assert sql(query) == expected
     sql('CREATE DATABASE fresh')
     sql(schema, 'fresh')
     sql(seeds, 'fresh')
     sql(migration, 'fresh')
     assert sql(query, 'fresh') == expected
-    assert sql('SELECT count(*) FROM lessons', 'fresh') == '9'
+    assert sql('SELECT count(*) FROM lessons', 'fresh') == '10'
     for database in ['postgres', 'fresh']:
         assert sql("SELECT title || ':' || estimated_time_minutes FROM lessons WHERE slug='lesson-6-users-groups'", database) == 'Users, Groups & Sudo:80'
         assert sql("SELECT id FROM lessons WHERE slug='lesson-6-users-groups'", database) == '33333333-3333-3333-3333-333333333333'
@@ -72,6 +72,9 @@ try:
 
     for database in ['postgres', 'fresh']:
         assert sql("SELECT title || ':' || estimated_time_minutes FROM lessons WHERE slug='lesson-8-processes-terminal-sessions'", database) == 'Processes & Terminal Sessions:75'
+
+    for database in ['postgres', 'fresh']:
+        assert sql("SELECT title || ':' || estimated_time_minutes FROM lessons WHERE slug='lesson-9-boot-process-systemd'", database) == 'Boot Process & Systemd:85'
 
     # Old lab-written scores must not count as evidence of passing a quiz.
     assert sql("SELECT quiz_passed FROM lesson_progress") == 'f'

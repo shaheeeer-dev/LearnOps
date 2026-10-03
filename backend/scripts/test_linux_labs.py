@@ -497,6 +497,73 @@ def process_terminal_checks(lab):
 
 
 
+def systemd_boot():
+    root = 'ROOT="$HOME/workspace/system-root"\n'
+    worker = '"$ROOT/etc/systemd/system/learnops-worker.service"'
+    reporter = '"$ROOT/etc/systemd/system/learnops-reporter.service.d/override.conf"'
+    with Lab('lesson-9-boot-process-systemd') as lab:
+        lab.solve(root + 'systemctl --root="$ROOT" enable learnops-worker.service')
+        lab.expect([], 'enabling the broken worker does not repair it')
+        lab.solve(root + f"sed -i 's@User=root@User=learner@;s@missing-worker 60@sleep 7200@;s@Restart=no@Restart=on-failure@;s@WantedBy=graphical.target@WantedBy=multi-user.target@' {worker}")
+        lab.expect([1], 'repair is separate from correct enablement')
+        lab.solve(root + 'systemctl --root="$ROOT" disable learnops-worker.service\nsystemctl --root="$ROOT" enable learnops-worker.service')
+        lab.expect([1, 2], 'worker verified and enabled for the correct target')
+        lab.solve(root + 'systemctl --root="$ROOT" disable learnops-retired.service')
+        lab.expect([1, 2, 3], 'retired service disabled with vendor unit preserved')
+        lab.solve(root + 'systemctl --root="$ROOT" mask learnops-debug.service')
+        lab.expect([1, 2, 3, 4], 'debug service actually masked')
+        lab.solve(root + 'systemctl --root="$ROOT" set-default multi-user.target')
+        lab.expect([1, 2, 3, 4, 5], 'default target changed without starting a service')
+        lab.solve(root + f'''mkdir -p "$ROOT/etc/systemd/system/learnops-reporter.service.d"
+printf '[Service]\\nExecStart=/usr/bin/sleep 900\\nRestart=on-failure\\n' > {reporter}
+''')
+        lab.expect([1, 2, 3, 4, 5], 'drop-in missing the ExecStart reset is rejected')
+        # Check the actual systemd parser independently of our task assertions.
+        result = docker('exec', '--user=learner', lab.id, 'systemd-analyze', '--root=/home/learner/workspace/system-root', '--man=no', '--generators=no', 'verify', 'learnops-reporter.service', check=False)
+        assert result.returncode != 0 and 'more than one ExecStart' in result.stderr, result
+        lab.solve(root + f"sed -i '/^ExecStart=/i ExecStart=' {reporter}")
+        lab.expect([1, 2, 3, 4, 5, 6], 'standard lab complete using real offline systemd tools')
+        lab.solve(root + 'cp "$ROOT/usr/lib/systemd/system/learnops-reporter.service" ~/workspace/reporter.bak\nsed -i s/60/900/ "$ROOT/usr/lib/systemd/system/learnops-reporter.service"')
+        lab.expect([1, 2, 3, 4, 5], 'editing the vendor reporter cannot substitute for a drop-in')
+        lab.solve(root + f'''cp ~/workspace/reporter.bak "$ROOT/usr/lib/systemd/system/learnops-reporter.service"
+sed -i 's@ExecStart=/usr/bin/sleep 7200@ExecStart=/usr/bin/missing 7200@' {worker}
+''')
+        lab.expect([3, 4, 5, 6], 'enabled but invalid worker cannot earn credit')
+        lab.solve(root + f"sed -i 's@/usr/bin/missing 7200@/usr/bin/sleep 7200@' {worker}\n" + 'mkdir -p "$ROOT/etc/systemd/system/service.d"\nprintf "[Service]\\nUser=root\\n" > "$ROOT/etc/systemd/system/service.d/override.conf"')
+        lab.expect([], 'unexpected global overrides cannot bypass the exercise settings')
+        lab.solve(root + 'rm "$ROOT/etc/systemd/system/service.d/override.conf"\nrmdir "$ROOT/etc/systemd/system/service.d"\nrm "$ROOT/usr/bin/sleep"\nprintf "#!/bin/sh\\nexit 0\\n" > "$ROOT/usr/bin/sleep"\nchmod +x "$ROOT/usr/bin/sleep"')
+        lab.expect([], 'replacement executable rejected even though it exists and is executable')
+        lab.solve(root + 'cp /usr/bin/sleep "$ROOT/usr/bin/sleep"')
+        lab.expect([1, 2, 3, 4, 5, 6], 'restoring the real fixture restores completion')
+    with Lab('lesson-9-boot-process-systemd', challenge=True) as lab:
+        lab.solve(root + '''sed -i 's@User=root@User=learner@;s@missing-worker 60@sleep 3600@;s@Restart=no@Restart=on-failure@;s@WantedBy=graphical.target@WantedBy=multi-user.target@' "$ROOT/etc/systemd/system/learnops-collector.service"
+systemctl --root="$ROOT" enable learnops-collector.service
+''')
+        lab.expect([1], 'challenge collector repaired and enabled')
+        lab.solve(root + '''systemctl --root="$ROOT" disable learnops-legacy.service
+systemctl --root="$ROOT" mask learnops-debug.service
+''')
+        lab.expect([1, 2], 'legacy retired and debug blocked without changing keeper')
+        lab.solve(root + f'''mkdir -p "$ROOT/etc/systemd/system/learnops-reporter.service.d"
+printf '[Service]\\nExecStart=\\nExecStart=/usr/bin/sleep 1200\\nRestart=on-failure\\n' > {reporter}
+''')
+        lab.expect([1, 2, 3], 'challenge override uses its own required duration')
+        lab.solve(root + 'systemctl --root="$ROOT" set-default multi-user.target')
+        lab.expect([1, 2, 3, 4], 'challenge completed')
+        lab.solve(root + 'systemctl --root="$ROOT" disable learnops-keeper.service')
+        lab.expect([1, 3, 4], 'disabling the keeper is not a valid recovery')
+        lab.solve(root + 'systemctl --root="$ROOT" enable learnops-keeper.service\ncp "$ROOT/usr/lib/systemd/system/learnops-legacy.service" ~/workspace/legacy.bak\nrm "$ROOT/usr/lib/systemd/system/learnops-legacy.service"')
+        lab.expect([1, 3, 4], 'deleting legacy is not equivalent to disabling it')
+        lab.solve(root + 'cp ~/workspace/legacy.bak "$ROOT/usr/lib/systemd/system/learnops-legacy.service"\nsystemctl --root="$ROOT" unmask learnops-debug.service')
+        lab.expect([1, 3, 4], 'unmasking debug invalidates recovery')
+        lab.solve(root + f'''systemctl --root="$ROOT" mask learnops-debug.service
+sed -i s/1200/900/ {reporter}
+''')
+        lab.expect([1, 2, 4], 'copying the standard override does not satisfy the challenge')
+        lab.solve(root + f'sed -i s/900/1200/ {reporter}')
+        lab.expect([1, 2, 3, 4], 'challenge remains complete after corrections')
+
+
 if __name__ == '__main__':
     basics()
     files_and_links()
@@ -506,4 +573,5 @@ if __name__ == '__main__':
     users()
     packages()
     processes()
+    systemd_boot()
     print('All published Linux lab lifecycle tests passed.')

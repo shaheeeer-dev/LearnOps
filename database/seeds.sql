@@ -62,10 +62,11 @@ INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes,
   'Learn the fundamentals of Bash scripting by understanding the shell, creating and running your first scripts, using the shebang, managing executable permissions, and exploring environment variables.'
 ),
 ('88888888-8888-8888-8888-888888888888', 'lesson-7-package-management', 'Package Management', 'Linux Fundamentals', 'Beginner', 70, 'Use APT and DNF/YUM, inspect packages and repositories, verify signing keys, manage installations and upgrades, and troubleshoot dependencies.'),
-('99999999-9999-9999-9999-999999999999', 'lesson-8-processes-terminal-sessions', 'Processes & Terminal Sessions', 'Linux Fundamentals', 'Beginner', 75, 'Inspect process hierarchy and states, control signals and shell jobs, adjust niceness, and preserve terminal work with nohup and tmux.')
+('99999999-9999-9999-9999-999999999999', 'lesson-8-processes-terminal-sessions', 'Processes & Terminal Sessions', 'Linux Fundamentals', 'Beginner', 75, 'Inspect process hierarchy and states, control signals and shell jobs, adjust niceness, and preserve terminal work with nohup and tmux.'),
+('a9999999-9999-4999-8999-999999999999', 'lesson-9-boot-process-systemd', 'Boot Process & Systemd', 'Linux Fundamentals', 'Beginner', 85, 'Trace the Linux boot process, understand systemd units and targets, manage service enablement and masking, create drop-in overrides, and troubleshoot startup failures.')
 ON CONFLICT (slug) DO NOTHING;
 
--- Published sequence: Basics -> Files & Links -> Reading -> Permissions -> Advanced Permissions -> Users -> Packages -> Processes.
+-- Published sequence: Basics -> Files & Links -> Reading -> Permissions -> Advanced Permissions -> Users -> Packages -> Processes -> Boot & Systemd.
 -- Shell Scripting lesson-1 has no prerequisites
 INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id) VALUES
 (
@@ -89,5 +90,6 @@ INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id) VALUES
   '77777777-7777-7777-7777-777777777777'
 ),
 ('88888888-8888-8888-8888-888888888888', '33333333-3333-3333-3333-333333333333'),
-('99999999-9999-9999-9999-999999999999', '88888888-8888-8888-8888-888888888888')
+('99999999-9999-9999-9999-999999999999', '88888888-8888-8888-8888-888888888888'),
+('a9999999-9999-4999-8999-999999999999', '99999999-9999-9999-9999-999999999999')
 ON CONFLICT DO NOTHING;

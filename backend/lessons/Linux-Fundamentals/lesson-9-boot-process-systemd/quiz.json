@@ -1,0 +1,134 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Which component normally selects and loads the Linux kernel and initramfs after firmware initialization?",
+      "options": [
+        "The shell prompt",
+        "The boot loader",
+        "The package cache",
+        "The service journal"
+      ],
+      "answer": "The boot loader",
+      "explanation": "A boot loader such as GRUB commonly selects and loads the kernel and initramfs. Some UEFI configurations can load the kernel directly.",
+      "points": 10
+    },
+    {
+      "id": "q2",
+      "question": "What is the purpose of an initramfs in a typical Linux boot?",
+      "options": [
+        "Store every application permanently",
+        "Replace the kernel scheduler",
+        "Provide early userspace tools and drivers to locate and mount the real root filesystem",
+        "Keep all services enabled"
+      ],
+      "answer": "Provide early userspace tools and drivers to locate and mount the real root filesystem",
+      "explanation": "The initramfs supplies early userspace support, for example to access encrypted or layered storage, before handing over to the real root filesystem.",
+      "points": 10
+    },
+    {
+      "id": "q3",
+      "question": "PID 1 in a container is bash. What should you expect from systemctl start example.service?",
+      "options": [
+        "It will start a new kernel",
+        "It will automatically install systemd",
+        "It will enable the unit for next boot",
+        "It cannot control a systemd system manager that is not running there"
+      ],
+      "answer": "It cannot control a systemd system manager that is not running there",
+      "explanation": "Having systemctl installed does not mean a systemd system manager is running. Offline unit-file operations are distinct from live service control.",
+      "points": 10
+    },
+    {
+      "id": "q4",
+      "question": "What does After=network.target do on its own?",
+      "options": [
+        "Orders this unit after network.target when both are started",
+        "Starts network.target automatically",
+        "Proves the internet is reachable",
+        "Enables the unit at boot"
+      ],
+      "answer": "Orders this unit after network.target when both are started",
+      "explanation": "After= expresses ordering. It does not pull another unit into a transaction or guarantee network connectivity.",
+      "points": 10
+    },
+    {
+      "id": "q5",
+      "question": "A service is active but disabled. What does that mean?",
+      "options": [
+        "It is broken",
+        "It cannot be started manually",
+        "It is running now but lacks enablement links; another dependency or trigger may still start it later",
+        "It is masked"
+      ],
+      "answer": "It is running now but lacks enablement links; another dependency or trigger may still start it later",
+      "explanation": "Runtime state and enablement are separate. A disabled unit can run after a manual start or activation by another unit.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "On a live systemd machine, which command both enables a unit and starts it now?",
+      "options": [
+        "systemctl enable example.service",
+        "systemctl enable --now example.service",
+        "systemctl daemon-reload",
+        "systemctl is-enabled example.service"
+      ],
+      "answer": "systemctl enable --now example.service",
+      "explanation": "enable creates installation links. --now also requests a start on a running manager; it is not part of this offline lab.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "How does masking differ from disabling?",
+      "options": [
+        "Masking only lowers process priority",
+        "Masking deletes the vendor package",
+        "Masking guarantees an already-running process stops immediately",
+        "Masking blocks activation by making the unit resolve to /dev/null"
+      ],
+      "answer": "Masking blocks activation by making the unit resolve to /dev/null",
+      "explanation": "Disabling removes enablement links but still permits manual or dependency activation. Masking blocks activation; stopping a running unit is a separate action unless --now is used on a live manager.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "You changed a unit file on a running systemd host. What makes the manager reread unit definitions?",
+      "options": [
+        "systemctl daemon-reload",
+        "systemctl reload example.service",
+        "systemctl reset-failed",
+        "systemctl get-default"
+      ],
+      "answer": "systemctl daemon-reload",
+      "explanation": "daemon-reload rereads unit definitions and dependencies. Service reload asks the application to reload its own configuration and requires support.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "Why is an empty ExecStart= used before the replacement ExecStart in a simple-service drop-in?",
+      "options": [
+        "To disable restart policy",
+        "To reset the inherited command list before supplying a replacement",
+        "To make the file executable",
+        "To run a blank shell first"
+      ],
+      "answer": "To reset the inherited command list before supplying a replacement",
+      "explanation": "ExecStart is a list setting. Resetting it avoids leaving two start commands on a service type that allows only one.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "systemd-analyze verify succeeds for an offline unit. What has been established?",
+      "options": [
+        "The server rebooted successfully",
+        "The application is serving real requests",
+        "The checked unit passed static verification, but runtime behavior still needs testing on a booted system",
+        "The service is currently active"
+      ],
+      "answer": "The checked unit passed static verification, but runtime behavior still needs testing on a booted system",
+      "explanation": "Static checks can catch malformed units, missing commands, and dependency problems. They do not execute the application or prove operational health.",
+      "points": 10
+    }
+  ]
+}

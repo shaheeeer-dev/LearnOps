@@ -117,3 +117,14 @@ it('returns the process curriculum and unprivileged lab tasks to an eligible lea
   expect(res.body.lesson.scenarios.challengeLab.tasks).toHaveLength(4);
   expect(res.body.lesson.labCredentials).toBeUndefined();
 });
+
+it('returns offline systemd exercises without requiring elevated lab privileges', async () => {
+  (query as jest.Mock).mockResolvedValue([]);
+  const res = await request(app).get('/api/lessons/lesson-9-boot-process-systemd').set('Authorization', authorization);
+  expect(res.status).toBe(200);
+  expect(res.body.lesson.content).toContain('Guided Practice — Prepare the Offline Root');
+  expect(res.body.lesson.labTasks).toHaveLength(6);
+  expect(res.body.lesson.quiz.questions).toHaveLength(10);
+  expect(res.body.lesson.scenarios.challengeLab.tasks).toHaveLength(4);
+  expect(res.body.lesson.labCredentials).toBeUndefined();
+});
