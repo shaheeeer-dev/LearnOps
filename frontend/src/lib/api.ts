@@ -171,8 +171,8 @@ export async function checkAvailability(params: { email?: string; githubUsername
   return data;
 }
 
-export async function sendVerificationCode() {
-  const { data } = await api.post<{ success: boolean; message: string }>('/auth/send-verification-code');
+export async function sendVerificationCode(email?: string) {
+  const { data } = await api.post<{ success: boolean; message: string }>('/auth/send-verification-code', email ? { email } : {});
   return data;
 }
 

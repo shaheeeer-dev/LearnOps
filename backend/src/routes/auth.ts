@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import { randomInt } from 'crypto';
 import { Router, Request, Response, NextFunction } from 'express';
 import axios from 'axios';
 import bcrypt from 'bcryptjs';
@@ -569,26 +570,36 @@ router.post('/send-verification-code', requireAuth, async (req: Request, res: Re
   try {
     const user = await queryOne<DbUser>('SELECT id, email, display_name FROM users WHERE id = $1', [req.user!.userId]);
 
-    if (!user || !user.email) {
-      return next(createError('No email associated with this account', 400, 'NO_EMAIL'));
+    if (!user) return next(createError('User not found', 404, 'NOT_FOUND'));
+    const requestedEmail = req.body?.email;
+    if (requestedEmail !== undefined && typeof requestedEmail !== 'string') {
+      return next(createError('Enter a valid email address', 400, 'VALIDATION_ERROR'));
     }
-
-    // Generate 6-digit OTP
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 mins
-
-    // Clear old codes & insert new
+    const targetEmail = typeof requestedEmail === 'string' ? requestedEmail.trim().toLowerCase() : undefined;
+    const destination = user.email || targetEmail;
+    if (!destination || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destination) || destination.length > 254) {
+      return next(createError('Enter a valid email address', 400, 'VALIDATION_ERROR'));
+    }
+    if (user.email && targetEmail && targetEmail !== user.email.toLowerCase()) {
+      return next(createError('The account email cannot be changed here', 409, 'EMAIL_LOCKED'));
+    }
+    const addingEmail = !user.email;
+    if (addingEmail && await queryOne('SELECT id FROM users WHERE lower(email) = $1 AND id != $2', [destination, user.id])) {
+      return next(createError('Email already registered by another account', 409, 'EMAIL_EXISTS'));
+    }
+    const code = randomInt(100000, 1000000).toString();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+    const id = uuidv4();
     await query('DELETE FROM verification_codes WHERE user_id = $1', [user.id]);
     await query(
-      'INSERT INTO verification_codes (user_id, code, type, expires_at) VALUES ($1, $2, $3, $4)',
-      [user.id, code, 'profile_update', expiresAt]
+      'INSERT INTO verification_codes (id, user_id, code, type, expires_at, target_email) VALUES ($1, $2, $3, $4, $5, $6)',
+      [id, user.id, code, addingEmail ? 'email_add' : 'profile_update', expiresAt, addingEmail ? destination : null]
     );
-
-    if (!await sendVerificationCodeEmail(user.email, code, user.display_name || undefined)) {
+    if (!await sendVerificationCodeEmail(destination, code, user.display_name || undefined)) {
+      await query('DELETE FROM verification_codes WHERE id = $1', [id]);
       return next(createError('Unable to send verification email. Please try again shortly.', 503, 'EMAIL_DELIVERY_FAILED'));
     }
-
-    res.json({ success: true, message: `Verification code sent to ${user.email}` });
+    res.json({ success: true, message: `Verification code sent to ${destination}` });
   } catch (err) {
     next(err);
   }
@@ -597,7 +608,7 @@ router.post('/send-verification-code', requireAuth, async (req: Request, res: Re
 /**
  * PATCH /api/auth/me
  * Update the current user's profile fields.
- * If code is provided, verify OTP before proceeding with sensitive changes.
+ * Verify existing-account updates or ownership of a newly added email before saving.
  */
 router.patch('/me', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
   const { displayName, email, githubUsername, bio, linkedinUrl, websiteUrl, verificationCode } = req.body as {
@@ -615,23 +626,34 @@ router.patch('/me', requireAuth, async (req: Request, res: Response, next: NextF
 
     if (!current) return next(createError('User not found', 404, 'NOT_FOUND'));
 
-    // If user already has an email in DB, require 1-time verification code to save any changes
-    if (current.email) {
-      if (!verificationCode) {
+    if (email !== undefined && email !== null && typeof email !== 'string') {
+      return next(createError('Enter a valid email address', 400, 'VALIDATION_ERROR'));
+    }
+    const targetEmail = typeof email === 'string' ? email.trim().toLowerCase() : null;
+    if (current.email && email !== undefined && targetEmail !== current.email.toLowerCase()) {
+      return next(createError('The account email cannot be changed here', 409, 'EMAIL_LOCKED'));
+    }
+    const addingEmail = !current.email && Boolean(targetEmail);
+    if (addingEmail) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail!) || targetEmail!.length > 254) {
+        return next(createError('Enter a valid email address', 400, 'VALIDATION_ERROR'));
+      }
+      if (await queryOne('SELECT id FROM users WHERE lower(email) = $1 AND id != $2', [targetEmail, current.id])) {
+        return next(createError('Email already registered by another account', 409, 'EMAIL_EXISTS'));
+      }
+    }
+    if (current.email || addingEmail) {
+      if (typeof verificationCode !== 'string' || !/^\d{6}$/.test(verificationCode.trim())) {
         return next(createError('Security verification code is required to save changes', 422, 'OTP_REQUIRED'));
       }
-
-      const validCode = await queryOne<{ id: string; expires_at: Date }>(
-        'SELECT id, expires_at FROM verification_codes WHERE user_id = $1 AND code = $2 AND expires_at > NOW()',
-        [current.id, verificationCode.trim()]
+      // Atomically consume one unexpired code scoped to its purpose and address.
+      const validCode = await queryOne<{ id: string }>(
+        `DELETE FROM verification_codes WHERE user_id = $1 AND code = $2
+         AND type = $3 AND target_email IS NOT DISTINCT FROM $4
+         AND expires_at > NOW() RETURNING id`,
+        [current.id, verificationCode.trim(), addingEmail ? 'email_add' : 'profile_update', addingEmail ? targetEmail : null]
       );
-
-      if (!validCode) {
-        return next(createError('Invalid or expired verification code', 400, 'INVALID_OTP'));
-      }
-
-      // Consume OTP code
-      await query('DELETE FROM verification_codes WHERE id = $1', [validCode.id]);
+      if (!validCode) return next(createError('Invalid or expired verification code', 400, 'INVALID_OTP'));
     }
 
     const fields: string[] = [];
@@ -645,15 +667,9 @@ router.patch('/me', requireAuth, async (req: Request, res: Response, next: NextF
 
     addField('display_name', displayName ?? null);
 
-    // Allow setting/updating email if user has no email or is updating it
-    if (email !== undefined && email !== current.email) {
-      if (email) {
-        const existing = await queryOne<DbUser>('SELECT id FROM users WHERE email = $1 AND id != $2', [email, current.id]);
-        if (existing) {
-          return next(createError('Email already registered by another account', 409, 'EMAIL_EXISTS'));
-        }
-      }
-      addField('email', email ?? null);
+    if (addingEmail) {
+      addField('email', targetEmail);
+      fields.push('email_verified = TRUE');
     }
 
     addField('bio', bio ?? null);
@@ -662,10 +678,14 @@ router.patch('/me', requireAuth, async (req: Request, res: Response, next: NextF
 
     if (fields.length > 0) {
       values.push(req.user!.userId);
-      await query<DbUser>(
-        `UPDATE users SET ${fields.join(', ')} WHERE id = $${values.length}`,
+      const userParameter = values.length;
+      values.push(current.email);
+      const saved = await query<DbUser>(
+        `UPDATE users SET ${fields.join(', ')} WHERE id = $${userParameter}
+         AND email IS NOT DISTINCT FROM $${values.length} RETURNING id`,
         values
       );
+      if (!saved.length) return next(createError('Account changed. Refresh and try again.', 409, 'PROFILE_CHANGED'));
     }
 
     const updated = await queryOne<DbUser>(
@@ -726,7 +746,7 @@ router.post('/change-password', requireAuth, async (req: Request, res: Response,
       }
 
       const validCode = await queryOne<{ id: string }>(
-        'SELECT id FROM verification_codes WHERE user_id = $1 AND code = $2 AND expires_at > NOW()',
+        "SELECT id FROM verification_codes WHERE user_id = $1 AND code = $2 AND type = 'profile_update' AND target_email IS NULL AND expires_at > NOW()",
         [user.id, verificationCode.trim()]
       );
 

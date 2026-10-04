@@ -150,14 +150,14 @@ export function ProfilePanel() {
     setErrorMessage('');
     if (emailTaken) return;
 
-    // If user has an email, send OTP first to secure changes
-    if (user?.email) {
+    // Verify a new address before saving it; existing accounts verify their saved address.
+    if (user?.email || email.trim()) {
       setOtpSending(true);
       try {
-        await sendVerificationCode();
+        await sendVerificationCode(user?.email ? undefined : email.trim());
         setOtpCode(['', '', '', '', '', '']);
         setShowOtpModal(true);
-        setMessage('A 6-digit security verification code has been sent to your email.');
+        setMessage(user?.email ? 'A 6-digit verification code has been sent to your email.' : `A 6-digit verification code has been sent to ${email.trim()}. Your email will only be saved after verification.`);
         setTimeout(() => otpInputRefs.current[0]?.focus(), 100);
       } catch {
         setErrorMessage('Failed to send verification code to your email.');
@@ -343,7 +343,7 @@ export function ProfilePanel() {
               <span className="text-xs font-semibold text-primary-main bg-primary-main/10 px-3 py-1 rounded-full border border-primary-main/20">
                 {isGitHubUser
                   ? user?.email
-                    ? 'Managed via GitHub OAuth'
+                    ? 'Account Email (Locked)'
                     : 'Add Email'
                   : 'Account Email (Locked)'}
               </span>
@@ -362,7 +362,7 @@ export function ProfilePanel() {
               <input
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                disabled={Boolean(user?.email)}
+                disabled={Boolean(user?.email) || otpSending || saving}
                 readOnly={Boolean(user?.email)}
                 placeholder={isGitHubUser ? 'Add your email address' : 'No email attached'}
                 className={`w-full bg-transparent outline-none ${
@@ -524,6 +524,7 @@ export function ProfilePanel() {
 
       <ProfileOtpModal
         show={showOtpModal}
+        errorMessage={errorMessage}
         saving={saving}
         otpCode={otpCode}
         email={email}
@@ -543,6 +544,7 @@ export function ProfilePanel() {
 // ─── OTP Modal Portal ──
 export function ProfileOtpModal({
   show,
+  errorMessage,
   saving,
   otpCode,
   email,
@@ -556,6 +558,7 @@ export function ProfileOtpModal({
   onPaste,
 }: {
   show: boolean;
+  errorMessage?: string;
   saving: boolean;
   otpCode: string[];
   email: string;
@@ -618,6 +621,7 @@ export function ProfileOtpModal({
                 We sent a 6-digit security passcode to{' '}
                 <strong>{userEmail || email}</strong>. Enter the passcode below to authorize your changes.
               </p>
+              {errorMessage && <p role="alert" className="mt-4 text-sm text-red-700">{errorMessage}</p>}
               <div className="mt-8 grid grid-cols-6 gap-2 sm:gap-3">
                 {[0, 1, 2, 3, 4, 5].map((index) => (
                   <input

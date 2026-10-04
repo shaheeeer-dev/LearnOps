@@ -144,6 +144,8 @@ async function migrateSchema(): Promise<void> {
       created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
     );
 
+    ALTER TABLE verification_codes ADD COLUMN IF NOT EXISTS target_email TEXT;
+
     CREATE INDEX IF NOT EXISTS idx_verification_codes_user ON verification_codes(user_id);
 
     CREATE TABLE IF NOT EXISTS notification_preferences (
