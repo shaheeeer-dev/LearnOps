@@ -1,0 +1,27 @@
+{
+  "id": "lesson-10-logs-log-rotation",
+  "slug": "lesson-10-logs-log-rotation",
+  "title": "Logs & Log Rotation",
+  "topic": "Linux Fundamentals",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 85,
+  "prerequisites": [
+    "lesson-9-boot-process-systemd"
+  ],
+  "learningObjectives": [
+    "Distinguish text logs, the systemd journal, and application logging destinations",
+    "Inspect current and compressed logs and follow files across rotation",
+    "Filter journal entries by unit, priority, boot, and time range",
+    "Explain persistent versus volatile journal storage and retention",
+    "Configure and test logrotate policies including compression, retention, and file permissions",
+    "Preserve useful evidence while troubleshooting missing logs and disk usage"
+  ],
+  "labTasks": [
+    "Save exactly the ERROR-level lines from /opt/log-lab/application.log in original order to ~/workspace/errors.txt",
+    "Save exactly the ERROR-level lines from /opt/log-lab/application.log.1.gz in original order to ~/workspace/archive-errors.txt",
+    "Save only learnops-api.service journal messages of priority warning or more severe from 1000 through 1010 UTC on 2026-01-15 inclusive to ~/workspace/journal-errors.txt",
+    "Create ~/workspace/logrotate.conf for the absolute path to logs/app.log using daily, rotate 3, compress, delaycompress, missingok, notifempty, and create 0640 learner learner with no other directives",
+    "Force rotation with ~/workspace/logrotate.state so the original app.log content is preserved in app.log.1 or app.log.2.gz and a new empty learner-owned app.log has mode 0640",
+    "After the first rotation append only after-first-rotation plus a newline to app.log and force a second rotation so app.log.1 contains that marker, app.log.2.gz contains the original log, and the active log is empty"
+  ]
+}

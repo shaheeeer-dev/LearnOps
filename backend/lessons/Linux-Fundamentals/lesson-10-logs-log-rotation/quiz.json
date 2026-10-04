@@ -1,0 +1,134 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Which command reads a gzip-compressed log without first replacing it with an uncompressed file?",
+      "options": [
+        "cat application.log.1.gz",
+        "zcat application.log.1.gz",
+        "chmod application.log.1.gz",
+        "journalctl -u application.log.1.gz"
+      ],
+      "answer": "zcat application.log.1.gz",
+      "explanation": "zcat decompresses to standard output. The archive stays in place; zgrep can search compressed content directly.",
+      "points": 10
+    },
+    {
+      "id": "q2",
+      "question": "A log file is renamed and a new file is created at the same path. Which command is designed to follow the name and retry?",
+      "options": [
+        "tail -n 10 application.log",
+        "head -f application.log",
+        "tail -F application.log",
+        "cat -F application.log"
+      ],
+      "answer": "tail -F application.log",
+      "explanation": "tail -F follows the filename with retry. Plain tail -f normally follows the open descriptor, which can remain attached to the old file.",
+      "points": 10
+    },
+    {
+      "id": "q3",
+      "question": "What does journalctl -p warning select?",
+      "options": [
+        "Only messages containing the word warning",
+        "Only informational messages",
+        "Priority warning and all numerically larger priorities",
+        "Priority warning and more severe priorities"
+      ],
+      "answer": "Priority warning and more severe priorities",
+      "explanation": "Journal priorities run from 0 (emerg) to 7 (debug). A single threshold warning selects 0 through 4, not warning alone.",
+      "points": 10
+    },
+    {
+      "id": "q4",
+      "question": "Which option selects the previous boot when its journal entries are retained?",
+      "options": [
+        "-b -1",
+        "-b 1",
+        "--previous-file",
+        "-p previous"
+      ],
+      "answer": "-b -1",
+      "explanation": "Boot offset -1 means the boot before the latest boot selected by the journal context. Use --list-boots to see what is actually available.",
+      "points": 10
+    },
+    {
+      "id": "q5",
+      "question": "Where is persistent systemd journal storage normally located?",
+      "options": [
+        "/tmp/journal",
+        "/var/log/journal",
+        "/run/log/journal",
+        "/etc/systemd/journald.conf"
+      ],
+      "answer": "/var/log/journal",
+      "explanation": "/var/log/journal holds persistent data. /run/log/journal is volatile; journald configuration controls which storage is used.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "What does logrotate --debug do?",
+      "options": [
+        "Rotates logs and then reverses the changes",
+        "Compresses only old files",
+        "Reports proposed actions without changing logs or updating the state file",
+        "Clears the state file"
+      ],
+      "answer": "Reports proposed actions without changing logs or updating the state file",
+      "explanation": "Debug mode is a dry run. It is useful for checking configuration before a real rotation.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "What does delaycompress change when compress is enabled?",
+      "options": [
+        "It disables all compression",
+        "It waits until the log is empty",
+        "It compresses the active file first",
+        "It defers compression of the newest archive until the next rotation"
+      ],
+      "answer": "It defers compression of the newest archive until the next rotation",
+      "explanation": "After the first rotation the newest archive is usually .1. On the next rotation the older archive can become .2.gz.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "Does adding daily to a logrotate policy make the logrotate process run every day?",
+      "options": [
+        "No; a timer, cron job, or another invocation must run logrotate",
+        "Yes; the policy creates a systemd timer",
+        "Yes; the policy starts a background process",
+        "Only if compress is also enabled"
+      ],
+      "answer": "No; a timer, cron job, or another invocation must run logrotate",
+      "explanation": "The policy determines eligibility when logrotate runs. Scheduling the tool is a separate responsibility.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "Why can an application keep writing to a rotated file after rename-and-create rotation?",
+      "options": [
+        "The new file always has the wrong extension",
+        "The process still has the old file open and needs its documented reopen action",
+        "Compression automatically redirects writes",
+        "The rotate count is greater than one"
+      ],
+      "answer": "The process still has the old file open and needs its documented reopen action",
+      "explanation": "Open file descriptors refer to the old file even after a rename. Many daemons support a documented signal or reload action to reopen logs.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "Which statement about copytruncate is accurate?",
+      "options": [
+        "It guarantees no records can be lost",
+        "It requires a full server reboot",
+        "It copies the file and truncates the original, with a window in which records can be lost",
+        "It is the same as journal vacuuming"
+      ],
+      "answer": "It copies the file and truncates the original, with a window in which records can be lost",
+      "explanation": "copytruncate can help a writer that cannot reopen its log, but copying and truncating are not an atomic transaction. It is a tradeoff, not a universal default.",
+      "points": 10
+    }
+  ]
+}

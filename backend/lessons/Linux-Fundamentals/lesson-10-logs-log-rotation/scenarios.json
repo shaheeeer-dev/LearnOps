@@ -1,0 +1,79 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "How would you locate useful evidence for an application failure?",
+      "keyPoints": [
+        "Identify whether the application logs to files, stdout/stderr, syslog, or the journal",
+        "Narrow by service, time window, boot, and severity",
+        "Keep surrounding context and correlate request identifiers",
+        "Preserve evidence and avoid exposing credentials or user data"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "Why could journalctl -b -1 show no records?",
+      "keyPoints": [
+        "The previous boot may not be retained",
+        "Storage may be volatile or retention may have removed older entries",
+        "Permissions and the selected journal file or directory affect visibility",
+        "Check --list-boots rather than assuming that no records means no failure"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "How do tail -f and tail -F behave across log rotation?",
+      "keyPoints": [
+        "Descriptor following can remain on the renamed file",
+        "Name following with retry can reopen the replacement path",
+        "The application also needs to reopen its own log descriptor when required",
+        "Use the documented application reopen mechanism"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "How would you introduce a logrotate policy safely?",
+      "keyPoints": [
+        "Choose explicit paths, retention, rotation frequency, and permissions",
+        "Check with --debug and a separate test state file",
+        "Test real rotation on disposable data and inspect archives and active file",
+        "Confirm scheduling and the application reopen behavior separately"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "Why might deleting a large log fail to recover the expected disk space?",
+      "keyPoints": [
+        "A process may still hold the deleted file open",
+        "df and du measure different aspects of storage use",
+        "Inspect open deleted files on a host with a suitable tool such as lsof +L1",
+        "Preserve needed evidence and use the service-specific reopen or controlled restart procedure"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "The errors moved into yesterday\u2019s archive",
+    "description": "A request failed near a rotation boundary. The current application log contains only part of the evidence, and a broad journal search includes unrelated service messages.",
+    "setup": "The standard lab contains synthetic current and compressed application logs plus a real binary journal created from synthetic events. The incident window is 2026-01-15 10:00:00 through 10:10:00 UTC for learnops-api.service.",
+    "steps": [
+      "Inspect the filenames and read the current log without modifying it",
+      "Search ERROR-level records in both the current log and its gzip archive; compare timestamps and request identifiers",
+      "Query /opt/log-lab/events.journal using the service name, UTC window, and warning priority threshold",
+      "Read nearby lower-priority entries if needed to understand the sequence rather than treating severity as the whole diagnosis",
+      "Test the supplied rotation exercise on the writable copy and confirm original content survives in the expected archive"
+    ],
+    "expectedFinding": "Request r42 has a database timeout in the archived text log and an exhausted retry in the current log. The filtered journal adds connection-pool and timeout messages, while unrelated unit messages are excluded.",
+    "lesson": "Search across rotation boundaries and correlate sources. Missing evidence in one file is not proof that the event did not occur."
+  },
+  "challengeLab": {
+    "title": "Independent Practice: Investigate and Repair Log Retention",
+    "description": "Work as learner without sudo. Source logs and a binary journal under /opt/log-lab contain synthetic worker incidents. Preserve those sources. Save exact filtered evidence, then repair the supplied ~/workspace/rotation.conf and use real logrotate on ~/workspace/logs/worker.log. Use ~/workspace/rotation.state; do exactly two forced rotations with the specified marker between them. The journal window is UTC and inclusive. No logging daemon, timer, or systemd manager runs in this container.",
+    "tasks": [
+      "Save ERROR-level lines from /opt/log-lab/worker.log.1.gz followed by /opt/log-lab/worker.log to ~/workspace/incident-errors.txt with no extra lines",
+      "Save only learnops-worker.service journal messages of priority err or more severe from 1100 through 1110 UTC on 2026-01-15 inclusive to ~/workspace/incident-journal.txt",
+      "Repair ~/workspace/rotation.conf for the absolute path to logs/worker.log using weekly, rotate 2, compress, nodelaycompress, missingok, notifempty, and create 0600 learner learner with no other directives, then force rotation using ~/workspace/rotation.state while preserving the original log in worker.log.1.gz or worker.log.2.gz and leaving a new empty learner-owned worker.log with mode 0600",
+      "After the first rotation append only retry-complete plus a newline to worker.log and force a second rotation so worker.log.1.gz contains that marker, worker.log.2.gz contains the original log, and the active log is empty"
+    ],
+    "noHints": true
+  }
+}

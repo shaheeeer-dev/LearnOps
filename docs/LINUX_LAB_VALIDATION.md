@@ -16,6 +16,7 @@ The UI maps results by ID rather than fragments of descriptions.
 | 7. Package Management | 6 | 3 |
 | 8. Processes & Terminal Sessions | 7 | 4 |
 | 9. Boot Process & Systemd | 6 | 4 |
+| 10. Logs & Log Rotation | 6 | 4 |
 
 Every fresh lab starts with zero tasks passing. Validators report the complete
 task set on every run and exit 1 until all tasks pass. Backend completion requires
@@ -156,3 +157,29 @@ Static verification does not prove runtime startup or application health.
 Rebuild the lab image for the systemd tools and Python validator runtime.
 The new catalog entry and Lesson 8 prerequisite are added at backend startup.
 Start a fresh lab after rebuilding to receive the updated image and fixtures.
+
+## Lesson 10 coverage
+
+Source files under `/opt/log-lab` are synthetic training evidence owned by root
+and readable by learner. Setup imports synthetic journal-export records with
+`systemd-journal-remote` into a real binary journal. Learners query that file
+with `journalctl --file`, without a live journald or systemd manager. Fixtures
+include two boots, unrelated units, severity decoys, and explicit UTC time-window
+boundaries. Expected answers are held separately in the root-only lesson folder.
+
+The standard lab extracts current and compressed text errors, filters journal
+messages, and runs two real logrotate cycles with delayed compression. The
+challenge uses different records, a narrower severity threshold, a broken
+policy, immediate compression, and stricter active-file permissions. Both use
+learner-owned workspace logs and separate state files; neither requires sudo.
+
+Validators check exact evidence, a constrained exercise policy, the real
+logrotate debug result, rotation state, archive contents, and active-file mode
+and ownership. Validation never performs a rotation. Regression coverage includes
+dry-run nonmutation, incorrect filters, wrong markers, invalid gzip, extra policy
+directives, absent state records, symlink answers, and wrong file permissions.
+The first rotation task remains passed after the required second rotation.
+
+Rebuild the lab image to include logrotate, gzip, and systemd-journal-remote.
+The catalog entry and Lesson 9 prerequisite are registered at backend startup.
+Start a new lab after rebuilding; existing containers keep their old image.

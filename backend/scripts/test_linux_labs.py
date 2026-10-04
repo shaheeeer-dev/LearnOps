@@ -564,6 +564,97 @@ sed -i s/1200/900/ {reporter}
         lab.expect([1, 2, 3, 4], 'challenge remains complete after corrections')
 
 
+def logs_rotation():
+    def policy(lab, challenge=False):
+        filename = 'rotation.conf' if challenge else 'logrotate.conf'
+        log = 'worker.log' if challenge else 'app.log'
+        settings = ('weekly', '2', 'nodelaycompress', '0600') if challenge else ('daily', '3', 'delaycompress', '0640')
+        frequency, count, compression, mode = settings
+        lab.solve(f'''cat > ~/workspace/{filename} <<'POLICY'
+/home/learner/workspace/logs/{log} {{
+    {frequency}
+    rotate {count}
+    compress
+    {compression}
+    missingok
+    notifempty
+    create {mode} learner learner
+}}
+POLICY
+''')
+    standard_rotate = 'logrotate -v -f -s ~/workspace/logrotate.state ~/workspace/logrotate.conf'
+    challenge_rotate = 'logrotate -v -f -s ~/workspace/rotation.state ~/workspace/rotation.conf'
+    with Lab('lesson-10-logs-log-rotation') as lab:
+        lab.solve('touch ~/workspace/errors.txt ~/workspace/archive-errors.txt ~/workspace/journal-errors.txt')
+        lab.expect([], 'empty answer files do not count as evidence')
+        lab.solve("grep -n ' ERROR ' /opt/log-lab/application.log > ~/workspace/errors.txt")
+        lab.expect([], 'line-number-prefixed evidence is not the requested record')
+        lab.solve("grep ' ERROR ' /opt/log-lab/application.log > ~/workspace/errors.txt\nzgrep ' ERROR ' /opt/log-lab/application.log.1.gz > ~/workspace/archive-errors.txt")
+        lab.expect([1, 2], 'current and compressed text records extracted')
+        broad = "journalctl --file=/opt/log-lab/events.journal -p warning --since '2026-01-15 10:00:00 UTC' --until '2026-01-15 10:10:00 UTC' --utc --no-pager -o cat"
+        lab.solve(broad + ' > ~/workspace/journal-errors.txt')
+        lab.expect([1, 2], 'unrelated journal unit must be excluded')
+        lab.solve(broad + ' -u learnops-api.service > ~/workspace/journal-errors.txt')
+        lab.expect([1, 2, 3], 'real binary journal filtered by unit priority and inclusive UTC window')
+        lab.solve('journalctl --file=/opt/log-lab/events.journal --verify >/dev/null\njournalctl --file=/opt/log-lab/events.journal --list-boots --no-pager > ~/workspace/boots.txt')
+        boots = docker('exec', '--user=learner', lab.id, 'cat', '/home/learner/workspace/boots.txt').stdout
+        assert '1' * 32 in boots and '2' * 32 in boots, boots
+        policy(lab)
+        lab.expect([1, 2, 3, 4], 'valid policy alone does not prove rotation')
+        lab.solve('logrotate -d -s ~/workspace/logrotate.state ~/workspace/logrotate.conf')
+        lab.expect([1, 2, 3, 4], 'debug mode leaves logs and state unchanged')
+        lab.solve('test ! -e ~/workspace/logrotate.state\ntest ! -e ~/workspace/logs/app.log.1\ncmp /opt/log-lab/application.log ~/workspace/logs/app.log')
+        lab.solve(standard_rotate)
+        lab.expect([1, 2, 3, 4, 5], 'first real rotation preserves original content and creates correct active file')
+        lab.solve("printf 'wrong-marker\\n' >> ~/workspace/logs/app.log\n" + standard_rotate)
+        lab.expect([1, 2, 3, 4, 5], 'wrong marker fails only the second-rotation task while original evidence remains preserved')
+        lab.solve("printf 'after-first-rotation\\n' > ~/workspace/logs/app.log.1")
+        lab.expect([1, 2, 3, 4, 5, 6], 'delayed compression retains original and new evidence in separate generations')
+        lab.expect([1, 2, 3, 4, 5, 6], 'repeated validation does not rotate or mutate logs')
+        lab.solve('chmod 666 ~/workspace/logs/app.log')
+        lab.expect([1, 2, 3, 4], 'world-writable active log rejected')
+        lab.solve('chmod 640 ~/workspace/logs/app.log\ncp ~/workspace/logs/app.log.2.gz ~/workspace/archive.bak\nprintf invalid > ~/workspace/logs/app.log.2.gz')
+        lab.expect([1, 2, 3, 4], 'fake gzip archive rejected without validator crash')
+        lab.solve("python3 - <<'CORRUPT'\nfrom pathlib import Path\np=Path('/home/learner/workspace/archive.bak')\ndata=bytearray(p.read_bytes())\ndata[10]=255\nPath('/home/learner/workspace/logs/app.log.2.gz').write_bytes(data)\nCORRUPT")
+        lab.expect([1, 2, 3, 4], 'malformed deflate payload fails cleanly without truncating task results')
+        lab.solve('cp ~/workspace/archive.bak ~/workspace/logs/app.log.2.gz\ncp ~/workspace/errors.txt ~/workspace/errors.bak\nrm ~/workspace/errors.txt\nln -s errors.bak ~/workspace/errors.txt')
+        lab.expect([2, 3, 4, 5, 6], 'symlink evidence rejected')
+        lab.solve('rm ~/workspace/errors.txt\ncp ~/workspace/errors.bak ~/workspace/errors.txt\nprintf "    rotate 0\\n" >> ~/workspace/logrotate.conf')
+        lab.expect([1, 2, 3], 'extra retention override invalidates the policy and rotation result')
+        policy(lab)
+        lab.solve('cp ~/workspace/logrotate.state ~/workspace/state.bak\nprintf "logrotate state -- version 2\\n" > ~/workspace/logrotate.state')
+        lab.expect([1, 2, 3, 4], 'empty state header is not a rotation record')
+        lab.solve('cp ~/workspace/state.bak ~/workspace/logrotate.state')
+        lab.expect([1, 2, 3, 4, 5, 6], 'standard lab restored to complete')
+    # Complete from a fresh setup using only the documented workflow.
+    with Lab('lesson-10-logs-log-rotation') as lab:
+        policy(lab)
+        lab.solve(standard_rotate + "\nprintf 'after-first-rotation\\n' >> ~/workspace/logs/app.log\n" + standard_rotate)
+        lab.expect([4, 5, 6], 'documented two-rotation workflow works without repairing any archive')
+    with Lab('lesson-10-logs-log-rotation', challenge=True) as lab:
+        lab.solve("grep ' ERROR ' /opt/log-lab/worker.log > ~/workspace/incident-errors.txt\nzgrep ' ERROR ' /opt/log-lab/worker.log.1.gz >> ~/workspace/incident-errors.txt")
+        lab.expect([], 'challenge evidence must preserve chronological source order')
+        lab.solve("zgrep ' ERROR ' /opt/log-lab/worker.log.1.gz > ~/workspace/incident-errors.txt\ngrep ' ERROR ' /opt/log-lab/worker.log >> ~/workspace/incident-errors.txt")
+        lab.expect([1], 'challenge combines archived and current errors')
+        query = "journalctl --file=/opt/log-lab/events.journal -u learnops-worker.service --since '2026-01-15 11:00:00 UTC' --until '2026-01-15 11:10:00 UTC' --utc --no-pager -o cat"
+        lab.solve(query + ' -p warning > ~/workspace/incident-journal.txt')
+        lab.expect([1], 'standard warning threshold includes an unwanted challenge record')
+        lab.solve(query + ' -p err > ~/workspace/incident-journal.txt')
+        lab.expect([1, 2], 'challenge journal uses its own unit window and severity')
+        policy(lab, challenge=True)
+        lab.expect([1, 2], 'repaired policy without rotation remains incomplete')
+        lab.solve(challenge_rotate)
+        lab.expect([1, 2, 3], 'challenge uses immediate compression and restrictive permissions')
+        lab.solve("printf 'retry-complete\\n' >> ~/workspace/logs/worker.log\n" + challenge_rotate)
+        lab.expect([1, 2, 3, 4], 'challenge complete with two intact compressed generations')
+        lab.solve('chmod 640 ~/workspace/logs/worker.log')
+        lab.expect([1, 2], 'standard active-file mode does not satisfy the challenge')
+        lab.solve('chmod 600 ~/workspace/logs/worker.log\ncp ~/workspace/logs/worker.log.1.gz ~/workspace/marker.bak\nprintf wrong | gzip > ~/workspace/logs/worker.log.1.gz')
+        lab.expect([1, 2, 3], 'wrong compressed marker fails only its task while original evidence remains preserved')
+        lab.solve('cp ~/workspace/marker.bak ~/workspace/logs/worker.log.1.gz')
+        lab.expect([1, 2, 3, 4], 'challenge restored and stable on repeated validation')
+
+
 if __name__ == '__main__':
     basics()
     files_and_links()
@@ -574,4 +665,5 @@ if __name__ == '__main__':
     packages()
     processes()
     systemd_boot()
+    logs_rotation()
     print('All published Linux lab lifecycle tests passed.')

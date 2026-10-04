@@ -114,6 +114,14 @@ async function migrateSchema(): Promise<void> {
       child.slug = 'lesson-9-boot-process-systemd' AND parent.slug = 'lesson-8-processes-terminal-sessions'
     ON CONFLICT DO NOTHING;
 
+    INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes, description)
+    VALUES ('b1010101-1010-4010-8010-101010101010', 'lesson-10-logs-log-rotation', 'Logs & Log Rotation', 'Linux Fundamentals', 'Beginner', 85, 'Inspect text and compressed logs, query the systemd journal by unit and time, understand log retention, and configure and verify real log rotation.')
+    ON CONFLICT (slug) DO NOTHING;
+    INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id)
+    SELECT child.id, parent.id FROM lessons child JOIN lessons parent ON
+      child.slug = 'lesson-10-logs-log-rotation' AND parent.slug = 'lesson-9-boot-process-systemd'
+    ON CONFLICT DO NOTHING;
+
     CREATE OR REPLACE FUNCTION update_updated_at()
     RETURNS TRIGGER AS $$
     BEGIN

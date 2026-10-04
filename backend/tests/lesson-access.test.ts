@@ -128,3 +128,25 @@ it('returns offline systemd exercises without requiring elevated lab privileges'
   expect(res.body.lesson.scenarios.challengeLab.tasks).toHaveLength(4);
   expect(res.body.lesson.labCredentials).toBeUndefined();
 });
+
+it('returns complete log-analysis and rotation exercises to an eligible learner', async () => {
+  (query as jest.Mock).mockResolvedValue([]);
+  const res = await request(app).get('/api/lessons/lesson-10-logs-log-rotation').set('Authorization', authorization);
+  expect(res.status).toBe(200);
+  expect(res.body.lesson.content).toContain('Guided Practice — Investigate and Rotate');
+  expect(res.body.lesson.labTasks).toHaveLength(6);
+  expect(res.body.lesson.quiz.questions).toHaveLength(10);
+  expect(res.body.lesson.scenarios.challengeLab.tasks).toHaveLength(4);
+  expect(res.body.lesson.labCredentials).toBeUndefined();
+});
+
+it('places the first two-digit lesson after lesson 9 in course navigation', async () => {
+  const slugs = ['lesson-10-logs-log-rotation', 'lesson-9-boot-process-systemd', 'lesson-1-linux-basics'];
+  const records = slugs.map((slug) => ({ id: slug, slug, title: slug, topic: 'Linux Fundamentals', difficulty: 'Beginner', estimated_time_minutes: 85, created_at: '2026-01-01' }));
+  (query as jest.Mock).mockImplementation(async (sql: string) => sql.includes('FROM lessons') ? records : []);
+  const res = await request(app).get('/api/lessons/courses');
+  expect(res.status).toBe(200);
+  expect(res.body.courses[0].lessons.map((lesson: { slug: string }) => lesson.slug)).toEqual([
+    'lesson-1-linux-basics', 'lesson-9-boot-process-systemd', 'lesson-10-logs-log-rotation',
+  ]);
+});

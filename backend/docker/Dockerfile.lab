@@ -39,6 +39,9 @@ RUN apt-get update && apt-get install -y --reinstall --no-install-recommends \
     psmisc \
     tmux \
     systemd \
+    systemd-journal-remote \
+    logrotate \
+    gzip \
     python3 \
     ncurses-term \
     && rm -rf /var/lib/apt/lists/*
