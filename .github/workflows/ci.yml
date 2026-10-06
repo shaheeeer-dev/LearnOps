@@ -122,6 +122,11 @@ jobs:
         env:
           LAB_IMAGE: learnops-lab:test
 
+      - name: Test Shell Scripting lab setup and validation
+        run: python3 backend/scripts/test_shell_labs.py
+        env:
+          LAB_IMAGE: learnops-lab:test
+
       - name: Test Linux catalog migration
         run: python3 backend/scripts/test_linux_catalog.py
 

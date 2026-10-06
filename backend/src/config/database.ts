@@ -31,6 +31,12 @@ async function migrateSchema(): Promise<void> {
   await pool.query(`
     ALTER TABLE lesson_progress ADD COLUMN IF NOT EXISTS quiz_passed BOOLEAN NOT NULL DEFAULT FALSE;
 
+    -- Preserve the existing Shell lesson ID and learner progress.
+    UPDATE lessons SET title = 'Bash & Your First Script',
+      estimated_time_minutes = 60,
+      description = 'Create and run Bash scripts, choose an interpreter with a shebang, manage executable permissions, check syntax, and inspect exit status.'
+    WHERE slug = 'lesson-1-bash-basics';
+
     -- Keep existing installations aligned with the revised first lesson.
     -- Preserve its ID and slug so learner progress and prerequisites stay linked.
     UPDATE lessons

@@ -1,28 +1,24 @@
 {
+  "id": "lesson-1-bash-basics",
   "slug": "lesson-1-bash-basics",
-  "title": "Introduction to Bash",
+  "title": "Bash & Your First Script",
   "topic": "Shell Scripting",
   "difficulty": "Beginner",
   "estimatedTimeMinutes": 60,
   "prerequisites": [],
   "learningObjectives": [
-    "Understand what a shell is and how it interacts with Linux",
-    "Explain the difference between a terminal, shell, and Bash",
-    "Understand why Bash is widely used in DevOps",
-    "Create and execute your first Bash script",
-    "Understand the purpose of the shebang (#!/bin/bash)",
-    "Execute Bash scripts using different methods",
-    "Understand executable permissions and the chmod command",
-    "Understand command exit statuses",
-    "Recognize common environment variables such as HOME, USER, PWD, and PATH"
+    "Distinguish a terminal, shell, Bash, and a shell script",
+    "Create a readable script with a shebang, comments, and commands",
+    "Explain Bash versus sh and how an interpreter is selected",
+    "Run scripts with bash and by executable path",
+    "Diagnose basic syntax, permissions, path, and line-ending problems",
+    "Observe success and failure through command exit status"
   ],
   "labTasks": [
-    "Create a Bash script named hello.sh",
-    "Add the shebang (#!/bin/bash) to the script",
-    "Print 'Hello LearnOps!' using echo",
-    "Make the script executable using chmod +x",
-    "Run the script using ./hello.sh",
-    "Display the HOME and PATH environment variables",
-    "Display the exit status of the previous command using echo $?"
+    "Create ~/workspace/hello.sh with #!/bin/bash as its first line and a separate comment; bash hello.sh must print only Hello LearnOps! followed by a newline and exit 0",
+    "Make hello.sh executable by learner so ./hello.sh prints the same greeting and exits 0",
+    "Repair ~/workspace/report.sh so bash -n succeeds and bash report.sh prints Shell scripting and Practice complete on separate lines with a final newline and exits 0",
+    "Fix only the first line of ~/workspace/interpreter.sh to #!/bin/bash, preserve the supplied body, and make it executable so ./interpreter.sh prints Bash selected followed by a newline and exits 0",
+    "Create an executable ~/workspace/status.sh with #!/bin/bash that prints Check complete followed by a newline and exits 7; save its exit status alone with a newline in ~/workspace/status.txt"
   ]
 }

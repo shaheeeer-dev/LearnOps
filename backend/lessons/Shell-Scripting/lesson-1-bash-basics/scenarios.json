@@ -1,0 +1,79 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "How do a terminal, a shell, and a shell script differ?",
+      "keyPoints": [
+        "The terminal provides a text interface",
+        "A shell interprets a command language",
+        "A script stores commands for an interpreter to read",
+        "Bash is one shell; it is not the Linux kernel"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "Why can bash hello.sh work while ./hello.sh fails?",
+      "keyPoints": [
+        "Explicit Bash invocation needs a readable file",
+        "Direct execution also needs suitable execute permission and a valid interpreter",
+        "Inspect the shebang and current directory",
+        "A .sh extension does not set permissions"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "How do you choose between /bin/bash, /usr/bin/env bash, and sh?",
+      "keyPoints": [
+        "/bin/bash selects a specific path available in this lab",
+        "env searches PATH for Bash and depends on that environment",
+        "sh is not a promise of Bash compatibility",
+        "Explicitly naming an interpreter chooses it rather than the shebang"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "What do syntax checking and exit status tell you?",
+      "keyPoints": [
+        "bash -n checks syntax without executing commands",
+        "Syntax success is not proof of runtime success",
+        "Zero conventionally means success and nonzero reports another result",
+        "Capture the previous status immediately before another command replaces it"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "What would you check before running an unfamiliar script?",
+      "keyPoints": [
+        "Read the source and understand its intended changes",
+        "Check the interpreter, paths, and permissions",
+        "Use an isolated environment and ordinary user privileges when appropriate",
+        "Sourcing runs code in the current shell and can change or exit that shell"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "The script works with bash but not with ./",
+    "description": "A teammate says the script is broken because direct execution fails, although explicitly passing the file to Bash prints the expected message.",
+    "setup": "Use interpreter.sh from the standard lab. It starts without owner execute permission and its first line names a nonexistent interpreter. The remaining script body is valid Bash.",
+    "steps": [
+      "Read interpreter.sh with cat and confirm its first line and output command",
+      "Run bash interpreter.sh to test the body with Bash explicitly",
+      "Inspect ls -l interpreter.sh and add owner execute permission with chmod u+x interpreter.sh",
+      "Try ./interpreter.sh; the nonexistent interpreter still prevents normal execution",
+      "Change only the first line to #!/bin/bash and retry ./interpreter.sh",
+      "Immediately inspect the exit status and explain why two independent issues had to be fixed"
+    ],
+    "expectedFinding": "The body was valid. Missing execute permission and an invalid shebang affected direct execution; bash interpreter.sh bypassed the shebang selection.",
+    "lesson": "Separate file content, interpreter selection, permissions, and command lookup when diagnosing script startup."
+  },
+  "challengeLab": {
+    "title": "Independent Practice: Prepare a Maintenance Script Set",
+    "description": "Work as learner without sudo in ~/workspace. Create ready.sh and review.sh and repair the supplied audit.sh using only the concepts from this lesson. Use #!/bin/bash on the first line, Unix line endings, and ordinary files rather than symlinks. All requested output is standard output; scripts must print no extra lines or errors and must not prompt, modify other files, start background work, or run longer than a few seconds. Capture status in the terminal immediately after execution.",
+    "tasks": [
+      "Create executable ~/workspace/ready.sh with #!/bin/bash and a separate comment; direct execution must print Maintenance ready and No changes made on separate lines with a final newline and exit 0",
+      "Repair the interpreter line and quoting in ~/workspace/audit.sh, using #!/bin/bash and executable permission so direct execution prints Audit complete followed by a newline and exits 0",
+      "Create executable ~/workspace/review.sh with #!/bin/bash that prints Review required followed by a newline and exits 3; save its exit status alone with a newline in ~/workspace/review-status.txt"
+    ],
+    "noHints": true
+  }
+}

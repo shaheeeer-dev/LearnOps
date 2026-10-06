@@ -1,0 +1,134 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Which statement correctly distinguishes a terminal and a shell?",
+      "options": [
+        "They are two names for the Linux kernel",
+        "A terminal provides the text interface; a shell interprets commands",
+        "A terminal always runs Bash",
+        "A shell is a text editor"
+      ],
+      "answer": "A terminal provides the text interface; a shell interprets commands",
+      "explanation": "The terminal presents input and output. Bash is one possible shell interpreting the commands entered there.",
+      "points": 10
+    },
+    {
+      "id": "q2",
+      "question": "What does #!/bin/bash at the beginning of an executable script specify?",
+      "options": [
+        "The folder where output is saved",
+        "The username that owns the script",
+        "The interpreter used when the script is executed by path",
+        "A command to install Bash"
+      ],
+      "answer": "The interpreter used when the script is executed by path",
+      "explanation": "On this Linux lab, a leading shebang names /bin/bash as the interpreter for direct execution. It must be the first line.",
+      "points": 10
+    },
+    {
+      "id": "q3",
+      "question": "Does giving a file a .sh extension make it executable?",
+      "options": [
+        "Yes, on every Linux system",
+        "Yes, if it has a comment",
+        "Only when it contains echo",
+        "No; execution permission is a separate file property"
+      ],
+      "answer": "No; execution permission is a separate file property",
+      "explanation": "The extension is a naming convention. File permissions and the selected interpreter determine how it can be run.",
+      "points": 10
+    },
+    {
+      "id": "q4",
+      "question": "A readable hello.sh has no execute permission. Which command can still run it with Bash?",
+      "options": [
+        "bash hello.sh",
+        "./hello.sh",
+        "hello.sh",
+        "chmod hello.sh"
+      ],
+      "answer": "bash hello.sh",
+      "explanation": "bash hello.sh asks Bash to read the file. Direct execution requires appropriate execute permission in addition to a usable interpreter.",
+      "points": 10
+    },
+    {
+      "id": "q5",
+      "question": "What does ./hello.sh mean?",
+      "options": [
+        "Search every directory for hello.sh",
+        "Execute hello.sh at a path relative to the current directory",
+        "Source hello.sh into the current shell",
+        "Run hello.sh as root"
+      ],
+      "answer": "Execute hello.sh at a path relative to the current directory",
+      "explanation": "The ./ prefix names a file in the current directory. A bare command name normally uses command lookup, including PATH.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "Which command adds execute permission for the owner?",
+      "options": [
+        "chmod u-r hello.sh",
+        "chmod 000 hello.sh",
+        "chmod u+x hello.sh",
+        "chown +x hello.sh"
+      ],
+      "answer": "chmod u+x hello.sh",
+      "explanation": "u+x adds the owner execute bit without replacing unrelated permission bits. Running scripts here does not require sudo.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "Which command checks Bash syntax without executing the script?",
+      "options": [
+        "bash -x report.sh",
+        "bash report.sh",
+        "./report.sh",
+        "bash -n report.sh"
+      ],
+      "answer": "bash -n report.sh",
+      "explanation": "bash -n reads and checks syntax. It does not establish that commands will succeed at runtime. bash -x would execute and trace commands.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "Immediately after running a script, what does $? represent?",
+      "options": [
+        "The exit status of the most recently completed command",
+        "The script filename",
+        "The current Bash version",
+        "The number of lines in the script"
+      ],
+      "answer": "The exit status of the most recently completed command",
+      "explanation": "Inspect $? immediately. Running another command replaces the previous status with that command\u2019s status.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "A script prints Finished and then exits with status 7. Did the message prove success?",
+      "options": [
+        "Yes, every printed message means success",
+        "No; output and exit status are separate, and nonzero conventionally signals failure",
+        "Yes, status 7 is always success",
+        "No, scripts cannot print before exiting"
+      ],
+      "answer": "No; output and exit status are separate, and nonzero conventionally signals failure",
+      "explanation": "Text output is chosen by the script. An explicit exit 7 reports a nonzero result even if the message sounds positive.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "Why should you avoid using sh script.sh to test a Bash-specific script?",
+      "options": [
+        "sh cannot read text files",
+        "sh always enables administrator access",
+        "sh selects an interpreter that may not support Bash features, regardless of the file\u2019s Bash shebang",
+        "sh automatically fixes syntax"
+      ],
+      "answer": "sh selects an interpreter that may not support Bash features, regardless of the file\u2019s Bash shebang",
+      "explanation": "Explicitly invoking sh chooses sh. Its implementation varies by system and need not provide Bash-specific behavior.",
+      "points": 10
+    }
+  ]
+}

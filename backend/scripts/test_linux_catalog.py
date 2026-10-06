@@ -42,6 +42,7 @@ try:
     legacy = seeds.replace('lesson-4-linux-permissions', 'lesson-2-linux-permissions').replace('lesson-6-users-groups', 'lesson-3-users-groups')
     sql(schema)
     sql(legacy)
+    sql("UPDATE lessons SET title='Introduction to Bash', description='Legacy outline' WHERE slug='lesson-1-bash-basics'")
     sql("DELETE FROM lessons WHERE slug IN ('lesson-2-files-directories-links','lesson-3-reading-editing-finding','lesson-5-advanced-permissions','lesson-7-package-management','lesson-8-processes-terminal-sessions','lesson-9-boot-process-systemd','lesson-10-logs-log-rotation'); "
         "INSERT INTO lesson_prerequisites VALUES ('22222222-2222-2222-2222-222222222222','11111111-1111-1111-1111-111111111111'); "
         "INSERT INTO users(id,email) VALUES ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','test@example.invalid'); "
@@ -79,6 +80,10 @@ try:
     for database in ['postgres', 'fresh']:
         assert sql("SELECT title || ':' || estimated_time_minutes FROM lessons WHERE slug='lesson-10-logs-log-rotation'", database) == 'Logs & Log Rotation:85'
         assert sql("SELECT id FROM lessons WHERE slug='lesson-10-logs-log-rotation'", database) == 'b1010101-1010-4010-8010-101010101010'
+
+    for database in ['postgres', 'fresh']:
+        assert sql("SELECT id || ':' || title || ':' || estimated_time_minutes FROM lessons WHERE slug='lesson-1-bash-basics'", database) == '44444444-4444-4444-4444-444444444444:Bash & Your First Script:60'
+        assert 'exit status' in sql("SELECT description FROM lessons WHERE slug='lesson-1-bash-basics'", database)
 
     # Old lab-written scores must not count as evidence of passing a quiz.
     assert sql("SELECT quiz_passed FROM lesson_progress") == 'f'

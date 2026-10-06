@@ -1,7 +1,7 @@
 {
   "name": "learnops-backend",
   "version": "0.1.0",
-  "description": "LearnOps DevOps Learning Platform — Backend API",
+  "description": "LearnOps DevOps Learning Platform \u2014 Backend API",
   "main": "dist/index.js",
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
@@ -11,7 +11,8 @@
     "test": "jest --runInBand --passWithNoTests",
     "check:lessons": "bash ./scripts/validate_lessons.sh",
     "test:watch": "jest --watch",
-    "test:linux-labs": "python3 scripts/test_linux_labs.py"
+    "test:linux-labs": "python3 scripts/test_linux_labs.py",
+    "test:shell-labs": "python3 scripts/test_shell_labs.py"
   },
   "dependencies": {
     "axios": "^1.7.7",

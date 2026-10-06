@@ -19,8 +19,8 @@ def docker(*args, check=True, input=None):
 
 
 class Lab:
-    def __init__(self, slug, challenge=False):
-        self.directory = ROOT / 'lessons' / 'Linux-Fundamentals' / slug
+    def __init__(self, slug, challenge=False, course="Linux-Fundamentals"):
+        self.directory = ROOT / 'lessons' / course / slug
         self.metadata = json.loads((self.directory / 'metadata.json').read_text())
         self.challenge = challenge
         self.tasks = (json.loads((self.directory / "scenarios.json").read_text())["challengeLab"]["tasks"]
