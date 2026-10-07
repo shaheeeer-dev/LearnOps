@@ -150,3 +150,24 @@ it('places the first two-digit lesson after lesson 9 in course navigation', asyn
     'lesson-1-linux-basics', 'lesson-9-boot-process-systemd', 'lesson-10-logs-log-rotation',
   ]);
 });
+
+
+it('serves Shell lesson 2 independent practice to eligible learners', async () => {
+  (query as jest.Mock).mockResolvedValue([]);
+  const res = await request(app).get('/api/lessons/lesson-2-variables-quoting-expansion').set('Authorization', authorization);
+  expect(res.status).toBe(200);
+  expect(res.body.lesson.content).toContain('## Independent Practice');
+  expect(res.body.lesson.content).not.toContain('## Guided Lab');
+  expect(res.body.lesson.labTasks).toHaveLength(5);
+  expect(res.body.lesson.quiz.questions).toHaveLength(10);
+  expect(res.body.lesson.scenarios.challengeLab.tasks).toHaveLength(3);
+  expect(res.body.lesson.scenarios.challengeLab.noHints).toBe(true);
+});
+
+it('keeps Shell lesson 2 notes public while its prerequisite is incomplete', async () => {
+  const res = await request(app).get('/api/lessons/lesson-2-variables-quoting-expansion');
+  expect(res.status).toBe(200);
+  expect(res.body.lesson.content).toContain('## Assignment and Names');
+  expect(res.body.lesson.quiz).toBeUndefined();
+  expect(res.body.lesson.labTasks).toBeUndefined();
+});

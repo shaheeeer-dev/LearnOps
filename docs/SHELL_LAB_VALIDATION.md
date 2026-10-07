@@ -30,6 +30,22 @@ CI runs this suite after building the lab image. Catalog migration tests also
 check that fresh and upgraded installations use the revised title while
 preserving the existing Shell Scripting lesson ID.
 
+## Lesson 2 and later exercise style
+
+Starting with Variables, Quoting & Expansion, lesson practice provides outcomes
+and input/output requirements without guided solutions or command-by-command
+walkthroughs. Keep explanatory examples separate from exercise answers.
+
+Lesson 2 has five independent tasks and a separate three-task challenge. Checks
+vary environment values across spaces, empty strings, percent signs, and literal
+wildcards, distinguish unset from empty defaults, and vary the working directory.
+The supplied child helper demonstrates exported values. Validation tests behavior;
+it does not try to prove which Bash syntax a learner used to produce equivalent
+results. Scripts run as learner in protected snapshots with bounded runtime.
+The suite covers incorrect quoting, missing exports, hardcoded answers, default
+semantics, executable permission, timeouts, and repeat validation. Fresh-install
+and upgrade catalog tests verify the Lesson 1 prerequisite.
+
 ## Concurrent learners and CI runners
 
 The suite keeps 40 processes alive in a separate restricted container using the

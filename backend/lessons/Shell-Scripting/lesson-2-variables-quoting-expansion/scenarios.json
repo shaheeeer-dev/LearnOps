@@ -1,0 +1,74 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "Why are \"${name}_log\" and ${name}_log different?",
+      "keyPoints": [
+        "Braces delimit the name in both forms",
+        "Only the quoted form protects against word splitting and filename expansion",
+        "Empty values also require deliberate handling"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "How do unset and empty configuration values differ?",
+      "keyPoints": [
+        "Unset means the variable does not exist",
+        "Empty is an assigned zero-length value",
+        ":- defaults both cases while - defaults only unset",
+        "Choose behavior from the configuration contract"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "Why does a child process not see a shell variable?",
+      "keyPoints": [
+        "Shell variables are not all exported",
+        "Export before launching the child or use a prefix assignment",
+        "The child receives a copy and cannot update its parent environment"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "What happens when a variable contains spaces and wildcard characters?",
+      "keyPoints": [
+        "Unquoted argument expansion can split words and expand matching filenames",
+        "Double quotes preserve the value as an argument",
+        "Quotes stored in the variable are data, not quoting syntax"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "What are the limits of command substitution?",
+      "keyPoints": [
+        "It captures stdout, not stderr by default",
+        "It removes trailing newlines",
+        "It runs in a subshell environment",
+        "Its output is distinct from exit status and cannot preserve NUL bytes"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "The release label works until it contains spaces",
+    "description": "An automation job produces several output lines for a label and sometimes prints filenames instead of literal asterisks.",
+    "setup": "Inspect /opt/shell-practice/broken-label.sh in the standard lab. Its unquoted expansion is intentionally incorrect. The fixtures in /opt/shell-practice contain matching log filenames.",
+    "steps": [
+      "Predict the behavior for a short name, a name with spaces, an empty name, and *.log",
+      "Run the supplied script with different SERVICE environment values from /opt/shell-practice",
+      "Explain which expansion stages account for the differences",
+      "Describe a correction and test your own implementation against the independent task requirements"
+    ],
+    "expectedFinding": "The command receives extra arguments after word splitting and pathname expansion. Double-quoting the expanded value preserves spaces and literal patterns.",
+    "lesson": "Test values as data, including empty strings and metacharacters, rather than assuming every configuration value is a single word."
+  },
+  "challengeLab": {
+    "title": "Independent Practice: Release Labels and Defaults",
+    "description": "Create the three scripts in ~/workspace without a walkthrough. Use #!/bin/bash on the first line, ordinary executable files with LF endings, exit zero, and exact stdout with a final newline and no stderr. Inputs come from the environment and may be empty or contain spaces, percent signs, and wildcard characters. Do not prompt, change directories, modify files, or launch background work. Use the supplied child helper unchanged. Test both missing and explicitly empty DEPLOY_STAGE.",
+    "tasks": [
+      "Create executable stage.sh that prints DEPLOY_STAGE or preview only when DEPLOY_STAGE is unset and preserves an explicitly empty value",
+      "Create executable banner.sh that prints literal ${APP_NAME} on the first line and the value of APP_NAME followed by _release on the second",
+      "Create executable handoff.sh that exports RELEASE_LABEL from BUILD_LABEL and runs /opt/shell-practice/show-release.sh with only the child output"
+    ],
+    "noHints": true
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "lesson-2-variables-quoting-expansion",
+  "slug": "lesson-2-variables-quoting-expansion",
+  "title": "Variables, Quoting & Expansion",
+  "topic": "Shell Scripting",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 75,
+  "prerequisites": [
+    "lesson-1-bash-basics"
+  ],
+  "learningObjectives": [
+    "Assign, inspect, replace, unset, and protect Bash variables",
+    "Distinguish shell variables from exported environment variables",
+    "Use single quotes, double quotes, and escaping deliberately",
+    "Preserve spaces, empty values, and literal wildcard characters",
+    "Choose defaults using unset-versus-empty parameter expansion",
+    "Capture command output and explain the main expansion stages"
+  ],
+  "labTasks": [
+    "Create executable label.sh that reads SERVICE and prints its value followed by _ready as one line",
+    "Create executable quote.sh that prints literal $SERVICE on the first line and the value of SERVICE on the second",
+    "Create executable region.sh that prints REGION or local when REGION is unset or empty",
+    "Create executable release.sh that exports RELEASE_LABEL from RELEASE_INPUT and runs /opt/shell-practice/show-release.sh with only the child output",
+    "Create executable location.sh that captures the current directory using command substitution and prints it followed by /reports archive as one line"
+  ]
+}

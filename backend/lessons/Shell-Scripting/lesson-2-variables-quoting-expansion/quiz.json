@@ -1,0 +1,134 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Which assignment stores the text nightly backup?",
+      "options": [
+        "job = 'nightly backup'",
+        "$job='nightly backup'",
+        "job=nightly backup",
+        "job='nightly backup'"
+      ],
+      "answer": "job='nightly backup'",
+      "explanation": "An assignment has no spaces around the equals sign; quotes preserve the space in this value.",
+      "points": 10
+    },
+    {
+      "id": "q2",
+      "question": "Which form appends _done to the value of job as one argument?",
+      "options": [
+        "${job}_done",
+        "'$job_done'",
+        "\"${job}_done\"",
+        "$job_done"
+      ],
+      "answer": "\"${job}_done\"",
+      "explanation": "Braces delimit the variable name; double quotes protect its value from splitting and filename expansion.",
+      "points": 10
+    },
+    {
+      "id": "q3",
+      "question": "With name=worker, what does printf '%s\\n' '$name' print?",
+      "options": [
+        "The current directory",
+        "$name",
+        "worker",
+        "An empty line"
+      ],
+      "answer": "$name",
+      "explanation": "Single quotes preserve the dollar sign and variable name literally.",
+      "points": 10
+    },
+    {
+      "id": "q4",
+      "question": "Why can printf '<%s>\\n' $label print several lines for one label?",
+      "options": [
+        "Unquoted expansion can split into multiple arguments",
+        "printf always adds a line per character",
+        "Variables cannot store spaces",
+        "The shell automatically runs a loop"
+      ],
+      "answer": "Unquoted expansion can split into multiple arguments",
+      "explanation": "With default IFS, spaces can split the value; printf reuses its format for the resulting arguments.",
+      "points": 10
+    },
+    {
+      "id": "q5",
+      "question": "REGION is set to an empty string. Which expansion uses local?",
+      "options": [
+        "\"${REGION-local}\"",
+        "\"$REGION\"",
+        "'${REGION:-local}'",
+        "\"${REGION:-local}\""
+      ],
+      "answer": "\"${REGION:-local}\"",
+      "explanation": "The colon form tests both unset and empty. Without the colon, an explicitly empty value is retained.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "What is the difference between ${name:-guest} and ${name:=guest}?",
+      "options": [
+        "Both always overwrite name",
+        "The second starts a child shell",
+        "The second also assigns guest when name is unset or empty",
+        "The first assigns guest but the second does not"
+      ],
+      "answer": "The second also assigns guest when name is unset or empty",
+      "explanation": "The equals operator assigns a default; the hyphen operator only substitutes it.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "A newly created shell variable must reach an external child process. What should you do?",
+      "options": [
+        "Source the child to create a separate process",
+        "Export it before launching the child",
+        "Rename it in uppercase only",
+        "Make the script read-only"
+      ],
+      "answer": "Export it before launching the child",
+      "explanation": "Export marks a variable for the environment inherited by child processes. Uppercase spelling alone does not export it.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "What does command substitution $(command) remove from captured standard output?",
+      "options": [
+        "Trailing newline characters",
+        "All spaces",
+        "All embedded newlines",
+        "Every nonzero exit status"
+      ],
+      "answer": "Trailing newline characters",
+      "explanation": "Command substitution strips trailing newlines; embedded newlines remain. Output and exit status are separate.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "Which expression expands the home path while keeping a path with spaces together?",
+      "options": [
+        "\"~/project notes\"",
+        "'$HOME/project notes'",
+        "$HOME/project notes",
+        "\"$HOME/project notes\""
+      ],
+      "answer": "\"$HOME/project notes\"",
+      "explanation": "The home variable expands inside double quotes. A quoted tilde remains literal, and an unquoted space separates words.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "Why use printf '%s\\n' \"$message\" instead of printf \"$message\"?",
+      "options": [
+        "It evaluates commands inside message",
+        "It removes wildcard characters",
+        "The message stays data instead of becoming the format string",
+        "It exports message"
+      ],
+      "answer": "The message stays data instead of becoming the format string",
+      "explanation": "A fixed format prevents percent characters in message from becoming printf directives. Quoting alone does not fix a variable format string.",
+      "points": 10
+    }
+  ]
+}

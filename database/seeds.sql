@@ -95,3 +95,13 @@ INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id) VALUES
 ('a9999999-9999-4999-8999-999999999999', '99999999-9999-9999-9999-999999999999'),
 ('b1010101-1010-4010-8010-101010101010', 'a9999999-9999-4999-8999-999999999999')
 ON CONFLICT DO NOTHING;
+
+-- Shell Scripting sequence.
+INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes, description)
+VALUES ('c2020202-2020-4020-8020-202020202020', 'lesson-2-variables-quoting-expansion', 'Variables, Quoting & Expansion', 'Shell Scripting', 'Beginner', 75,
+        'Use Bash variables, quoting, exported environment values, defaults, and command substitution while preserving spaces and literal characters.')
+ON CONFLICT (slug) DO NOTHING;
+INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id)
+SELECT child.id, parent.id FROM lessons child JOIN lessons parent ON
+  child.slug = 'lesson-2-variables-quoting-expansion' AND parent.slug = 'lesson-1-bash-basics'
+ON CONFLICT DO NOTHING;

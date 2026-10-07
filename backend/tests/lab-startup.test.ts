@@ -32,6 +32,7 @@ it.each([
   ['lesson-9-boot-process-systemd', ['no-new-privileges:true']],
   ['lesson-10-logs-log-rotation', ['no-new-privileges:true']],
   ['lesson-1-bash-basics', ['no-new-privileges:true']],
+  ['lesson-2-variables-quoting-expansion', ['no-new-privileges:true']],
 ])('starts %s with its required sudo policy and restricted container', async (lessonSlug, securityOpt) => {
   await dockerService.createLabContainer({ sessionId: 'session-id', userId: 'learner', lessonSlug: lessonSlug as string });
   expect(docker.createContainer).toHaveBeenCalledWith(expect.objectContaining({

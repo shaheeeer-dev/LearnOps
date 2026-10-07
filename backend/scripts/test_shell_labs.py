@@ -77,7 +77,55 @@ def main():
 
 
 
+def variables():
+    slug = 'lesson-2-variables-quoting-expansion'
+    solutions = {
+        'label.sh': 'printf \'%s\\n\' "${SERVICE}_ready"\n',
+        'quote.sh': 'printf \'%s\\n\' \'$SERVICE\' "$SERVICE"\n',
+        'region.sh': 'printf \'%s\\n\' "${REGION:-local}"\n',
+        'release.sh': 'export RELEASE_LABEL="$RELEASE_INPUT"\n/opt/shell-practice/show-release.sh\n',
+        'location.sh': 'here=$(pwd)\nprintf \'%s\\n\' "$here/reports archive"\n',
+    }
+    with Lab(slug, course='Shell-Scripting') as lab:
+        for i, (name, body) in enumerate(solutions.items(), 1):
+            write(lab, name, '#!/bin/bash\n' + body)
+            lab.expect(list(range(1, i + 1)), 'independent task ' + str(i))
+        failures = [
+            ('label.sh', "printf '%s\\n' api_ready\n", 'hardcoded example rejected'),
+            ('quote.sh', 'printf \'%s\\n\' \'$SERVICE\' $SERVICE\n', 'unquoted input rejected'),
+            ('region.sh', 'printf \'%s\\n\' "${REGION-local}"\n', 'empty input must use default'),
+            ('release.sh', 'RELEASE_LABEL="$RELEASE_INPUT"\n/opt/shell-practice/show-release.sh\n', 'unexported value rejected'),
+            ('location.sh', 'printf \'%s\\n\' "/home/learner/workspace/reports archive"\n', 'working directory varies'),
+            ('label.sh', 'sleep 30\n', 'stuck script bounded'),
+            ('label.sh', solutions['label.sh'] + 'echo unexpected >&2\n', 'stderr rejected'),
+        ]
+        for name, body, label in failures:
+            write(lab, name, '#!/bin/bash\n' + body)
+            lab.expect([i for i, key in enumerate(solutions, 1) if key != name], label)
+            write(lab, name, '#!/bin/bash\n' + solutions[name])
+        lab.solve('chmod u-x label.sh')
+        lab.expect([2, 3, 4, 5], 'executable permission required')
+        lab.solve('chmod u+x label.sh')
+        write(lab, 'label.sh', '#!/bin/bash\n' + solutions['label.sh'] + 'id -u > /home/learner/workspace/validator-uid.txt\n')
+        lab.expect([1, 2, 3, 4, 5], 'submissions run as learner')
+        lab.solve('test "$(cat validator-uid.txt)" = "$(id -u)"; test "$(id -u)" != 0')
+        write(lab, 'label.sh', '#!/bin/bash\n' + solutions['label.sh'])
+        lab.expect([1, 2, 3, 4, 5], 'repeat validation stable')
+    with Lab(slug, challenge=True, course='Shell-Scripting') as lab:
+        write(lab, 'stage.sh', '#!/bin/bash\nprintf \'%s\\n\' "${DEPLOY_STAGE-preview}"\n')
+        lab.expect([1], 'challenge unset-only default')
+        write(lab, 'banner.sh', '#!/bin/bash\nprintf \'%s\\n\' \'${APP_NAME}\' "${APP_NAME}_release"\n')
+        lab.expect([1, 2], 'challenge literal and expanded values')
+        write(lab, 'handoff.sh', '#!/bin/bash\nexport RELEASE_LABEL="$BUILD_LABEL"\n/opt/shell-practice/show-release.sh\n')
+        lab.expect([1, 2, 3], 'challenge complete')
+        write(lab, 'stage.sh', '#!/bin/bash\nprintf \'%s\\n\' "${DEPLOY_STAGE:-preview}"\n')
+        lab.expect([2, 3], 'challenge preserves explicitly empty stage')
+        write(lab, 'handoff.sh', '#!/bin/bash\nRELEASE_LABEL="$BUILD_LABEL"\n/opt/shell-practice/show-release.sh\n')
+        lab.expect([2], 'challenge must export child setting')
+
+
 if __name__ == '__main__':
     with same_uid_activity():
         main()
+        variables()
     print('Shell Scripting lab checks passed with concurrent same-UID activity.')
