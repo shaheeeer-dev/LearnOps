@@ -1,11 +1,30 @@
 #!/usr/bin/env python3
 """Exercise Shell Scripting submissions inside disposable restricted containers."""
 import shlex
-from test_linux_labs import Lab, docker
+from contextlib import contextmanager
+from test_linux_labs import Lab, docker, IMAGE
 
 
 def write(lab, name, body, executable=True):
     lab.solve(f"rm -f {shlex.quote(name)}; printf %s {shlex.quote(body)} > {shlex.quote(name)}; chmod {'755' if executable else '644'} {shlex.quote(name)}")
+
+
+@contextmanager
+def same_uid_activity():
+    # RLIMIT_NPROC counts a real UID across sibling containers on the host.
+    # Recreate a busy CI runner without exhausting the target lab's cgroup.
+    container = docker(
+        'run', '-d', '--rm', '--network=none', '--cap-drop=ALL',
+        '--security-opt=no-new-privileges:true', '--pids-limit=80',
+        '--memory=128m', '--cpus=0.25', '--user=learner', IMAGE, 'bash', '-c',
+        'for n in {1..40}; do sleep 600 & done; : > /tmp/pressure-ready; wait',
+    ).stdout.strip()
+    try:
+        docker('exec', container, 'bash', '-c',
+               'until test -f /tmp/pressure-ready; do sleep 0.1; done')
+        yield
+    finally:
+        docker('rm', '-f', container)
 
 
 def main():
@@ -55,8 +74,10 @@ def main():
         lab.expect([1, 2], 'challenge requires its own exit status')
         lab.solve('chmod u-x ready.sh')
         lab.expect([2], 'challenge requires direct execution')
-    print('Shell Scripting lab checks passed.')
+
 
 
 if __name__ == '__main__':
-    main()
+    with same_uid_activity():
+        main()
+    print('Shell Scripting lab checks passed with concurrent same-UID activity.')

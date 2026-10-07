@@ -38,7 +38,9 @@ files = {name: read_file(name) for name in names}
 def limits():
     resource.setrlimit(resource.RLIMIT_CPU, (2, 2))
     resource.setrlimit(resource.RLIMIT_FSIZE, (65536, 65536))
-    resource.setrlimit(resource.RLIMIT_NPROC, (32, 32))
+    # Process counts are bounded by Docker PidsLimit (256) per container.
+    # RLIMIT_NPROC counts the UID across containers and can reject valid forks
+    # when another lab or the CI runner uses the same numeric learner UID.
 
 
 def run(command):

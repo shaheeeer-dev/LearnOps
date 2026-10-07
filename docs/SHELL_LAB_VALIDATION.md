@@ -29,3 +29,14 @@ executes scripts, so lesson exercises explicitly use small, noninteractive scrip
 CI runs this suite after building the lab image. Catalog migration tests also
 check that fresh and upgraded installations use the revised title while
 preserving the existing Shell Scripting lesson ID.
+
+## Concurrent learners and CI runners
+
+The suite keeps 40 processes alive in a separate restricted container using the
+same learner UID while testing Shell Scripting exercises. This reproduces the CI failure where
+builtin-only scripts passed but a valid script launching `id` failed.
+
+Do not add a per-UID `RLIMIT_NPROC` to the validator: Linux accounts for that limit
+across containers sharing the same host UID. Production and test labs instead use
+Docker's per-container `PidsLimit` of 256. CPU, output-size, and execution-time
+limits remain in each validator, and submitted code still runs as learner.

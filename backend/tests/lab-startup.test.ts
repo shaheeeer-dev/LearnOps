@@ -31,11 +31,12 @@ it.each([
   ['lesson-8-processes-terminal-sessions', ['no-new-privileges:true']],
   ['lesson-9-boot-process-systemd', ['no-new-privileges:true']],
   ['lesson-10-logs-log-rotation', ['no-new-privileges:true']],
+  ['lesson-1-bash-basics', ['no-new-privileges:true']],
 ])('starts %s with its required sudo policy and restricted container', async (lessonSlug, securityOpt) => {
   await dockerService.createLabContainer({ sessionId: 'session-id', userId: 'learner', lessonSlug: lessonSlug as string });
   expect(docker.createContainer).toHaveBeenCalledWith(expect.objectContaining({
     User: 'learner',
-    HostConfig: expect.objectContaining({ NetworkMode: 'none', CapDrop: ['ALL'], SecurityOpt: securityOpt, ExtraHosts: ['lab:127.0.0.1'] }),
+    HostConfig: expect.objectContaining({ NetworkMode: 'none', PidsLimit: 256, CapDrop: ['ALL'], SecurityOpt: securityOpt, ExtraHosts: ['lab:127.0.0.1'] }),
   }));
   const config = docker.createContainer.mock.calls[0][0];
   expect(config.HostConfig.CapAdd.includes('FSETID')).toBe(lessonSlug === 'lesson-5-advanced-permissions');
