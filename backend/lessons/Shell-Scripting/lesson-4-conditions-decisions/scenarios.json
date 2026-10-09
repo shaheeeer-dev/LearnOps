@@ -1,0 +1,73 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "Why test a command directly with if?",
+      "keyPoints": [
+        "Its status controls branching",
+        "Intervening commands overwrite $?",
+        "Output is not a success signal"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "How do [ and [[ differ?",
+      "keyPoints": [
+        "[ is a command requiring separated arguments",
+        "[[ is Bash-specific syntax",
+        "Patterns and regex require deliberate quoting"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "How would you validate threshold input?",
+      "keyPoints": [
+        "Define count and accepted representation",
+        "Reject malformed and out-of-range values",
+        "Check inclusive boundaries",
+        "Compare numerically"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "How does a broken link differ from a missing path?",
+      "keyPoints": [
+        "Test -L before target checks",
+        "-e follows the target",
+        "A broken link can pass -L and fail -e"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "When would you choose case?",
+      "keyPoints": [
+        "Use it for one value with several actions or patterns",
+        "Use if for combinations or command results",
+        "Include a fallback and meaningful status"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "A readable file check accepts a directory",
+    "description": "A script accepts anything readable as a configuration file and labels a broken symlink as missing.",
+    "setup": "Inspect the fixtures in /opt/condition-practice, including directory, regular, empty, unreadable, symlink, broken-link, and FIFO entries.",
+    "steps": [
+      "Predict -e, -L, -f, -d, -r, and -s for each fixture",
+      "Test as learner and inspect statuses immediately",
+      "Explain why -r alone is insufficient",
+      "Explain the effect of link-test ordering"
+    ],
+    "expectedFinding": "Readability, type, size, and link identity are separate properties. Most tests follow links; -L checks the link itself.",
+    "lesson": "Express the full input contract and test rejected cases."
+  },
+  "challengeLab": {
+    "title": "Independent Practice: Access and File Decisions",
+    "description": "Create scripts in ~/workspace using #!/bin/bash, executable ordinary files, and LF endings. Match values literally and case-sensitively unless suffix patterns are required. Print exact requested lines with a final newline on the designated stream and leave the other stream empty. Do not prompt or modify files. Use the fixtures in /opt/condition-practice and test empty values, spaces, symlinks, and permission failures.",
+    "tasks": [
+      "Create executable gate.sh that accepts exactly two arguments and prints allow with exit 0 only when the role is admin or operator and the state is enabled; other values give stderr deny and exit 1, while wrong count gives stderr invalid arguments and exit 2",
+      "Create executable inspect.sh that accepts one path and prints usable with exit 0 only for a readable nonempty regular file, following symlinks; otherwise stderr rejected and exit 1, while wrong count gives stderr invalid arguments and exit 2",
+      "Create executable route.sh that accepts one filename and prints log for a .log suffix, config for a .conf suffix, or other otherwise, with exit 0 and case-sensitive matching; wrong count gives stderr invalid arguments and exit 2"
+    ],
+    "noHints": true
+  }
+}

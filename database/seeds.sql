@@ -114,3 +114,12 @@ INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id)
 SELECT child.id, parent.id FROM lessons child JOIN lessons parent ON
   child.slug = 'lesson-3-input-output-arguments' AND parent.slug = 'lesson-2-variables-quoting-expansion'
 ON CONFLICT DO NOTHING;
+
+INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes, description)
+VALUES ('e4040404-4040-4040-8040-404040404040', 'lesson-4-conditions-decisions', 'Conditions & Decision Making', 'Shell Scripting', 'Beginner', 80,
+        'Make decisions with command status, string and numeric comparisons, file tests, logical operators, and case patterns.')
+ON CONFLICT (slug) DO NOTHING;
+INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id)
+SELECT child.id, parent.id FROM lessons child JOIN lessons parent ON
+  child.slug = 'lesson-4-conditions-decisions' AND parent.slug = 'lesson-3-input-output-arguments'
+ON CONFLICT DO NOTHING;

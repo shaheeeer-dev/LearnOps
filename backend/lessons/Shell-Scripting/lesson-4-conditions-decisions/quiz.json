@@ -1,0 +1,134 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "What makes a command condition true in Bash?",
+      "options": [
+        "Printing true",
+        "Any nonempty output",
+        "A nonzero status",
+        "Exit status zero"
+      ],
+      "answer": "Exit status zero",
+      "explanation": "Bash branches on exit status, not printed output.",
+      "points": 10
+    },
+    {
+      "id": "q2",
+      "question": "Which equality test treats expected as literal data?",
+      "options": [
+        "[[ \"$value\" =~ $expected ]]",
+        "[\"$value\" = \"$expected\"]",
+        "[[ \"$value\" == \"$expected\" ]]",
+        "[[ \"$value\" == $expected ]]"
+      ],
+      "answer": "[[ \"$value\" == \"$expected\" ]]",
+      "explanation": "Quoting the right-hand value prevents pattern interpretation.",
+      "points": 10
+    },
+    {
+      "id": "q3",
+      "question": "What does [[ -n \"   \" ]] report?",
+      "options": [
+        "True only as root",
+        "True because spaces form a nonempty string",
+        "False because spaces are removed",
+        "A syntax error"
+      ],
+      "answer": "True because spaces form a nonempty string",
+      "explanation": "Nonempty means at least one character, including whitespace.",
+      "points": 10
+    },
+    {
+      "id": "q4",
+      "question": "Which operator means numeric greater than or equal?",
+      "options": [
+        "-ge",
+        "-gt",
+        "==",
+        ">"
+      ],
+      "answer": "-ge",
+      "explanation": "-ge includes equality; string ordering is not numeric comparison.",
+      "points": 10
+    },
+    {
+      "id": "q5",
+      "question": "Why validate numeric input before comparing it?",
+      "options": [
+        "All variables are decimal integers",
+        "Validation exports a variable",
+        "It makes quoting unnecessary",
+        "Arithmetic may interpret expressions and leading-zero values"
+      ],
+      "answer": "Arithmetic may interpret expressions and leading-zero values",
+      "explanation": "Define a bounded decimal contract to avoid expression and base surprises.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "Which test recognizes a broken symbolic link?",
+      "options": [
+        "-f",
+        "-s",
+        "-L",
+        "-e"
+      ],
+      "answer": "-L",
+      "explanation": "-L checks the link itself while most tests follow its target.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "Why combine -f and -r?",
+      "options": [
+        "Neither follows links",
+        "A readable path may be a directory",
+        "-r checks a .txt suffix",
+        "-f proves readability"
+      ],
+      "answer": "A readable path may be a directory",
+      "explanation": "Type and readability are separate properties.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "When can third run in first && second || third?",
+      "options": [
+        "If first fails or second runs and fails",
+        "Only if first fails",
+        "Only if both succeed",
+        "Never if first succeeds"
+      ],
+      "answer": "If first fails or second runs and fails",
+      "explanation": "A failure in the middle also triggers the fallback.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "What matching does case use?",
+      "options": [
+        "Integer comparisons only",
+        "Regular expressions by default",
+        "SQL patterns",
+        "Shell patterns"
+      ],
+      "answer": "Shell patterns",
+      "explanation": "case uses shell patterns and matches case-sensitively by default.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "In the then branch of if ! command, what does $? reflect?",
+      "options": [
+        "The script PID",
+        "The argument count",
+        "The negated condition",
+        "Always the original failure code"
+      ],
+      "answer": "The negated condition",
+      "explanation": "Negation changes status; preserve the original deliberately if needed.",
+      "points": 10
+    }
+  ]
+}

@@ -191,3 +191,23 @@ it('keeps Shell lesson 3 notes public before its prerequisite is completed', asy
   expect(res.body.lesson.quiz).toBeUndefined();
   expect(res.body.lesson.labTasks).toBeUndefined();
 });
+
+
+it('serves Shell lesson 4 independent decision exercises', async () => {
+  (query as jest.Mock).mockResolvedValue([]);
+  const res = await request(app).get('/api/lessons/lesson-4-conditions-decisions').set('Authorization', authorization);
+  expect(res.status).toBe(200);
+  expect(res.body.lesson.content).toContain('## Independent Practice');
+  expect(res.body.lesson.labTasks).toHaveLength(5);
+  expect(res.body.lesson.quiz.questions).toHaveLength(10);
+  expect(res.body.lesson.scenarios.challengeLab.tasks).toHaveLength(3);
+  expect(res.body.lesson.scenarios.challengeLab.noHints).toBe(true);
+});
+
+it('keeps Shell lesson 4 notes public before its prerequisite is completed', async () => {
+  const res = await request(app).get('/api/lessons/lesson-4-conditions-decisions');
+  expect(res.status).toBe(200);
+  expect(res.body.lesson.content).toContain('## Decisions Begin with Exit Status');
+  expect(res.body.lesson.quiz).toBeUndefined();
+  expect(res.body.lesson.labTasks).toBeUndefined();
+});

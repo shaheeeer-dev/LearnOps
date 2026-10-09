@@ -71,3 +71,16 @@ The same protected-snapshot execution, learner identity, timeout, and container
 process limit apply. The suite runs with concurrent same-UID activity, including
 calls to external helpers. Catalog tests check the Lesson 2 prerequisite in both
 fresh and upgraded installations. Exercises provide requirements, not solutions.
+
+## Lesson 4 decision contracts
+
+Conditions & Decision Making provides five independent exercises and a three-task
+challenge. Cases cover argument counts, empty versus whitespace-only strings,
+literal actions, canonical bounded decimal input, inclusive threshold boundaries,
+command failures, role/state conjunctions, case-sensitive suffixes, and file type,
+size, and readability. Fixtures include valid and broken symlinks, an empty file,
+an unreadable file, a directory, and a FIFO. Checks run as learner, preserving
+permission semantics. Validators check behavior rather than prescribing one exact
+syntax. Both lab modes retain the isolated execution and same-UID regression
+coverage. Catalog checks verify the Lesson 3 prerequisite on fresh and upgraded
+databases. No guided solutions are included in the learner content.

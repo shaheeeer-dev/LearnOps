@@ -182,9 +182,66 @@ def input_output():
         lab.expect([1, 2, 3], 'repeat I/O challenge stable')
 
 
+
+def conditions():
+    slug = 'lesson-4-conditions-decisions'
+    invalid = 'printf "%s\\n" "invalid arguments" >&2; exit 2'
+    count = 'if [[ $# -ne 1 ]]; then ' + invalid + '; fi\n'
+    solutions = {
+        'name.sh': 'if [[ $# -eq 1 && -n "$1" ]]; then echo accepted; else echo "invalid name" >&2; exit 2; fi\n',
+        'path.sh': count + 'if [[ -L "$1" ]]; then echo link; elif [[ -d "$1" ]]; then echo directory; elif [[ -f "$1" ]]; then echo file; elif [[ ! -e "$1" ]]; then echo missing; else echo other; fi\n',
+        'action.sh': 'if [[ $# -ne 1 ]]; then echo "invalid action" >&2; exit 2; fi\ncase "$1" in start) echo starting;; stop) echo stopping;; status) echo checking;; *) echo "invalid action" >&2; exit 2;; esac\n',
+        'level.sh': 'if [[ $# -ne 1 || ! "$1" =~ ^(0|[1-9][0-9]?|100)$ ]]; then echo "invalid level" >&2; exit 2; fi\nif [[ "$1" -lt 70 ]]; then echo low; elif [[ "$1" -lt 90 ]]; then echo warning; else echo high; fi\n',
+        'health.sh': count + 'if /opt/condition-practice/probe.sh "$1"; then echo ready; else echo unavailable >&2; exit 1; fi\n',
+    }
+    with Lab(slug, course='Shell-Scripting') as lab:
+        for i, (name, body) in enumerate(solutions.items(), 1):
+            write(lab, name, '#!/bin/bash\n'+body)
+            lab.expect(list(range(1, i+1)), 'independent decision task '+str(i))
+        failures = [
+            ('name.sh', 'echo accepted\n', 'missing and empty names rejected'),
+            ('path.sh', solutions['path.sh'].replace('-L "$1"','-e "$1"'), 'link identity differs from existence'),
+            ('action.sh', solutions['action.sh'].replace('start)', 'start*)'), 'actions match literally'),
+            ('level.sh', solutions['level.sh'].replace('-lt 70','-le 70'), 'threshold 70 belongs to warning'),
+            ('level.sh', solutions['level.sh'].replace('-lt 90','-le 90'), 'threshold 90 belongs to high'),
+            ('level.sh', solutions['level.sh'].replace('^(0|[1-9][0-9]?|100)$','^[0-9]+$'), 'noncanonical and out of range levels rejected'),
+            ('health.sh', count + 'echo ready\n', 'probe failure must affect result'),
+            ('health.sh', solutions['health.sh'].replace('exit 1','exit 0'), 'unavailable returns failure'),
+            ('name.sh','sleep 30\n','decision timeout bounded'),
+        ]
+        for name, body, label in failures:
+            write(lab,name,'#!/bin/bash\n'+body)
+            lab.expect([i for i,key in enumerate(solutions,1) if key!=name], label)
+            write(lab,name,'#!/bin/bash\n'+solutions[name])
+        lab.solve('chmod u-x action.sh')
+        lab.expect([1,2,4,5], 'decision script execute permission required')
+        lab.solve('chmod u+x action.sh')
+        lab.expect([1,2,3,4,5], 'repeat decisions stable')
+    with Lab(slug,challenge=True,course='Shell-Scripting') as lab:
+        gate='if [[ $# -ne 2 ]]; then '+invalid+'; fi\nif [[ ( "$1" == admin || "$1" == operator ) && "$2" == enabled ]]; then echo allow; else echo deny >&2; exit 1; fi\n'
+        inspect=count+'if [[ -f "$1" && -r "$1" && -s "$1" ]]; then echo usable; else echo rejected >&2; exit 1; fi\n'
+        route=count+'case "$1" in *.log) echo log;; *.conf) echo config;; *) echo other;; esac\n'
+        for i,(name,body) in enumerate([('gate.sh',gate),('inspect.sh',inspect),('route.sh',route)],1):
+            write(lab,name,'#!/bin/bash\n'+body)
+            lab.expect(list(range(1,i+1)), 'decision challenge task '+str(i))
+        write(lab,'gate.sh','#!/bin/bash\n'+gate.replace('&& "$2" == enabled','|| "$2" == enabled'))
+        lab.expect([2,3], 'access requires role and enabled state')
+        write(lab,'gate.sh','#!/bin/bash\n'+gate)
+        write(lab,'inspect.sh','#!/bin/bash\n'+inspect.replace(' && -r "$1"',''))
+        lab.expect([1,3], 'unreadable regular file rejected as learner')
+        write(lab,'inspect.sh','#!/bin/bash\n'+inspect.replace(' && -s "$1"',''))
+        lab.expect([1,3], 'empty readable file rejected')
+        write(lab,'inspect.sh','#!/bin/bash\n'+inspect)
+        write(lab,'route.sh','#!/bin/bash\n'+route.replace('*.log)', '*.log*)'))
+        lab.expect([1,2], 'suffix must end the filename')
+        write(lab,'route.sh','#!/bin/bash\n'+route)
+        lab.expect([1,2,3], 'repeat decision challenge stable')
+
+
 if __name__ == '__main__':
     with same_uid_activity():
         main()
         variables()
         input_output()
+        conditions()
     print('Shell Scripting lab checks passed with concurrent same-UID activity.')

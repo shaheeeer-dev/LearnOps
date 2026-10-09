@@ -1,0 +1,26 @@
+{
+  "id": "lesson-4-conditions-decisions",
+  "slug": "lesson-4-conditions-decisions",
+  "title": "Conditions & Decision Making",
+  "topic": "Shell Scripting",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 80,
+  "prerequisites": [
+    "lesson-3-input-output-arguments"
+  ],
+  "learningObjectives": [
+    "Branch on command status using if, elif, and else",
+    "Distinguish test, bracket commands, and Bash conditional expressions",
+    "Compare strings and validated integers",
+    "Classify files and check access including symbolic links",
+    "Combine conditions with short-circuit logic and negation",
+    "Select actions with case and reject invalid inputs"
+  ],
+  "labTasks": [
+    "Create executable name.sh that accepts exactly one nonempty argument with stdout accepted and exit 0, otherwise stderr invalid name and exit 2",
+    "Create executable path.sh that classifies one path as link, directory, file, missing, or other in that priority with exit 0; wrong argument count gives stderr invalid arguments and exit 2",
+    "Create executable action.sh that maps exactly one start, stop, or status argument to starting, stopping, or checking with exit 0; otherwise stderr invalid action and exit 2",
+    "Create executable level.sh that accepts exactly one canonical decimal integer from 0 to 100 and prints low below 70, warning from 70 through 89, or high from 90 through 100; invalid input gives stderr invalid level and exit 2",
+    "Create executable health.sh that calls /opt/condition-practice/probe.sh with its one argument and reports stdout ready with exit 0 for success or stderr unavailable with exit 1 for any failure; wrong argument count gives stderr invalid arguments and exit 2"
+  ]
+}
