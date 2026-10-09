@@ -171,3 +171,23 @@ it('keeps Shell lesson 2 notes public while its prerequisite is incomplete', asy
   expect(res.body.lesson.quiz).toBeUndefined();
   expect(res.body.lesson.labTasks).toBeUndefined();
 });
+
+
+it('serves Shell lesson 3 with independent exercises and challenge', async () => {
+  (query as jest.Mock).mockResolvedValue([]);
+  const res = await request(app).get('/api/lessons/lesson-3-input-output-arguments').set('Authorization', authorization);
+  expect(res.status).toBe(200);
+  expect(res.body.lesson.content).toContain('## Independent Practice');
+  expect(res.body.lesson.labTasks).toHaveLength(5);
+  expect(res.body.lesson.quiz.questions).toHaveLength(10);
+  expect(res.body.lesson.scenarios.challengeLab.tasks).toHaveLength(3);
+  expect(res.body.lesson.scenarios.challengeLab.noHints).toBe(true);
+});
+
+it('keeps Shell lesson 3 notes public before its prerequisite is completed', async () => {
+  const res = await request(app).get('/api/lessons/lesson-3-input-output-arguments');
+  expect(res.status).toBe(200);
+  expect(res.body.lesson.content).toContain('## Positional Arguments');
+  expect(res.body.lesson.quiz).toBeUndefined();
+  expect(res.body.lesson.labTasks).toBeUndefined();
+});

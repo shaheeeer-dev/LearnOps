@@ -56,3 +56,18 @@ Do not add a per-UID `RLIMIT_NPROC` to the validator: Linux accounts for that li
 across containers sharing the same host UID. Production and test labs instead use
 Docker's per-container `PidsLimit` of 256. CPU, output-size, and execution-time
 limits remain in each validator, and submitted code still runs as learner.
+
+## Lesson 3 input and output contract
+
+Input, Output & Script Arguments adds five independent tasks and three challenge
+tasks. Validators supply positional arguments and bounded stdin through a
+file-backed descriptor, then compare stdout, stderr, and exit status separately.
+Cases cover zero arguments versus empty arguments, spaces and wildcard literals,
+forwarding, shift, whitespace and backslashes in read input, blank lines versus
+EOF, incomplete records, filenames with spaces, empty files, and missing final
+newlines. Incomplete two-line records must not emit partial results.
+
+The same protected-snapshot execution, learner identity, timeout, and container
+process limit apply. The suite runs with concurrent same-UID activity, including
+calls to external helpers. Catalog tests check the Lesson 2 prerequisite in both
+fresh and upgraded installations. Exercises provide requirements, not solutions.

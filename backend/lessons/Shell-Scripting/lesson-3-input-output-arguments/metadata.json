@@ -1,0 +1,26 @@
+{
+  "id": "lesson-3-input-output-arguments",
+  "slug": "lesson-3-input-output-arguments",
+  "title": "Input, Output & Script Arguments",
+  "topic": "Shell Scripting",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 75,
+  "prerequisites": [
+    "lesson-2-variables-quoting-expansion"
+  ],
+  "learningObjectives": [
+    "Receive positional arguments and preserve empty and space-containing values",
+    "Distinguish argument count, invocation name, individual positions, and quoted argument lists",
+    "Forward arguments unchanged and consume a leading argument with shift",
+    "Read complete lines while preserving whitespace and backslashes",
+    "Separate standard input, standard output, standard error, and exit status",
+    "Use basic redirection to read files and capture results"
+  ],
+  "labTasks": [
+    "Create executable arguments.sh that prints argument count, first argument, and second argument on separate lines, using missing only for absent positions",
+    "Create executable forward.sh that forwards all arguments unchanged to /opt/io-practice/show-args.sh and prints only its output",
+    "Create executable line.sh that reads one complete line preserving whitespace and backslashes and prints it, or exits 1 with no output for EOF or an unterminated line",
+    "Create executable streams.sh that prints its one argument to stdout and delivery complete to stderr, each with a newline, and exits zero",
+    "Create executable file.sh that copies the readable file given as its first argument exactly to stdout"
+  ]
+}

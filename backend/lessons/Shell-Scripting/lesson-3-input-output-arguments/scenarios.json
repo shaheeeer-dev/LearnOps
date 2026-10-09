@@ -1,0 +1,76 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "Why does a wrapper need quoted $@?",
+      "keyPoints": [
+        "It preserves each argument boundary",
+        "Unquoted expansions can split and glob again",
+        "Quoted $* joins arguments into a single value",
+        "Zero arguments differ from one empty argument"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "How do you distinguish missing arguments from empty ones?",
+      "keyPoints": [
+        "Inspect $# for the number supplied",
+        "Use unset-only defaults when empty is meaningful",
+        "Quote values at both caller and receiver"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "How would you design a script for use in automation?",
+      "keyPoints": [
+        "Define arguments and stdin explicitly",
+        "Reserve stdout for results and stderr for diagnostics",
+        "Return meaningful exit statuses",
+        "Avoid unrequested interactive prompts"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "Why can read lose whitespace or backslashes?",
+      "keyPoints": [
+        "Default IFS can trim or split input",
+        "Without -r backslashes have special meaning",
+        "IFS= read -r preserves a textual line except its delimiter",
+        "EOF and empty lines require different treatment"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "What does shift do in a wrapper?",
+      "keyPoints": [
+        "Consumes a leading positional argument",
+        "Changes the remaining positions and count",
+        "Does not change $0",
+        "Must not discard arguments beyond those present"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "A wrapper changes its caller\u2019s arguments",
+    "description": "A wrapper works for simple names but breaks for a label containing spaces, an empty argument, or a literal wildcard.",
+    "setup": "Inspect /opt/io-practice/broken-forward.sh and the supplied show-args.sh helper. The wrapper deliberately forwards unquoted arguments. Matching .log fixtures exist in /opt/io-practice.",
+    "steps": [
+      "Predict the argument count for a name with spaces, an empty string, and a quoted *.log pattern",
+      "Compare direct calls to the helper with calls through the broken wrapper from /opt/io-practice",
+      "Identify which boundaries disappeared and where filename expansion occurred",
+      "Explain the correction and test your own independent forward.sh against zero and empty arguments"
+    ],
+    "expectedFinding": "Unquoted $@ allows another round of splitting and filename expansion. Quoted $@ forwards the original argument list.",
+    "lesson": "An argument-forwarding wrapper must preserve its caller\u2019s interface, including empty values."
+  },
+  "challengeLab": {
+    "title": "Independent Practice: Dispatch and Record Input",
+    "description": "Create three scripts in ~/workspace using #!/bin/bash, executable ordinary files, and LF endings. Preserve argument boundaries and all input whitespace and backslashes. Output exactly the requested bytes, adding newlines only where specified. Exit zero on success; record.sh must exit 1 with both streams empty on incomplete input. Do not prompt, modify files, change directories, or launch background work. The helper and readable input fixtures are in /opt/io-practice.",
+    "tasks": [
+      "Create executable dispatch.sh that writes its first argument to stderr and forwards the remaining arguments unchanged to /opt/io-practice/show-args.sh on stdout; at least one argument is supplied",
+      "Create executable record.sh that reads two complete lines preserving whitespace and backslashes and prints them only after both reads succeed; incomplete input must produce no output and exit 1",
+      "Create executable report.sh that copies the readable file given as its first argument exactly to stdout and writes report complete with a newline to stderr"
+    ],
+    "noHints": true
+  }
+}

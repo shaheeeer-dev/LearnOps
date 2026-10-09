@@ -124,8 +124,67 @@ def variables():
         lab.expect([2], 'challenge must export child setting')
 
 
+
+def input_output():
+    slug = 'lesson-3-input-output-arguments'
+    solutions = {
+        'arguments.sh': 'printf \'%s\\n\' "$#" "${1-missing}" "${2-missing}"\n',
+        'forward.sh': '/opt/io-practice/show-args.sh "$@"\n',
+        'line.sh': 'IFS= read -r value || exit 1\nprintf \'%s\\n\' "$value"\n',
+        'streams.sh': 'printf \'%s\\n\' "$1"\nprintf \'%s\\n\' \'delivery complete\' >&2\n',
+        'file.sh': 'cat < "$1"\n',
+    }
+    with Lab(slug, course='Shell-Scripting') as lab:
+        for i, (name, body) in enumerate(solutions.items(), 1):
+            write(lab, name, '#!/bin/bash\n' + body)
+            lab.expect(list(range(1, i + 1)), 'independent I/O task ' + str(i))
+        failures = [
+            ('arguments.sh', 'printf \'%s\\n\' "$#" "${1:-missing}" "${2:-missing}"\n', 'empty arguments differ from missing'),
+            ('forward.sh', '/opt/io-practice/show-args.sh $@\n', 'unquoted forwarding rejected'),
+            ('forward.sh', '/opt/io-practice/show-args.sh "$*"\n', 'joined arguments rejected'),
+            ('line.sh', 'read value || exit 1\nprintf \'%s\\n\' "$value"\n', 'line whitespace and backslashes preserved'),
+            ('line.sh', 'IFS= read -r value\nprintf \'%s\\n\' "$value"\n', 'EOF and unterminated input rejected'),
+            ('streams.sh', 'printf \'%s\\n\' "$1" \'delivery complete\'\n', 'stdout and stderr stay separate'),
+            ('file.sh', 'printf \'%s\\n\' "$(cat < "$1")"\n', 'file bytes and final newline preserved'),
+            ('line.sh', 'sleep 30\n', 'stdin reader timeout bounded'),
+        ]
+        for name, body, label in failures:
+            write(lab, name, '#!/bin/bash\n' + body)
+            lab.expect([i for i, key in enumerate(solutions, 1) if key != name], label)
+            write(lab, name, '#!/bin/bash\n' + solutions[name])
+        lab.solve('chmod u-x forward.sh')
+        lab.expect([1, 3, 4, 5], 'I/O scripts require execute permission')
+        lab.solve('chmod u+x forward.sh')
+        write(lab, 'forward.sh', '#!/bin/bash\n' + solutions['forward.sh'] + 'id -u > /home/learner/workspace/io-validator-uid.txt\n')
+        lab.expect([1, 2, 3, 4, 5], 'I/O scripts run as learner')
+        lab.solve('test "$(cat io-validator-uid.txt)" = "$(id -u)"; test "$(id -u)" != 0')
+        write(lab, 'forward.sh', '#!/bin/bash\n' + solutions['forward.sh'])
+        lab.expect([1, 2, 3, 4, 5], 'repeat I/O validation stable')
+    with Lab(slug, challenge=True, course='Shell-Scripting') as lab:
+        dispatch = 'printf \'%s\\n\' "$1" >&2\nshift\n/opt/io-practice/show-args.sh "$@"\n'
+        record = 'IFS= read -r first || exit 1\nIFS= read -r second || exit 1\nprintf \'%s\\n\' "$first" "$second"\n'
+        report = 'cat < "$1"\nprintf \'%s\\n\' \'report complete\' >&2\n'
+        write(lab, 'dispatch.sh', '#!/bin/bash\n' + dispatch)
+        lab.expect([1], 'challenge forwards remaining arguments')
+        write(lab, 'record.sh', '#!/bin/bash\n' + record)
+        lab.expect([1, 2], 'challenge accepts two complete lines only')
+        write(lab, 'report.sh', '#!/bin/bash\n' + report)
+        lab.expect([1, 2, 3], 'I/O challenge complete')
+        write(lab, 'dispatch.sh', '#!/bin/bash\n' + dispatch.replace('shift\n', ''))
+        lab.expect([2, 3], 'challenge must consume its leading label')
+        write(lab, 'dispatch.sh', '#!/bin/bash\n' + dispatch)
+        write(lab, 'record.sh', '#!/bin/bash\nIFS= read -r first || exit 1\nprintf \'%s\\n\' "$first"\nIFS= read -r second || exit 1\nprintf \'%s\\n\' "$second"\n')
+        lab.expect([1, 3], 'incomplete record must not leak partial stdout')
+        write(lab, 'record.sh', '#!/bin/bash\n' + record)
+        write(lab, 'report.sh', '#!/bin/bash\n' + report.replace(' >&2',''))
+        lab.expect([1, 2], 'challenge diagnostic must use stderr')
+        write(lab, 'report.sh', '#!/bin/bash\n' + report)
+        lab.expect([1, 2, 3], 'repeat I/O challenge stable')
+
+
 if __name__ == '__main__':
     with same_uid_activity():
         main()
         variables()
+        input_output()
     print('Shell Scripting lab checks passed with concurrent same-UID activity.')

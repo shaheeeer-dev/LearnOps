@@ -1,0 +1,134 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "How many arguments does ./job.sh \"nightly backup\" '' receive?",
+      "options": [
+        "One",
+        "Three",
+        "Zero",
+        "Two"
+      ],
+      "answer": "Two",
+      "explanation": "The quoted name is one argument and the explicit empty string is another.",
+      "points": 10
+    },
+    {
+      "id": "q2",
+      "question": "What does $# count?",
+      "options": [
+        "Only nonempty arguments",
+        "Open file descriptors",
+        "Positional arguments excluding $0",
+        "Characters in $1"
+      ],
+      "answer": "Positional arguments excluding $0",
+      "explanation": "Empty arguments still count; the invocation name does not.",
+      "points": 10
+    },
+    {
+      "id": "q3",
+      "question": "Which form accesses the tenth positional argument?",
+      "options": [
+        "$(10)",
+        "${10}",
+        "$10",
+        "$1[0]"
+      ],
+      "answer": "${10}",
+      "explanation": "Braces delimit the multi-digit parameter. $10 expands $1 followed by 0.",
+      "points": 10
+    },
+    {
+      "id": "q4",
+      "question": "Which form forwards each argument with its original boundaries?",
+      "options": [
+        "\"$@\"",
+        "\"$*\"",
+        "$@",
+        "$*"
+      ],
+      "answer": "\"$@\"",
+      "explanation": "Quoted $@ preserves distinct arguments, including empty ones and values containing spaces.",
+      "points": 10
+    },
+    {
+      "id": "q5",
+      "question": "What does shift change?",
+      "options": [
+        "It changes $0 to $1",
+        "It exports all arguments",
+        "It reads a line from stdin",
+        "It removes leading positional arguments and updates $#"
+      ],
+      "answer": "It removes leading positional arguments and updates $#",
+      "explanation": "By default shift removes the first positional argument; $0 stays unchanged.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "Which command reads one line without trimming edge spaces or interpreting backslashes?",
+      "options": [
+        "read -s value",
+        "printf value",
+        "IFS= read -r value",
+        "read value"
+      ],
+      "answer": "IFS= read -r value",
+      "explanation": "Empty IFS avoids field splitting and trimming; -r disables backslash escaping.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "How does read distinguish an empty line from immediate EOF?",
+      "options": [
+        "An empty line sets exit status 2",
+        "An empty newline-terminated line succeeds; immediate EOF returns nonzero",
+        "Both always succeed",
+        "Both always fail"
+      ],
+      "answer": "An empty newline-terminated line succeeds; immediate EOF returns nonzero",
+      "explanation": "A blank submitted line is valid input, while EOF means no complete line was read.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "Where should a progress message go when stdout contains a machine-readable result?",
+      "options": [
+        "stderr",
+        "stdout before the result",
+        "The first argument",
+        "The exit status"
+      ],
+      "answer": "stderr",
+      "explanation": "Separate diagnostics from the data stream so consumers receive only the result.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "What does ./reader.sh < notes.txt do?",
+      "options": [
+        "Sets $1 to notes.txt",
+        "Appends stdout to notes.txt",
+        "Sources notes.txt as Bash code",
+        "Connects the file to stdin without adding a positional argument"
+      ],
+      "answer": "Connects the file to stdin without adding a positional argument",
+      "explanation": "Input redirection connects descriptor 0 to the file. It is not an argument assignment.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "What happens with > output.txt before the command executes?",
+      "options": [
+        "The file is changed only if the command succeeds",
+        "Nothing until the command prints a newline",
+        "The file is created or truncated if redirection succeeds",
+        "The file is always appended to"
+      ],
+      "answer": "The file is created or truncated if redirection succeeds",
+      "explanation": "Redirection happens before execution, so even a failing command can leave an empty destination.",
+      "points": 10
+    }
+  ]
+}

@@ -137,6 +137,15 @@ async function migrateSchema(): Promise<void> {
       child.slug = 'lesson-2-variables-quoting-expansion' AND parent.slug = 'lesson-1-bash-basics'
     ON CONFLICT DO NOTHING;
 
+    INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes, description)
+    VALUES ('d3030303-3030-4030-8030-303030303030', 'lesson-3-input-output-arguments', 'Input, Output & Script Arguments', 'Shell Scripting', 'Beginner', 75,
+            'Receive and forward script arguments, read lines safely, separate output and diagnostics, and use basic file redirection.')
+    ON CONFLICT (slug) DO NOTHING;
+    INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id)
+    SELECT child.id, parent.id FROM lessons child JOIN lessons parent ON
+      child.slug = 'lesson-3-input-output-arguments' AND parent.slug = 'lesson-2-variables-quoting-expansion'
+    ON CONFLICT DO NOTHING;
+
     CREATE OR REPLACE FUNCTION update_updated_at()
     RETURNS TRIGGER AS $$
     BEGIN
