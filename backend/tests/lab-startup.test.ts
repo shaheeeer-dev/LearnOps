@@ -35,6 +35,7 @@ it.each([
   ['lesson-2-variables-quoting-expansion', ['no-new-privileges:true']],
   ['lesson-3-input-output-arguments', ['no-new-privileges:true']],
   ['lesson-4-conditions-decisions', ['no-new-privileges:true']],
+  ['lesson-5-arithmetic-loops', ['no-new-privileges:true']],
 ])('starts %s with its required sudo policy and restricted container', async (lessonSlug, securityOpt) => {
   await dockerService.createLabContainer({ sessionId: 'session-id', userId: 'learner', lessonSlug: lessonSlug as string });
   expect(docker.createContainer).toHaveBeenCalledWith(expect.objectContaining({

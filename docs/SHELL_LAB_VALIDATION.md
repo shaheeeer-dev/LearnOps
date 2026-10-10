@@ -84,3 +84,16 @@ permission semantics. Validators check behavior rather than prescribing one exac
 syntax. Both lab modes retain the isolated execution and same-UID regression
 coverage. Catalog checks verify the Lesson 3 prerequisite on fresh and upgraded
 databases. No guided solutions are included in the learner content.
+
+## Lesson 5 arithmetic and loop contracts
+
+Arithmetic & Loops has six independent tasks and three challenge tasks. Checks
+cover bounded canonical integers, zero divisors, integer quotient and remainder,
+zero-result success, argument boundaries, inclusive ranges, blank records and
+unterminated final fragments, retained counters, finite retries, sentinel handling,
+and row-major nested iteration. The probe is local and requires no network or
+sleep. Invalid numeric input must not emit partial stdout. The tests exercise
+incorrect solutions as well as full and partial completion, infinite-loop limits,
+learner identity, and repeated validation under concurrent same-UID activity.
+Validators compare behavior rather than prescribing one exact implementation.
+Catalog checks cover the Lesson 4 prerequisite for fresh and upgraded databases.

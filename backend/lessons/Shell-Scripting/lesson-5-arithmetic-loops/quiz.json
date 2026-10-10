@@ -1,0 +1,134 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "What is the result of Bash arithmetic 17 / 4?",
+      "options": [
+        "4.25",
+        "5",
+        "An error",
+        "4"
+      ],
+      "answer": "4",
+      "explanation": "Bash integer division truncates the fractional part.",
+      "points": 10
+    },
+    {
+      "id": "q2",
+      "question": "Which operator gives the remainder of integer division?",
+      "options": [
+        "**",
+        "//",
+        "%",
+        "/"
+      ],
+      "answer": "%",
+      "explanation": "The remainder of 17 divided by 4 is 1.",
+      "points": 10
+    },
+    {
+      "id": "q3",
+      "question": "With count=0, what happens after ((count++))?",
+      "options": [
+        "count becomes 2",
+        "count becomes 1 and the command returns status 1",
+        "count stays 0 and the command returns status 0",
+        "count becomes 1 and the command prints 1"
+      ],
+      "answer": "count becomes 1 and the command returns status 1",
+      "explanation": "Postfix increment evaluates to the old value, zero, so its command status is 1 despite updating the variable.",
+      "points": 10
+    },
+    {
+      "id": "q4",
+      "question": "Which loop preserves each positional argument as one item?",
+      "options": [
+        "for item in \"$@\"; do ...; done",
+        "for item in $@; do ...; done",
+        "for item in \"$*\"; do ...; done",
+        "for item in $(echo \"$@\"); do ...; done"
+      ],
+      "answer": "for item in \"$@\"; do ...; done",
+      "explanation": "Quoted $@ preserves spaces and empty arguments.",
+      "points": 10
+    },
+    {
+      "id": "q5",
+      "question": "Why is {1..$limit} unsuitable as a runtime numeric range?",
+      "options": [
+        "Bash prohibits variables in all loops",
+        "It always loops forever",
+        "It always starts at zero",
+        "Brace expansion happens before variable expansion"
+      ],
+      "answer": "Brace expansion happens before variable expansion",
+      "explanation": "Use an arithmetic for loop for a bound determined at runtime.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "How does until differ from while?",
+      "options": [
+        "while cannot test a command",
+        "until automatically limits attempts",
+        "until repeats while its condition fails; while repeats while it succeeds",
+        "until always runs once"
+      ],
+      "answer": "until repeats while its condition fails; while repeats while it succeeds",
+      "explanation": "Both test before the body; neither supplies an automatic retry bound.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "Why add || [[ -n \"$line\" ]] to a read loop condition?",
+      "options": [
+        "To ignore read errors automatically",
+        "To process a nonempty final fragment without a newline",
+        "To remove all blank lines",
+        "To split the input into words"
+      ],
+      "answer": "To process a nonempty final fragment without a newline",
+      "explanation": "read can capture a final fragment while returning nonzero at EOF; a contract may choose to process it.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "Why can a counter remain unchanged after producer | while ...?",
+      "options": [
+        "The loop usually runs in a pipeline subshell",
+        "Bash counters cannot be updated in loops",
+        "The pipe deletes all variables",
+        "Arithmetic is disabled in pipelines"
+      ],
+      "answer": "The loop usually runs in a pipeline subshell",
+      "explanation": "Changes in the pipeline subshell normally do not update the parent shell.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "What does continue do in a while loop?",
+      "options": [
+        "Exits all loops",
+        "Always increments the counter",
+        "Returns from the script",
+        "Skips the remaining body, including any later counter update"
+      ],
+      "answer": "Skips the remaining body, including any later counter update",
+      "explanation": "Place progress updates carefully so a skipped item cannot prevent termination.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "Why reject huge or malformed numbers before looping?",
+      "options": [
+        "To export counters",
+        "To enable floating-point arithmetic",
+        "To avoid expression interpretation, overflow surprises, and unbounded work",
+        "To convert all input automatically to decimal"
+      ],
+      "answer": "To avoid expression interpretation, overflow surprises, and unbounded work",
+      "explanation": "Validate representation and range before calculation and repetition.",
+      "points": 10
+    }
+  ]
+}

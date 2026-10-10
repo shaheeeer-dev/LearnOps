@@ -238,10 +238,80 @@ def conditions():
         lab.expect([1,2,3], 'repeat decision challenge stable')
 
 
+
+def arithmetic_loops():
+    slug = 'lesson-5-arithmetic-loops'
+    invalid = 'printf "%s\\n" "invalid input" >&2; exit 2'
+    calc_guard = 'if [[ $# -ne 2 || ! "$1" =~ ^(0|[1-9][0-9]?)$ || ! "$2" =~ ^[1-9][0-9]?$ ]]; then '+invalid+'; fi\n'
+    total_guard = 'if [[ $# -ne 1 || ! "$1" =~ ^(0|[1-9]|1[0-9]|20)$ ]]; then '+invalid+'; fi\n'
+    down_guard = 'if [[ $# -ne 1 || ! "$1" =~ ^(0|[1-9]|10)$ ]]; then '+invalid+'; fi\n'
+    retry_guard = 'if [[ $# -ne 2 || ! "$1" =~ ^[1-5]$ || ! "$2" =~ ^[1-6]$ ]]; then '+invalid+'; fi\n'
+    no_args = 'if [[ $# -ne 0 ]]; then '+invalid+'; fi\n'
+    solutions = {
+        'calculate.sh': calc_guard + 'printf "%s\\n" "$(( $1 + $2 ))" "$(( $1 / $2 ))" "$(( $1 % $2 ))"\n',
+        'enumerate.sh': 'index=0\nfor item in "$@"; do\nindex=$((index + 1))\nprintf "%s=<%s>\\n" "$index" "$item"\ndone\nexit 0\n',
+        'total.sh': total_guard + 'total=0\nfor ((i=1; i<=$1; i++)); do total=$((total + i)); done\nprintf "%s\\n" "$total"\n',
+        'countdown.sh': down_guard + 'left=$1\nwhile ((left >= 0)); do printf "%s\\n" "$left"; left=$((left - 1)); done\nprintf "%s\\n" done\n',
+        'records.sh': no_args + 'count=0\nwhile IFS= read -r line || [[ -n "$line" ]]; do count=$((count + 1)); done\nprintf "%s\\n" "$count"\n',
+        'retry.sh': retry_guard + 'attempt=1\nwhile ((attempt <= $1)); do\nprintf "attempt=%s\\n" "$attempt"\nif /opt/loop-practice/probe.sh "$attempt" "$2"; then echo ready; exit 0; fi\nattempt=$((attempt + 1))\ndone\necho exhausted >&2\nexit 1\n',
+    }
+    with Lab(slug, course='Shell-Scripting') as lab:
+        for i,(name,body) in enumerate(solutions.items(),1):
+            write(lab,name,'#!/bin/bash\n'+body)
+            lab.expect(list(range(1,i+1)), 'independent arithmetic task '+str(i))
+        failures = [
+            ('calculate.sh', solutions['calculate.sh'].replace('$1 % $2','$1 / $2'), 'remainder differs from quotient'),
+            ('calculate.sh', solutions['calculate.sh'].replace('^[1-9][0-9]?$','^(0|[1-9][0-9]?)$'), 'zero divisor rejected before calculation'),
+            ('calculate.sh', solutions['calculate.sh'].replace('^(0|[1-9][0-9]?)$','^[0-9]+$'), 'canonical bounded numeric input required'),
+            ('enumerate.sh', solutions['enumerate.sh'].replace('in "$@"','in $@'), 'argument boundaries preserved'),
+            ('total.sh', solutions['total.sh'].replace('i<=$1','i<$1'), 'inclusive summation boundary'),
+            ('total.sh', solutions['total.sh']+'((total))\n', 'zero total must still succeed'),
+            ('countdown.sh', solutions['countdown.sh'].replace('left >= 0','left > 0'), 'countdown includes zero'),
+            ('records.sh', solutions['records.sh'].replace(' || [[ -n "$line" ]]',''), 'unterminated final record counted'),
+            ('records.sh', no_args+'count=0\ncat | while IFS= read -r line || [[ -n "$line" ]]; do count=$((count+1)); done\nprintf "%s\\n" "$count"\n', 'pipeline subshell cannot hold parent total'),
+            ('retry.sh', solutions['retry.sh'].replace('attempt <= $1','attempt < $1'), 'last allowed attempt is tried'),
+            ('retry.sh', solutions['retry.sh'].replace('attempt <= $1','attempt <= $1 + 1'), 'retry never exceeds limit'),
+            ('retry.sh', solutions['retry.sh'].replace('echo ready; exit 0','echo ready'), 'retry stops on first success'),
+            ('total.sh','while :; do :; done\n','infinite loop bounded'),
+        ]
+        for name,body,label in failures:
+            write(lab,name,'#!/bin/bash\n'+body)
+            lab.expect([i for i,key in enumerate(solutions,1) if key!=name],label)
+            write(lab,name,'#!/bin/bash\n'+solutions[name])
+        lab.solve('chmod u-x enumerate.sh')
+        lab.expect([1,3,4,5,6], 'loop scripts require executable permission')
+        lab.solve('chmod u+x enumerate.sh')
+        write(lab,'calculate.sh','#!/bin/bash\n'+solutions['calculate.sh']+'id -u > /home/learner/workspace/loop-validator-uid.txt\n')
+        lab.expect([1,2,3,4,5,6], 'loop scripts execute as learner')
+        lab.solve('test "$(cat loop-validator-uid.txt)" = "$(id -u)"; test "$(id -u)" != 0')
+        write(lab,'calculate.sh','#!/bin/bash\n'+solutions['calculate.sh'])
+        lab.expect([1,2,3,4,5,6], 'repeat arithmetic validation stable')
+    with Lab(slug,challenge=True,course='Shell-Scripting') as lab:
+        sum_args='total=0\nfor value in "$@"; do\nif [[ ! "$value" =~ ^(0|[1-9][0-9]?)$ ]]; then '+invalid+'; fi\ntotal=$((total + value))\ndone\nprintf "%s\\n" "$total"\n'
+        filter_records=no_args+'count=0\nwhile IFS= read -r line || [[ -n "$line" ]]; do\n[[ "$line" == STOP ]] && break\n[[ -z "$line" ]] && continue\nprintf "%s\\n" "$line"\ncount=$((count + 1))\ndone\nprintf "count=%s\\n" "$count"\n'
+        grid='if [[ $# -ne 2 || ! "$1" =~ ^[1-5]$ || ! "$2" =~ ^[1-5]$ ]]; then '+invalid+'; fi\nfor ((row=1;row<=$1;row++)); do\nfor ((col=1;col<=$2;col++)); do\nprintf "%sx%s=%s\\n" "$row" "$col" "$((row * col))"\ndone\ndone\nexit 0\n'
+        for i,(name,body) in enumerate([('sum-args.sh',sum_args),('filter.sh',filter_records),('grid.sh',grid)],1):
+            write(lab,name,'#!/bin/bash\n'+body)
+            lab.expect(list(range(1,i+1)), 'loop challenge task '+str(i))
+        write(lab,'sum-args.sh','#!/bin/bash\n'+sum_args.replace('total=$((total + value))','total=$((total + value))\nprintf "%s\\n" "$total"'))
+        lab.expect([2,3], 'challenge rejects partial totals')
+        write(lab,'sum-args.sh','#!/bin/bash\n'+sum_args)
+        write(lab,'filter.sh','#!/bin/bash\n'+filter_records.replace('&& break','&& continue'))
+        lab.expect([1,3], 'sentinel stops later records')
+        write(lab,'filter.sh','#!/bin/bash\n'+filter_records.replace('[[ -z "$line" ]] && continue',''))
+        lab.expect([1,3], 'blank records skipped')
+        write(lab,'filter.sh','#!/bin/bash\n'+filter_records)
+        write(lab,'grid.sh','#!/bin/bash\n'+grid.replace('col=1;col<=$2','col=2;col<=$2'))
+        lab.expect([1,2], 'inner loop starts at one for every row')
+        write(lab,'grid.sh','#!/bin/bash\n'+grid)
+        lab.expect([1,2,3], 'repeat loop challenge stable')
+
+
 if __name__ == '__main__':
     with same_uid_activity():
         main()
         variables()
         input_output()
         conditions()
+        arithmetic_loops()
     print('Shell Scripting lab checks passed with concurrent same-UID activity.')

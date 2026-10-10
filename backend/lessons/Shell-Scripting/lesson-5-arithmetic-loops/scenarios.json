@@ -1,0 +1,76 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "How do $((...)) and ((...)) differ?",
+      "keyPoints": [
+        "Expansion substitutes a number",
+        "The arithmetic command prints nothing and returns a truth-based status",
+        "A zero expression produces status 1",
+        "Postfix increment evaluates to the previous value"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "How do you prevent an off-by-one retry?",
+      "keyPoints": [
+        "Define the first attempt and maximum",
+        "Check before exceeding the limit",
+        "Stop immediately on success",
+        "Test first-attempt, last-attempt, and exhausted cases"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "How would you preserve text records when looping?",
+      "keyPoints": [
+        "Use IFS= read -r",
+        "Define handling for a final unterminated fragment",
+        "Count blank records deliberately",
+        "Avoid word splitting with for over command substitution"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "Why can a loop lose its accumulated total?",
+      "keyPoints": [
+        "Pipeline loops usually execute in a subshell",
+        "Redirect input into the current-shell loop when appropriate",
+        "A child cannot update its parent variables"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "What do break and continue affect?",
+      "keyPoints": [
+        "break exits the nearest loop",
+        "continue skips the rest of the current body",
+        "Numeric arguments can affect enclosing levels",
+        "A skipped update in a while loop can prevent progress"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "The inventory count is wrong after the loop",
+    "description": "A batch script counts records in a piped while loop, but the final total remains zero. Its simple read condition also ignores a final record without a newline.",
+    "setup": "Inspect /opt/loop-practice/broken-count.sh and records.txt. The fixture contains an ordinary record, a blank record, and an unterminated final record.",
+    "steps": [
+      "Predict the final counter and compare it with the fixture contents",
+      "Identify where the loop process runs in ordinary Bash",
+      "Explain which record a complete-line-only read loop misses",
+      "Describe how to keep the counter in the current shell and handle the final fragment under the required contract"
+    ],
+    "expectedFinding": "The pipeline loop updates a subshell copy of the counter. Its read condition drops the final fragment when read reports EOF.",
+    "lesson": "Choose both process scope and record boundaries explicitly when accumulating results."
+  },
+  "challengeLab": {
+    "title": "Independent Practice: Batch Totals and Loop Control",
+    "description": "Create scripts in ~/workspace using #!/bin/bash, ordinary executable files, and LF endings. Use Bash arithmetic and loops rather than Python, awk, or seq. All numeric arguments must be canonical decimal with no signs, spaces, expressions, or leading zeros except 0. Wrong argument counts or invalid numbers produce no stdout, exactly invalid input plus a newline on stderr, and exit 2. Success exits 0 with empty stderr. All output records end with a newline. Do not prompt, modify files, change directories, or start background work. For filter.sh, spaces-only records are not empty and only exact uppercase STOP is a sentinel.",
+    "tasks": [
+      "Create executable sum-args.sh that sums any number of canonical decimal arguments from 0 through 99 and prints the total, with no arguments producing 0; reject any invalid value without partial stdout",
+      "Create executable filter.sh that accepts no arguments, reads stdin records including a final unterminated fragment, skips empty records, stops before an exact STOP record, prints accepted records unchanged with a newline, and then prints count=N",
+      "Create executable grid.sh that accepts rows and columns each from 1 through 5 and prints rowxcolumn=product for every pair in row-major order, starting both indices at 1"
+    ],
+    "noHints": true
+  }
+}

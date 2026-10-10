@@ -1,0 +1,27 @@
+{
+  "id": "lesson-5-arithmetic-loops",
+  "slug": "lesson-5-arithmetic-loops",
+  "title": "Arithmetic & Loops",
+  "topic": "Shell Scripting",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 90,
+  "prerequisites": [
+    "lesson-4-conditions-decisions"
+  ],
+  "learningObjectives": [
+    "Use Bash integer arithmetic while distinguishing expression values from command exit status",
+    "Validate numeric input and bound calculations and iteration counts",
+    "Iterate over arguments without splitting or dropping values",
+    "Choose list for, arithmetic for, while, and until loops",
+    "Process blank and unterminated records and keep counters in the correct shell",
+    "Use break, continue, nested loops, and bounded retries deliberately"
+  ],
+  "labTasks": [
+    "Create executable calculate.sh that accepts numerator 0 through 99 and divisor 1 through 99 and prints their sum, integer quotient, and remainder on separate lines",
+    "Create executable enumerate.sh that prints each argument as index=<value> on its own line with one-based numbering and preserves empty arguments and spaces; zero arguments produces no output",
+    "Create executable total.sh that accepts N from 0 through 20 and prints the sum of integers from 1 through N, with zero producing 0",
+    "Create executable countdown.sh that accepts N from 0 through 10 and prints each integer from N down through 0 followed by done",
+    "Create executable records.sh that accepts no arguments and prints the stdin record count including blank lines and a nonempty final fragment without a newline",
+    "Create executable retry.sh that accepts limit 1 through 5 and threshold 1 through 6, prints attempt=N before each probe from attempt 1, stops at success with stdout ready and exit 0, or exhausts the limit with stderr exhausted and exit 1"
+  ]
+}
