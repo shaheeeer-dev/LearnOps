@@ -1,0 +1,134 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "What happens when Bash executes a function definition?",
+      "options": [
+        "Its body always runs once",
+        "A child process is created permanently",
+        "Its arguments are evaluated immediately",
+        "The function becomes available without executing its body"
+      ],
+      "answer": "The function becomes available without executing its body",
+      "explanation": "A definition installs the function; a later call runs its body.",
+      "points": 10
+    },
+    {
+      "id": "q2",
+      "question": "Inside a function, what does $1 represent?",
+      "options": [
+        "The function name",
+        "The return status",
+        "The first argument to that function",
+        "Always the script first argument"
+      ],
+      "answer": "The first argument to that function",
+      "explanation": "Function calls temporarily provide their own positional parameters.",
+      "points": 10
+    },
+    {
+      "id": "q3",
+      "question": "Why declare a scratch variable with local?",
+      "options": [
+        "To hide it from every called function",
+        "To shadow a caller variable without overwriting it",
+        "To export it automatically",
+        "To make it immutable"
+      ],
+      "answer": "To shadow a caller variable without overwriting it",
+      "explanation": "Local variables protect the caller binding, but called functions can see them through dynamic scope.",
+      "points": 10
+    },
+    {
+      "id": "q4",
+      "question": "What does return 2 do inside a function?",
+      "options": [
+        "Stops that function and reports status 2",
+        "Returns the text 2 on stdout",
+        "Terminates every caller shell",
+        "Creates two arguments"
+      ],
+      "answer": "Stops that function and reports status 2",
+      "explanation": "return supplies status and returns control to the caller.",
+      "points": 10
+    },
+    {
+      "id": "q5",
+      "question": "How should a function provide a calculated total larger than 255?",
+      "options": [
+        "Use return TOTAL",
+        "Write it to stderr unconditionally",
+        "Set the exit status to the full total",
+        "Print data to stdout and use status for success or failure"
+      ],
+      "answer": "Print data to stdout and use status for success or failure",
+      "explanation": "Status is bounded and is not an arbitrary numeric data channel.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "What can go wrong with local value=$(command)?",
+      "options": [
+        "It makes value global",
+        "It disables command substitution",
+        "The declaration status can hide a failing substitution",
+        "It always prints value"
+      ],
+      "answer": "The declaration status can hide a failing substitution",
+      "explanation": "Declare first, then assign and check the assignment status.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "How does source helpers.sh differ from bash helpers.sh?",
+      "options": [
+        "bash never executes top-level commands",
+        "source executes in the current shell; bash uses another process",
+        "Both install functions in the parent",
+        "source only checks syntax"
+      ],
+      "answer": "source executes in the current shell; bash uses another process",
+      "explanation": "Source loads definitions into the caller but also executes any top-level code.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "Why is source ./helpers.sh fragile in an application?",
+      "options": [
+        "It depends on the caller working directory",
+        "Libraries require execute permission",
+        "It always searches the internet",
+        "It prevents local variables"
+      ],
+      "answer": "It depends on the caller working directory",
+      "explanation": "Resolve a trusted sibling relative to the script path instead.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "What is the purpose of a BASH_SOURCE and $0 guard?",
+      "options": [
+        "Make arbitrary sourced code safe",
+        "Resolve every symlink",
+        "Export all functions",
+        "Run main on direct execution while avoiding an automatic call when sourced"
+      ],
+      "answer": "Run main on direct execution while avoiding an automatic call when sourced",
+      "explanation": "The guard separates importable definitions from direct execution for ordinary scripts.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "Which call forwards all function arguments unchanged?",
+      "options": [
+        "helper $@",
+        "helper $(echo \"$@\")",
+        "helper \"$@\"",
+        "helper \"$*\""
+      ],
+      "answer": "helper \"$@\"",
+      "explanation": "Quoted $@ preserves distinct arguments, spaces, and empty values.",
+      "points": 10
+    }
+  ]
+}

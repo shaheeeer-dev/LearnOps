@@ -1,0 +1,75 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "What belongs in a function contract?",
+      "keyPoints": [
+        "Argument count and accepted values",
+        "Output and diagnostic streams",
+        "Statuses and side effects",
+        "Behavior for missing and empty input"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "How does local behave in Bash?",
+      "keyPoints": [
+        "It shadows a binding for the function call",
+        "Called functions can see caller locals through dynamic scope",
+        "Use explicit arguments to reduce hidden dependencies"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "How do data and status differ?",
+      "keyPoints": [
+        "stdout carries data",
+        "stderr carries diagnostics",
+        "return controls status and function completion",
+        "exit terminates the shell"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "Why should a library be quiet when sourced?",
+      "keyPoints": [
+        "Source runs code in the caller",
+        "Importing should not launch application work",
+        "Top-level exit or directory changes affect the caller"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "How would you test script organization?",
+      "keyPoints": [
+        "Call functions independently with edge cases",
+        "Source in an isolated test shell",
+        "Check caller state and repeated calls",
+        "Run the application from other directories and verify dependency resolution"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "The helper changes the next operation\u2019s label",
+    "description": "A formatting helper works on its own but changes a variable in the calling script, so the next operation uses the wrong label.",
+    "setup": "Inspect /opt/function-practice/leaky-helper.sh. It defines a function that assigns label without local; it performs no work until called.",
+    "steps": [
+      "Set label to a known caller value in a disposable learner shell",
+      "Source the fixture and call its helper with a different value",
+      "Compare the returned output with the caller variable after the call",
+      "Explain how local state and a clear output contract prevent the hidden change"
+    ],
+    "expectedFinding": "Functions normally share their caller environment. Assignment without local changes the visible caller binding.",
+    "lesson": "Make scratch state local and communicate results through documented channels."
+  },
+  "challengeLab": {
+    "title": "Independent Practice: A Reusable Report Library",
+    "description": "Create report-lib.sh and executable report.sh in ~/workspace. Both use #!/bin/bash, ordinary readable files, and LF endings. Sourcing either must be quiet, successful, preserve label and the current directory, and leave the caller running. Functions must also preserve those values. In report.sh, main loads the sibling library relative to its own script path. Validate argument count first (stderr usage error, status 2), then nonempty name (stderr invalid name, status 2), then level via valid_level (stderr invalid level, status 2). On success call render_row for name and level, output both lines, and return 0. Failed validation prints no stdout. Canonical decimal excludes signs, whitespace, leading zeros except 0, expressions, and oversized values. Every printed line ends with a newline. Do not prompt, modify files or shell options, change directories, or start background work.",
+    "tasks": [
+      "Define render_row in report-lib.sh to accept a nonempty key and any value and print KEY=VALUE with status 0; invalid argument count or empty key prints invalid row on stderr and returns 2",
+      "Define quiet valid_level in report-lib.sh to return 0 for one canonical decimal integer from 0 through 100 and 1 for all other input",
+      "Create executable report.sh with main and a direct-execution guard, load sibling report-lib.sh inside main, accept name and level, validate both, and use render_row to print name=NAME then level=LEVEL; follow the specified errors and validation order"
+    ],
+    "noHints": true
+  }
+}

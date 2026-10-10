@@ -97,3 +97,22 @@ incorrect solutions as well as full and partial completion, infinite-loop limits
 learner identity, and repeated validation under concurrent same-UID activity.
 Validators compare behavior rather than prescribing one exact implementation.
 Catalog checks cover the Lesson 4 prerequisite for fresh and upgraded databases.
+
+## Lesson 6 function libraries and entry points
+
+Functions & Script Organization has five independent tasks and three challenge
+tasks. The validator snapshots both files into a protected directory whose name
+contains spaces. It syntax-checks each and sources only in a separate unprivileged
+Bash process, never in the root validator. A completion marker distinguishes
+returning from a function or source operation from terminating the caller.
+Checks cover function existence, quiet imports, caller label and working-directory
+preservation, repeated calls, arguments, data, errors, and statuses. The library
+need not be executable; the application must be.
+
+Apps run from different working directories. After normal behavior checks, only
+the protected sibling library copy is replaced with stubs to verify real argument
+forwarding, status propagation, helper use, and sibling loading. The original copy
+is restored afterward; learner files are not changed. Tests reject hardcoded
+workspace imports and duplicated dispatch behavior. Runtime limits and the
+same-UID concurrency regression apply to both lab modes. Catalog checks require
+Shell Lesson 5 for fresh and upgraded installations.

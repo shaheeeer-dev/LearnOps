@@ -1,0 +1,26 @@
+{
+  "id": "lesson-6-functions-organization",
+  "slug": "lesson-6-functions-organization",
+  "title": "Functions & Script Organization",
+  "topic": "Shell Scripting",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 90,
+  "prerequisites": [
+    "lesson-5-arithmetic-loops"
+  ],
+  "learningObjectives": [
+    "Define and invoke Bash functions with explicit argument contracts",
+    "Separate stdout data, stderr diagnostics, and return status",
+    "Use local variables and understand shared state and dynamic scope",
+    "Source reusable libraries without unintended execution or caller changes",
+    "Locate sibling dependencies independently of the working directory",
+    "Organize a source-safe main entry point and test functions independently"
+  ],
+  "labTasks": [
+    "Define greet_name in functions.sh to accept one nonempty argument and print Hello, VALUE! with status 0; invalid input prints invalid name on stderr and returns 2",
+    "Define quiet is_port in functions.sh to return 0 for one canonical decimal port from 1 through 65535 and 1 for all other input",
+    "Define sum_values in functions.sh to print the total of canonical decimal arguments from 0 through 99, including 0 for no arguments; invalid input prints invalid number on stderr and returns 2 with no stdout",
+    "Define render_tag in functions.sh to print its one argument followed by _tag using local label and preserving the caller label; wrong count prints invalid arguments on stderr and returns 2",
+    "Create executable app.sh with main and a direct-execution guard, load sibling functions.sh inside main, dispatch greet, port, sum, and tag with remaining arguments unchanged, and preserve each result; unknown or missing command prints usage error on stderr and returns 2"
+  ]
+}

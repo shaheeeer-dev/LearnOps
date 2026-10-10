@@ -307,6 +307,115 @@ def arithmetic_loops():
         lab.expect([1,2,3], 'repeat loop challenge stable')
 
 
+
+def functions_organization():
+    slug = 'lesson-6-functions-organization'
+    definitions = {
+        'greet_name': 'greet_name() {\nif [[ $# -ne 1 || -z "$1" ]]; then echo "invalid name" >&2; return 2; fi\nprintf "Hello, %s!\\n" "$1"\n}\n',
+        'is_port': 'is_port() {\n[[ $# -eq 1 && "$1" =~ ^[1-9][0-9]{0,4}$ ]] || return 1\n[[ "$1" -le 65535 ]]\n}\n',
+        'sum_values': 'sum_values() {\nlocal total=0 value\nfor value in "$@"; do\nif [[ ! "$value" =~ ^(0|[1-9][0-9]?)$ ]]; then echo "invalid number" >&2; return 2; fi\ntotal=$((total + value))\ndone\nprintf "%s\\n" "$total"\n}\n',
+        'render_tag': 'render_tag() {\nif [[ $# -ne 1 ]]; then echo "invalid arguments" >&2; return 2; fi\nlocal label="${1}_tag"\nprintf "%s\\n" "$label"\n}\n',
+    }
+    main = '''#!/bin/bash
+main() {
+    local script_dir
+    script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) || return 1
+    source "$script_dir/functions.sh" || return 1
+    if [[ $# -eq 0 ]]; then echo 'usage error' >&2; return 2; fi
+    local action=$1
+    shift
+    case "$action" in
+        greet) greet_name "$@" ;;
+        port) is_port "$@" ;;
+        sum) sum_values "$@" ;;
+        tag) render_tag "$@" ;;
+        *) echo 'usage error' >&2; return 2 ;;
+    esac
+}
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+    main "$@"
+fi
+'''
+    library = '#!/bin/bash\n' + ''.join(definitions.values())
+    with Lab(slug, course='Shell-Scripting') as lab:
+        partial = '#!/bin/bash\n'
+        for i, body in enumerate(definitions.values(), 1):
+            partial += body
+            write(lab, 'functions.sh', partial, executable=False)
+            lab.expect(list(range(1,i+1)), 'independent function '+str(i))
+        write(lab,'app.sh',main)
+        lab.expect([1,2,3,4,5], 'library and source-safe application complete')
+        write(lab,'functions.sh',library.replace('return 2','exit 2'),executable=False)
+        lab.expect([2,5], 'function failures must return to their caller')
+        write(lab,'functions.sh',library.replace('local label=', 'label='),executable=False)
+        lab.expect([1,2,3,5], 'scratch label must not overwrite caller')
+        write(lab,'functions.sh',library.replace('-le 65535','-lt 65535'),executable=False)
+        lab.expect([1,3,4], 'port upper boundary is inclusive')
+        write(lab,'functions.sh',library.replace('total=$((total + value))','total=$((total + value))\nprintf "%s\\n" "$total"'),executable=False)
+        lab.expect([1,2,4], 'sum emits one result without partial output')
+        write(lab,'functions.sh',library+'echo loaded\n',executable=False)
+        lab.expect([], 'source-time output rejected')
+        write(lab,'functions.sh','#!/bin/bash\nexit 0\n'+library.split('\n',1)[1],executable=False)
+        lab.expect([], 'library must not terminate its source caller')
+        write(lab,'functions.sh',library,executable=False)
+        write(lab,'app.sh',main.replace('source "$script_dir/functions.sh"','source ./functions.sh'))
+        lab.expect([1,2,3,4], 'application must resolve sibling from its own location')
+        write(lab,'app.sh',main.replace('source "$script_dir/functions.sh"','source /home/learner/workspace/functions.sh'))
+        lab.expect([1,2,3,4], 'absolute workspace dependency rejected by relocated library test')
+        write(lab,'app.sh',main.replace('main "$@"\nfi','main "$@"\nfi\necho finished'))
+        lab.expect([1,2,3,4], 'application must remain quiet when sourced')
+        write(lab,'app.sh',main.replace('sum_values "$@"','sum_values "$*"'))
+        lab.expect([1,2,3,4], 'dispatch preserves zero and multiple arguments')
+        write(lab,'app.sh',main.replace('port) is_port "$@" ;;','port) is_port "$@"; return 0 ;;'))
+        lab.expect([1,2,3,4], 'dispatch preserves predicate failure status')
+        write(lab,'app.sh',main)
+        write(lab,'functions.sh',library.replace('greet_name() {','greet_name() {\nid -u > /home/learner/workspace/function-validator-uid.txt'),executable=False)
+        lab.expect([1,2,3,4,5], 'source and function execution use learner identity')
+        lab.solve('test "$(cat function-validator-uid.txt)" = "$(id -u)"; test "$(id -u)" != 0')
+        write(lab,'functions.sh',library,executable=False)
+        lab.solve('chmod u-x app.sh')
+        lab.expect([1,2,3,4], 'entry point needs execute permission')
+        lab.solve('chmod u+x app.sh')
+        lab.expect([1,2,3,4,5], 'repeat library and app validation stable')
+    row='render_row() {\nif [[ $# -ne 2 || -z "$1" ]]; then echo "invalid row" >&2; return 2; fi\nprintf "%s=%s\\n" "$1" "$2"\n}\n'
+    predicate='valid_level() {\n[[ $# -eq 1 && "$1" =~ ^(0|[1-9][0-9]?|100)$ ]]\n}\n'
+    report='''#!/bin/bash
+main() {
+    local script_dir
+    script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) || return 1
+    source "$script_dir/report-lib.sh" || return 1
+    if [[ $# -ne 2 ]]; then echo 'usage error' >&2; return 2; fi
+    if [[ -z "$1" ]]; then echo 'invalid name' >&2; return 2; fi
+    if ! valid_level "$2"; then echo 'invalid level' >&2; return 2; fi
+    render_row name "$1" || return "$?"
+    render_row level "$2"
+}
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+    main "$@"
+fi
+'''
+    report_lib='#!/bin/bash\n'+row+predicate
+    with Lab(slug,challenge=True,course='Shell-Scripting') as lab:
+        write(lab,'report-lib.sh','#!/bin/bash\n'+row,executable=False)
+        lab.expect([1], 'report formatter independent')
+        write(lab,'report-lib.sh',report_lib,executable=False)
+        lab.expect([1,2], 'report predicate independent')
+        write(lab,'report.sh',report)
+        lab.expect([1,2,3], 'report application complete')
+        write(lab,'report-lib.sh',report_lib.replace('|100',''),executable=False)
+        lab.expect([1], 'level 100 is accepted by predicate and app')
+        write(lab,'report-lib.sh',report_lib,executable=False)
+        write(lab,'report.sh',report.replace('render_row name "$1" || return "$?"','printf "name=%s\\n" "$1"').replace('render_row level "$2"','printf "level=%s\\n" "$2"'))
+        lab.expect([1,2], 'report delegates formatting to its sibling library')
+        write(lab,'report.sh',report.replace('if ! valid_level "$2";', 'if false;'))
+        lab.expect([1,2], 'report uses its predicate before emitting results')
+        write(lab,'report.sh',report)
+        write(lab,'report-lib.sh',report_lib+'cd /tmp\n',executable=False)
+        lab.expect([], 'sourcing must preserve caller directory')
+        write(lab,'report-lib.sh',report_lib,executable=False)
+        lab.expect([1,2,3], 'repeat report validation stable')
+
+
 if __name__ == '__main__':
     with same_uid_activity():
         main()
@@ -314,4 +423,5 @@ if __name__ == '__main__':
         input_output()
         conditions()
         arithmetic_loops()
+        functions_organization()
     print('Shell Scripting lab checks passed with concurrent same-UID activity.')
