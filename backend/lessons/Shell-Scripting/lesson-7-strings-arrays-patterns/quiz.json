@@ -1,0 +1,134 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "What does ${#items[@]} measure for an indexed array?",
+      "options": [
+        "Highest index plus one",
+        "Characters in the first element",
+        "Number of nonempty elements",
+        "Number of assigned elements"
+      ],
+      "answer": "Number of assigned elements",
+      "explanation": "Sparse slots and assigned empty strings make element count different from a maximum index or nonempty count.",
+      "points": 10
+    },
+    {
+      "id": "q2",
+      "question": "Which expansion preserves each array element as a separate argument?",
+      "options": [
+        "${items[@]}",
+        "$(echo \"${items[@]}\")",
+        "\"${items[@]}\"",
+        "\"${items[*]}\""
+      ],
+      "answer": "\"${items[@]}\"",
+      "explanation": "Quoted @ preserves element boundaries, including empty strings.",
+      "points": 10
+    },
+    {
+      "id": "q3",
+      "question": "How do ${value#pattern} and ${value##pattern} differ?",
+      "options": [
+        "They count words and characters",
+        "They remove the shortest and longest matching prefixes",
+        "They remove suffixes",
+        "They replace first and all matches"
+      ],
+      "answer": "They remove the shortest and longest matching prefixes",
+      "explanation": "A single # removes the shortest prefix match and double # removes the longest.",
+      "points": 10
+    },
+    {
+      "id": "q4",
+      "question": "What does ${value// /_} replace?",
+      "options": [
+        "Every literal space with an underscore",
+        "Only the first space",
+        "All whitespace including tabs",
+        "Every regex match of an empty string"
+      ],
+      "answer": "Every literal space with an underscore",
+      "explanation": "The doubled slash replaces every match of the literal-space pattern, without trimming or collapsing.",
+      "points": 10
+    },
+    {
+      "id": "q5",
+      "question": "After unsetting items[1], what happens to items[3]?",
+      "options": [
+        "It moves to index 2",
+        "It is removed too",
+        "It becomes associative",
+        "Its index remains 3"
+      ],
+      "answer": "Its index remains 3",
+      "explanation": "Indexed arrays can be sparse; deletion does not reindex other elements.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "How can you distinguish an assigned empty map value from a missing key?",
+      "options": [
+        "Assume empty means missing",
+        "Iterate keys in alphabetical order",
+        "Test assignment presence rather than value length",
+        "Check whether the value is nonempty"
+      ],
+      "answer": "Test assignment presence rather than value length",
+      "explanation": "Presence expansion distinguishes an existing empty value from an unassigned key.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "Why use mapfile -t records instead of records=($(cat file))?",
+      "options": [
+        "It executes each line",
+        "It preserves records while removing newline delimiters",
+        "It sorts records",
+        "It removes blank records"
+      ],
+      "answer": "It preserves records while removing newline delimiters",
+      "explanation": "Command substitution with unquoted array assignment splits words and may expand glob patterns.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "What does [[ \"$value\" == $pattern ]] do?",
+      "options": [
+        "Matches the value against a shell pattern",
+        "Lists matching files in the current directory",
+        "Runs an extended regex",
+        "Always compares literal text"
+      ],
+      "answer": "Matches the value against a shell pattern",
+      "explanation": "The conditional matches a string; it does not perform filesystem expansion.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "Why anchor a regex with ^ and $?",
+      "options": [
+        "To enable glob matching",
+        "To preserve captures forever",
+        "To make all characters literal",
+        "To require a whole-string match"
+      ],
+      "answer": "To require a whole-string match",
+      "explanation": "Without anchors a valid substring can match inside otherwise invalid input.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "Why keep a separate ordered key array when counting with an associative array?",
+      "options": [
+        "Keys must be numeric",
+        "Values cannot be updated",
+        "Associative iteration order is unspecified",
+        "Associative arrays cannot store integers"
+      ],
+      "answer": "Associative iteration order is unspecified",
+      "explanation": "Use a separate indexed order when first-seen output order is part of the contract.",
+      "points": 10
+    }
+  ]
+}

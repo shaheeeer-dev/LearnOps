@@ -1,0 +1,27 @@
+{
+  "id": "lesson-7-strings-arrays-patterns",
+  "slug": "lesson-7-strings-arrays-patterns",
+  "title": "Strings, Arrays & Pattern Matching",
+  "topic": "Shell Scripting",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 90,
+  "prerequisites": [
+    "lesson-6-functions-organization"
+  ],
+  "learningObjectives": [
+    "Inspect, slice, and transform strings with parameter expansion",
+    "Distinguish shell patterns, filename expansion, and regular expressions",
+    "Preserve values and boundaries in indexed arrays",
+    "Use associative arrays while distinguishing missing and empty values",
+    "Read text records into arrays and handle sparse indices",
+    "Extract regex captures and preserve deterministic collection order"
+  ],
+  "labTasks": [
+    "Create executable text.sh that accepts one ASCII argument and prints its length, first three characters, lowercase form, uppercase form, and original with every literal space replaced by an underscore",
+    "Create executable parts.sh that accepts one argument and prints text after the first slash, after the last slash, before the last dot, and before the first dot; absent separators leave the corresponding value unchanged",
+    "Create executable list.sh that stores all arguments in an indexed array, appends complete, prints the element count, and prints zero-based index=<value> records",
+    "Create executable lookup.sh using an associative map frontend=8080, worker=9090, cache=6379, and admin with an empty value; print the value for its one key or stderr unknown key with exit 1 for an unknown or empty key",
+    "Create executable match.sh that takes a basic shell pattern followed by any number of candidates and prints matching candidates unchanged in input order; require at least the pattern argument",
+    "Create executable release.sh that parses one full NAME-vMAJOR.MINOR.PATCH string and prints the four captured fields on separate lines; invalid releases print invalid release on stderr and exit 1"
+  ]
+}

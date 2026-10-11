@@ -416,6 +416,90 @@ fi
         lab.expect([1,2,3], 'repeat report validation stable')
 
 
+
+def strings_arrays_patterns():
+    slug = 'lesson-7-strings-arrays-patterns'
+    invalid = 'echo "invalid arguments" >&2; exit 2'
+    one = 'if [[ $# -ne 1 ]]; then '+invalid+'; fi\n'
+    solutions = {
+        'text.sh': one+'value=$1\nprintf "%s\\n" "${#value}" "${value:0:3}" "${value,,}" "${value^^}" "${value// /_}"\n',
+        'parts.sh': one+'value=$1\nprintf "%s\\n" "${value#*/}" "${value##*/}" "${value%.*}" "${value%%.*}"\n',
+        'list.sh': 'items=("$@")\nitems+=(complete)\nprintf "%s\\n" "${#items[@]}"\nfor index in "${!items[@]}"; do printf "%s=<%s>\\n" "$index" "${items[index]}"; done\n',
+        'lookup.sh': one+'declare -A ports=([frontend]=8080 [worker]=9090 [cache]=6379 [admin]="")\nkey=$1\nif [[ -n "$key" && ${ports[$key]+present} ]]; then printf "%s\\n" "${ports[$key]}"; else echo "unknown key" >&2; exit 1; fi\n',
+        'match.sh': 'if [[ $# -lt 1 ]]; then '+invalid+'; fi\npattern=$1\nshift\nfor value in "$@"; do if [[ "$value" == $pattern ]]; then printf "%s\\n" "$value"; fi; done\nexit 0\n',
+        'release.sh': one+"pattern='^([a-z][a-z0-9]*)-v([0-9]+)\\.([0-9]+)\\.([0-9]+)$'\n"+'if [[ "$1" =~ $pattern ]]; then printf "%s\\n" "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}" "${BASH_REMATCH[4]}"; else echo "invalid release" >&2; exit 1; fi\n',
+    }
+    with Lab(slug, course='Shell-Scripting') as lab:
+        for i,(name,body) in enumerate(solutions.items(),1):
+            write(lab,name,'#!/bin/bash\n'+body)
+            lab.expect(list(range(1,i+1)), 'independent string and array task '+str(i))
+        failures = [
+            ('text.sh',solutions['text.sh'].replace('${value// /_}','${value/ /_}'),'all literal spaces replaced'),
+            ('parts.sh',solutions['parts.sh'].replace('${value##*/}','${value#*/}'),'shortest and longest prefixes differ'),
+            ('parts.sh',solutions['parts.sh'].replace('${value%%.*}','${value%.*}'),'shortest and longest suffixes differ'),
+            ('list.sh',solutions['list.sh'].replace('items=("$@")','items=($@)'),'array construction preserves empty and space-containing values'),
+            ('lookup.sh',solutions['lookup.sh'].replace('${ports[$key]+present}','-n "${ports[$key]}"'),'assigned empty value differs from missing key'),
+            ('match.sh',solutions['match.sh'].replace('== $pattern','== "$pattern"'),'pattern match differs from literal comparison'),
+            ('match.sh',solutions['match.sh'].replace('in "$@"','in $@'),'matching does not expand filesystem names'),
+            ('release.sh',solutions['release.sh'].replace('\\.','.'),'version dots are literal'),
+            ('release.sh',solutions['release.sh'].replace("([0-9]+)$'","([0-9]+)'"),'release regex requires end anchor'),
+            ('release.sh',solutions['release.sh'].replace('=~ $pattern','=~ "$pattern"'),'regex variable remains an expression'),
+            ('text.sh','sleep 30\n','string script timeout bounded'),
+        ]
+        for name,body,label in failures:
+            write(lab,name,'#!/bin/bash\n'+body)
+            lab.expect([i for i,key in enumerate(solutions,1) if key!=name],label)
+            write(lab,name,'#!/bin/bash\n'+solutions[name])
+        write(lab,'text.sh','#!/bin/bash\n'+solutions['text.sh']+'id -u > /home/learner/workspace/array-validator-uid.txt\n')
+        lab.expect([1,2,3,4,5,6],'string scripts run as learner')
+        lab.solve('test "$(cat array-validator-uid.txt)" = "$(id -u)"; test "$(id -u)" != 0')
+        write(lab,'text.sh','#!/bin/bash\n'+solutions['text.sh'])
+        lab.solve('chmod u-x list.sh')
+        lab.expect([1,2,4,5,6],'array scripts require execute permission')
+        lab.solve('chmod u+x list.sh')
+        lab.expect([1,2,3,4,5,6],'repeat strings and arrays validation stable')
+    manifest='if [[ $# -ne 0 ]]; then '+invalid+'; fi\nmapfile -t records\nprintf "%s\\n" "${#records[@]}"\nfor index in "${!records[@]}"; do printf "%s=<%s>\\n" "$index" "${records[index]}"; done\nexit 0\n'
+    counts='''declare -A counts=()
+order=()
+for name in "$@"; do
+    if [[ ! "$name" =~ ^[a-z][a-z0-9_-]*$ ]]; then echo 'invalid name' >&2; exit 2; fi
+    if [[ ! ${counts[$name]+present} ]]; then order+=("$name"); fi
+    count=${counts[$name]:-0}
+    counts["$name"]=$((count + 1))
+done
+for name in "${order[@]}"; do printf '%s=%s\\n' "$name" "${counts[$name]}"; done
+exit 0
+'''
+    tags='''kept=()
+for value in "$@"; do
+    value=${value,,}
+    value=${value// /_}
+    if [[ "$value" == prod_?* ]]; then kept+=("$value"); fi
+done
+printf '%s\\n' "${#kept[@]}"
+for value in "${kept[@]}"; do printf '%s\\n' "$value"; done
+exit 0
+'''
+    with Lab(slug,challenge=True,course='Shell-Scripting') as lab:
+        for i,(name,body) in enumerate([('manifest.sh',manifest),('counts.sh',counts),('tags.sh',tags)],1):
+            write(lab,name,'#!/bin/bash\n'+body)
+            lab.expect(list(range(1,i+1)),'array challenge task '+str(i))
+        write(lab,'manifest.sh','#!/bin/bash\n'+manifest.replace('mapfile -t records','records=($(cat))'))
+        lab.expect([2,3],'manifest preserves text records instead of splitting words')
+        write(lab,'manifest.sh','#!/bin/bash\n'+manifest)
+        write(lab,'counts.sh','#!/bin/bash\n'+counts.replace('"${order[@]}"','"${!counts[@]}"'))
+        lab.expect([1,3],'counts preserve first-seen order')
+        write(lab,'counts.sh','#!/bin/bash\n'+counts.replace('counts["$name"]=$((count + 1))','counts["$name"]=$((count + 1))\nprintf "%s=%s\\n" "$name" "${counts[$name]}"'))
+        lab.expect([1,3],'late invalid name produces no partial counts')
+        write(lab,'counts.sh','#!/bin/bash\n'+counts)
+        write(lab,'tags.sh','#!/bin/bash\n'+tags.replace('prod_?*','prod_*'))
+        lab.expect([1,2],'production tag requires a nonempty suffix')
+        write(lab,'tags.sh','#!/bin/bash\n'+tags.replace('${value// /_}','${value/ /_}'))
+        lab.expect([1,2],'normalization preserves repeated spaces as repeated underscores')
+        write(lab,'tags.sh','#!/bin/bash\n'+tags)
+        lab.expect([1,2,3],'repeat array challenge stable')
+
+
 if __name__ == '__main__':
     with same_uid_activity():
         main()
@@ -424,4 +508,5 @@ if __name__ == '__main__':
         conditions()
         arithmetic_loops()
         functions_organization()
+        strings_arrays_patterns()
     print('Shell Scripting lab checks passed with concurrent same-UID activity.')

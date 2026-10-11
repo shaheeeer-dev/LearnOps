@@ -1,0 +1,76 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "Why use an array for command arguments?",
+      "keyPoints": [
+        "Each value retains its boundary",
+        "Empty strings and spaces remain meaningful",
+        "Quoted @ forwards distinct values",
+        "Avoid eval and command strings"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "How do you handle missing versus empty values?",
+      "keyPoints": [
+        "Test assignment presence",
+        "An empty key is invalid for associative arrays",
+        "An empty value can represent intentional configuration",
+        "Choose fallback operators deliberately"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "When do globs and regexes differ?",
+      "keyPoints": [
+        "Globs use standalone * and ?",
+        "Regex * repeats the preceding expression",
+        "=~ can match substrings unless anchored",
+        "Filesystem expansion is separate from string matching"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "What can invalidate regex capture data?",
+      "keyPoints": [
+        "A later regex operation can overwrite BASH_REMATCH",
+        "Copy needed captures promptly",
+        "Quote the captured values as data"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "How would you produce stable collection output?",
+      "keyPoints": [
+        "Specify the order in the contract",
+        "Associative order is unspecified",
+        "Record first-seen keys in an indexed array",
+        "Test duplicate keys and empty collections"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "A manifest loses blank lines and expands a wildcard",
+    "description": "A script builds an array from unquoted command substitution. Names with spaces split apart, blank records disappear, and a literal *.log record becomes filenames.",
+    "setup": "Inspect /opt/string-practice/broken-manifest.sh and records.txt. The fixture directory contains two .log files so accidental filename expansion is visible.",
+    "steps": [
+      "Predict how many records the input file contains",
+      "Run the supplied script and compare its element count and values with the file",
+      "Identify where word splitting and filename expansion changed the data",
+      "Explain how mapfile -t and quoted array expansion preserve the original boundaries"
+    ],
+    "expectedFinding": "Unquoted substitution and array construction treat text as shell words rather than records.",
+    "lesson": "Choose a data representation that preserves the boundaries your consumer depends on."
+  },
+  "challengeLab": {
+    "title": "Independent Practice: Manifests, Counts, and Tags",
+    "description": "Create ordinary executable Bash scripts in ~/workspace with #!/bin/bash and LF endings. Use Bash arrays, string expansion, and matching rather than Python, awk, or sed. Inputs are ASCII. Every output record ends with a newline; successful scripts exit 0 and leave stderr empty. manifest.sh with any argument emits no stdout, stderr invalid arguments, and exits 2. counts.sh with any invalid name emits no stdout, stderr invalid name, and exits 2. All error messages end with a newline. In tags.sh replace each literal space individually, preserve duplicate matches, do not trim or collapse whitespace, and do not treat tabs as spaces. Do not prompt, modify files, change directories, or start background work.",
+    "tasks": [
+      "Create executable manifest.sh that accepts no arguments, reads stdin records into an indexed array preserving blank and unterminated records, prints the count, and prints zero-based index=<value> records",
+      "Create executable counts.sh that counts service names supplied as arguments with associative storage and prints name=count in first-seen order; names must start with a lowercase ASCII letter followed only by lowercase letters, digits, underscores, or hyphens; reject any invalid value with stderr invalid name and exit 2 without partial stdout",
+      "Create executable tags.sh that accepts any arguments, lowercases each and replaces every literal space with an underscore, retains values starting with prod_ followed by at least one character, and prints the retained count then values in input order, preserving duplicates"
+    ],
+    "noHints": true
+  }
+}

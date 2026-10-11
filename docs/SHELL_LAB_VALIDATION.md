@@ -116,3 +116,17 @@ is restored afterward; learner files are not changed. Tests reject hardcoded
 workspace imports and duplicated dispatch behavior. Runtime limits and the
 same-UID concurrency regression apply to both lab modes. Catalog checks require
 Shell Lesson 5 for fresh and upgraded installations.
+
+## Lesson 7 string and collection contracts
+
+Strings, Arrays & Pattern Matching has six independent tasks and three challenge
+tasks. Cases use ASCII and the C locale for deterministic length and case rules.
+They distinguish first/all replacement, shortest/longest prefix and suffix removal,
+empty array elements, absent versus assigned-empty map values, shell patterns versus
+literal equality, anchored regexes and literal dots, preserved version digits,
+record boundaries, first-seen order, and normalization without trimming or collapse.
+Incorrect implementations and late-invalid input are tested alongside partial,
+complete, and repeated validation. Protected copies run as learner with the existing
+runtime limits and same-UID concurrency regression. Behavioral validation accepts
+equivalent Bash implementations. Catalog tests require Lesson 6 on fresh and
+upgraded installations. No learner-facing guided solutions are added.
