@@ -500,6 +500,90 @@ exit 0
         lab.expect([1,2,3],'repeat array challenge stable')
 
 
+def pipes_redirection():
+    slug = 'lesson-8-pipes-redirection-data-flow'
+    invalid = "printf '%s\\n' 'invalid arguments' >&2; exit 2"
+    one = 'if [[ $# -ne 1 ]]; then ' + invalid + '; fi\n'
+    none = 'if [[ $# -ne 0 ]]; then ' + invalid + '; fi\n'
+    mode = one + 'case "$1" in ok|fail) ;; *) ' + invalid + ' ;; esac\n'
+    producer = '/opt/flow-practice/producer.sh'
+    solutions = {
+        'streams.sh': one + 'printf "data=<%s>\\n" "$1"\nprintf "%s\\n" received >&2\n',
+        'route.sh': one + producer + ' ok > "$1/stdout.txt" 2> "$1/stderr.txt"\n',
+        'count.sh': none + '''count=0
+while IFS= read -r line || [[ -n "$line" ]]; do
+    count=$((count + 1))
+done
+printf 'records=%s\\n' "$count"
+''',
+        'pipeline.sh': mode + 'set -o pipefail\n' + producer + ' "$1" | tr "[:lower:]" "[:upper:]"\nstatus=$?\nexit "$status"\n',
+        'statuses.sh': mode + producer + ''' "$1" | cat > /dev/null
+stages=("${PIPESTATUS[@]}")
+printf 'producer=%s consumer=%s\\n' "${stages[0]}" "${stages[1]}"
+exit 0
+''',
+        'template.sh': none + "cat <<'CONFIG'\nhome=$HOME\ncommand=$(id)\npath=C:\\logs\nCONFIG\n",
+    }
+    with Lab(slug, course='Shell-Scripting') as lab:
+        for i, (name, body) in enumerate(solutions.items(), 1):
+            write(lab, name, '#!/bin/bash\n' + body)
+            lab.expect(list(range(1, i + 1)), 'independent stream task ' + str(i))
+        failures = [
+            ('streams.sh', solutions['streams.sh'].replace('received >&2', 'received'), 'diagnostics remain separate from data'),
+            ('route.sh', solutions['route.sh'].replace('> "$1/stdout.txt"', '>> "$1/stdout.txt"'), 'separate output files are overwritten'),
+            ('route.sh', solutions['route.sh'].replace('> "$1/stdout.txt" 2> "$1/stderr.txt"', '2>&1 > "$1/stdout.txt"'), 'redirection order cannot leak diagnostics'),
+            ('count.sh', solutions['count.sh'].replace(' || [[ -n "$line" ]]', ''), 'unterminated final record counts'),
+            ('count.sh', solutions['count.sh'].replace('while IFS=', 'cat | while IFS='), 'record count survives outside the loop'),
+            ('count.sh', solutions['count.sh'].replace('count=$((count + 1))', '[[ -n "$line" ]] && count=$((count + 1))'), 'blank records count'),
+            ('pipeline.sh', solutions['pipeline.sh'].replace('set -o pipefail\n', ''), 'producer failure survives successful consumer'),
+            ('pipeline.sh', solutions['pipeline.sh'].replace('status=$?', ':\nstatus=$?'), 'pipeline status captured before another command'),
+            ('statuses.sh', solutions['statuses.sh'].replace('stages=(', ':\nstages=('), 'stage statuses saved immediately'),
+            ('template.sh', solutions['template.sh'].replace("<<'CONFIG'", '<<CONFIG'), 'literal template does not expand expressions'),
+            ('count.sh', 'sleep 30\n', 'stream execution bounded'),
+        ]
+        for name, body, label in failures:
+            write(lab, name, '#!/bin/bash\n' + body)
+            lab.expect([i for i, key in enumerate(solutions, 1) if key != name], label)
+            write(lab, name, '#!/bin/bash\n' + solutions[name])
+        lab.solve('chmod u-x route.sh')
+        lab.expect([1, 3, 4, 5, 6], 'stream submissions require execute permission')
+        lab.solve('chmod u+x route.sh')
+        write(lab, 'count.sh', '#!/bin/bash\nid -u > /home/learner/workspace/flow-validator-uid.txt\n' + solutions['count.sh'])
+        lab.expect([1, 2, 3, 4, 5, 6], 'stream validators execute as learner')
+        lab.solve('test "$(cat flow-validator-uid.txt)" = "$(id -u)"; test "$(id -u)" != 0')
+        write(lab, 'count.sh', '#!/bin/bash\n' + solutions['count.sh'])
+        lab.solve('mv count.sh count-real.sh; ln -s count-real.sh count.sh')
+        lab.expect([1, 2, 4, 5, 6], 'symlink submissions rejected')
+        write(lab, 'count.sh', '#!/bin/bash\n' + solutions['count.sh'])
+        lab.expect([1, 2, 3, 4, 5, 6], 'repeat stream validation stable')
+    two_modes = 'if [[ $# -ne 2 ]]; then ' + invalid + '; fi\ncase "$1" in ok|fail) ;; *) ' + invalid + ' ;; esac\n'
+    challenges = {
+        'mirror.sh': one + 'tee -- "$1"\n',
+        'audit.sh': two_modes + 'set -o pipefail\n' + producer + ' "$1" 2> "$2/errors.txt" | tee -- "$2/data.txt"\nstatus=$?\nexit "$status"\n',
+        'combined.sh': two_modes + 'set -o pipefail\n' + producer + ' "$1" 2>&1 | tr "[:lower:]" "[:upper:]" >> "$2"\nstatus=$?\nexit "$status"\n',
+    }
+    with Lab(slug, challenge=True, course='Shell-Scripting') as lab:
+        for i, (name, body) in enumerate(challenges.items(), 1):
+            write(lab, name, '#!/bin/bash\n' + body)
+            lab.expect(list(range(1, i + 1)), 'stream challenge task ' + str(i))
+        failures = [
+            ('mirror.sh', challenges['mirror.sh'].replace('tee --', 'tee -a --'), 'mirror overwrites instead of appending'),
+            ('mirror.sh', one + 'value=$(cat)\nprintf "%s\\n" "$value" | tee -- "$1"\n', 'mirror preserves exact bytes and trailing newlines'),
+            ('audit.sh', challenges['audit.sh'].replace('set -o pipefail\n', ''), 'audit preserves producer failure'),
+            ('audit.sh', challenges['audit.sh'].replace('2> "$2/errors.txt"', '2>&1'), 'audit errors do not contaminate data'),
+            ('audit.sh', challenges['audit.sh'].replace('tee --', 'tee -a --'), 'audit replaces stale data'),
+            ('combined.sh', challenges['combined.sh'].replace(' >> "$2"', ' > "$2"'), 'combined output appends without truncation'),
+            ('combined.sh', challenges['combined.sh'].replace(' 2>&1', ''), 'combined diagnostics pass through transformation'),
+            ('combined.sh', challenges['combined.sh'].replace('set -o pipefail\n', ''), 'combined logging retains failure'),
+            ('combined.sh', ': > "${2:-/tmp/unused-output}"\n' + challenges['combined.sh'], 'invalid mode cannot truncate output files'),
+        ]
+        for name, body, label in failures:
+            write(lab, name, '#!/bin/bash\n' + body)
+            lab.expect([i for i, key in enumerate(challenges, 1) if key != name], label)
+            write(lab, name, '#!/bin/bash\n' + challenges[name])
+        lab.expect([1, 2, 3], 'repeat stream challenge stable')
+
+
 if __name__ == '__main__':
     with same_uid_activity():
         main()
@@ -509,4 +593,5 @@ if __name__ == '__main__':
         arithmetic_loops()
         functions_organization()
         strings_arrays_patterns()
+        pipes_redirection()
     print('Shell Scripting lab checks passed with concurrent same-UID activity.')

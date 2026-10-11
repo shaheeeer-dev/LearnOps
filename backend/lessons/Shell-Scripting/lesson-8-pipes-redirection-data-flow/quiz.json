@@ -1,0 +1,134 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Which descriptor normally carries diagnostic messages?",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": "2",
+      "explanation": "Standard input is 0, standard output is 1, and standard error is 2.",
+      "points": 10
+    },
+    {
+      "id": "q2",
+      "question": "What does command >run.log 2>&1 do?",
+      "options": [
+        "Sends both streams to run.log",
+        "Sends only stderr to run.log",
+        "Appends both streams",
+        "Pipes stdout to stderr"
+      ],
+      "answer": "Sends both streams to run.log",
+      "explanation": "Stdout opens the file first; stderr then duplicates that destination.",
+      "points": 10
+    },
+    {
+      "id": "q3",
+      "question": "What does command 2>&1 >run.log do when both streams originally go to the terminal?",
+      "options": [
+        "Sends both streams to run.log",
+        "Discards stderr",
+        "Sends stdout to the terminal and stderr to the file",
+        "Sends stdout to run.log and leaves stderr on the original stdout destination"
+      ],
+      "answer": "Sends stdout to run.log and leaves stderr on the original stdout destination",
+      "explanation": "Stderr duplicates the original stdout before stdout is redirected.",
+      "points": 10
+    },
+    {
+      "id": "q4",
+      "question": "A pipeline has statuses 7, 0, and 3. What is its status with pipefail?",
+      "options": [
+        "0",
+        "3",
+        "7",
+        "10"
+      ],
+      "answer": "3",
+      "explanation": "pipefail uses the rightmost nonzero stage status, which is 3 here.",
+      "points": 10
+    },
+    {
+      "id": "q5",
+      "question": "When should you copy PIPESTATUS after a pipeline?",
+      "options": [
+        "After printing a log message",
+        "After assigning status=$?",
+        "Immediately, before another command replaces it",
+        "Only after the script exits"
+      ],
+      "answer": "Immediately, before another command replaces it",
+      "explanation": "Even a simple assignment is a command that can replace PIPESTATUS. Copy the whole array first.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "Why may count stay zero after producer | while read ...?",
+      "options": [
+        "Pipes always drop blank lines",
+        "The loop normally changes a subshell copy of count",
+        "read cannot read a pipe",
+        "The producer resets count"
+      ],
+      "answer": "The loop normally changes a subshell copy of count",
+      "explanation": "Pipeline loop state normally belongs to a subshell. Input redirection keeps the loop in the current shell.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "What does quoting the delimiter in <<'CONFIG' change?",
+      "options": [
+        "It expands variables only",
+        "It removes final newlines",
+        "It disables all output",
+        "It keeps dollar expressions and command substitutions literal in the body"
+      ],
+      "answer": "It keeps dollar expressions and command substitutions literal in the body",
+      "explanation": "A quoted delimiter prevents expansion of the here-document body.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "How does a here-string <<< \"$value\" treat its end?",
+      "options": [
+        "It adds a newline",
+        "It removes all newlines",
+        "It adds a NUL byte",
+        "It always splits spaces"
+      ],
+      "answer": "It adds a newline",
+      "explanation": "A here-string adds a newline; it is not an exact-byte copy of the variable.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "Which command copies stdin to stdout and appends to a file?",
+      "options": [
+        "cat < log.txt",
+        "tee -a -- log.txt",
+        "tee -- log.txt",
+        "printf log.txt"
+      ],
+      "answer": "tee -a -- log.txt",
+      "explanation": "tee copies the stream, and -a selects append instead of overwrite.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "Does diff <(producer_a) <(producer_b) automatically report failures from both producers?",
+      "options": [
+        "Yes, through pipefail",
+        "Yes, through the last two PIPESTATUS elements",
+        "No; the consumer status does not automatically include asynchronous producer statuses",
+        "Only if both outputs are empty"
+      ],
+      "answer": "No; the consumer status does not automatically include asynchronous producer statuses",
+      "explanation": "Process substitutions are not ordinary foreground pipeline stages whose statuses pipefail aggregates.",
+      "points": 10
+    }
+  ]
+}

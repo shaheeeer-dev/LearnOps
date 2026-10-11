@@ -130,3 +130,11 @@ complete, and repeated validation. Protected copies run as learner with the exis
 runtime limits and same-UID concurrency regression. Behavioral validation accepts
 equivalent Bash implementations. Catalog tests require Lesson 6 on fresh and
 upgraded installations. No learner-facing guided solutions are added.
+
+## Lesson 8 — Pipes, Redirection & Data Flow
+
+The six independent exercises cover stream separation, file truncation and quoted paths, current-shell record counts, pipefail, immediate PIPESTATUS capture, and literal here-documents. Three challenge tasks cover byte-preserving tee copies, separate audit logs, and transformed merged streams with append behavior. No guided walkthrough is included.
+
+Validators snapshot submissions and execute them as learner with bounded time/output and the existing per-container process limit. Every case uses a separate learner-owned directory with spaces in its name and seeded output files. Exact stdout, stderr, status, and file bytes are checked; invalid arguments must leave all seeded files unchanged. File checks reject symlinks and oversized outputs.
+
+Regression checks run with concurrent same-UID activity and reject hidden upstream failures, delayed status capture, subshell loop state, dropped blank/unterminated records, unquoted templates, append/overwrite mistakes, merged diagnostic leakage, and newline loss through command substitution. Successful submissions, partial task completion, executable permissions, learner identity, symlink rejection, bounded execution, and repeated validation are also checked.

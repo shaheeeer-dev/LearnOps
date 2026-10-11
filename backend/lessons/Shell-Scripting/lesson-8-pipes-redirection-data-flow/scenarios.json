@@ -1,0 +1,75 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "Why keep diagnostics off stdout in a command-line tool?",
+      "keyPoints": [
+        "Stdout is the data interface for a downstream consumer",
+        "Diagnostics belong on stderr",
+        "A status code communicates success independently of either stream"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "Why does changing redirection order change the output destination?",
+      "keyPoints": [
+        "Bash applies redirections from left to right",
+        "Descriptor duplication copies the current destination",
+        "Later stdout redirection does not move an earlier stderr duplicate"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "How can a failed producer look successful in a pipeline?",
+      "keyPoints": [
+        "Default status is the last command status",
+        "pipefail selects the rightmost nonzero status",
+        "Capture PIPESTATUS immediately for each stage",
+        "Partial output can still exist after failure"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "Why can a loop count remain zero after a pipeline?",
+      "keyPoints": [
+        "Pipeline components normally run in subshell environments",
+        "Changes do not propagate to the parent shell",
+        "Redirect input into a loop or use process substitution",
+        "Do not assume lastpipe is enabled"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "Is process substitution a replacement for reliable producer-status handling?",
+      "keyPoints": [
+        "It exposes command output through a filename-like path",
+        "The producer runs asynchronously",
+        "Its failure is not automatically reflected by the consumer status or pipefail",
+        "Use a foreground pipeline and status capture when failure must be observed"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "A failed export appears green in the job log",
+    "description": "An export produces partial data and then fails. A logging pipeline reports success because tee succeeded, while diagnostics never reach the saved data log.",
+    "setup": "Inspect /opt/flow-practice/broken-export.sh. Run it from ~/workspace so its export.log stays in your workspace. The supplied producer simulates a failed export without network access.",
+    "steps": [
+      "Predict which streams appear in export.log and which appear on the terminal",
+      "Run the script, inspect export.log, and capture its exit status",
+      "Explain why the printed status is zero even though the producer exits 7",
+      "Design separate data and error logs with failure propagation, and explain why partial output must not be treated as a complete export"
+    ],
+    "expectedFinding": "The default pipeline status comes from tee; only stdout enters the pipe. The saved file contains partial data and the job reports success.",
+    "lesson": "Logging data successfully does not prove that its producer completed successfully."
+  },
+  "challengeLab": {
+    "title": "Independent Practice: Streaming Logs and Failure Status",
+    "description": "Create ordinary executable Bash scripts in ~/workspace with #!/bin/bash and LF endings. Use Bash, the supplied producer, and coreutils such as cat, tr, and tee. Every script validates argument count before accessing arguments, running the producer, or writing files. Wrong count or a mode other than ok or fail must produce no stdout, stderr invalid arguments followed by a newline, exit 2, and leave existing output files unchanged. Valid filenames and directories are writable, already have existing parent directories, and may contain spaces. Files are ordinary files, not special devices; handling unavailable paths is outside the graded contract. Do not prompt or start background work. Successful commands exit 0 unless the task specifies preserving a producer failure. The producer is /opt/flow-practice/producer.sh. In ok mode it writes alpha and beta as separate newline-terminated stdout records, stderr producer ready followed by a newline, and exits 0. In fail mode it writes partial followed by a newline to stdout, stderr producer failed followed by a newline, and exits 7. Invoke the supplied producer; do not recreate its output. mirror.sh takes exactly one filename; audit.sh and combined.sh take exactly two arguments. mirror.sh overwrites the file even for empty input and preserves every byte, including a missing final newline. audit.sh overwrites data.txt and errors.txt, including when the producer fails. combined.sh appends to the named file without changing its existing bytes; the merged producer lines retain their order. audit.sh returns 0 or 7, and combined.sh returns 0 or 7, for the supplied modes. No extra output is allowed.",
+    "tasks": [
+      "Create executable mirror.sh that accepts an output filename and uses tee to copy stdin unchanged to stdout and overwrite that file",
+      "Create executable audit.sh that accepts ok or fail and an existing directory, saves producer diagnostics to errors.txt and tees producer stdout to data.txt and the terminal, preserving the pipeline status",
+      "Create executable combined.sh that accepts ok or fail and an output filename, merges producer stderr into stdout before uppercasing both through tr and appending to the file, emits nothing to the terminal, and preserves the pipeline status"
+    ],
+    "noHints": true
+  }
+}

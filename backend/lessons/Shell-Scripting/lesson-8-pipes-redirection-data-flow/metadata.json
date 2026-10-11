@@ -1,0 +1,27 @@
+{
+  "id": "lesson-8-pipes-redirection-data-flow",
+  "slug": "lesson-8-pipes-redirection-data-flow",
+  "title": "Pipes, Redirection & Data Flow",
+  "topic": "Shell Scripting",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 90,
+  "prerequisites": [
+    "lesson-7-strings-arrays-patterns"
+  ],
+  "learningObjectives": [
+    "Route stdin, stdout, and stderr with file descriptors and ordered redirections",
+    "Build streaming pipelines and interpret pipefail and PIPESTATUS",
+    "Keep loop state in the current shell while reading complete text records",
+    "Choose between command substitution, process substitution, and input redirection",
+    "Use literal here-documents and understand here-string newline behavior",
+    "Copy, append, and separate output with tee while preserving failure status"
+  ],
+  "labTasks": [
+    "Create executable streams.sh that accepts one value, prints data=<value> on stdout and received on stderr, and exits 0",
+    "Create executable route.sh that accepts an existing directory, runs the supplied producer in ok mode, and overwrites stdout.txt and stderr.txt in that directory with the separate streams without terminal output",
+    "Create executable count.sh that accepts no arguments, counts stdin records including blank and unterminated records, and prints records=N after the loop",
+    "Create executable pipeline.sh that accepts ok or fail, pipes the supplied producer through tr to uppercase stdout, leaves diagnostics on stderr, and returns the pipeline status with pipefail enabled",
+    "Create executable statuses.sh that accepts ok or fail, pipes the supplied producer into cat with its stdout discarded, saves both PIPESTATUS values immediately, and prints producer=N consumer=N while exiting 0",
+    "Create executable template.sh that accepts no arguments and uses a quoted here-document to print the three literal configuration lines specified in the lesson"
+  ]
+}
