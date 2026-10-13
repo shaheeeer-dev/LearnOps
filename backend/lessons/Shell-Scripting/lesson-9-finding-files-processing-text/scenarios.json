@@ -1,0 +1,74 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "Why is parsing ls output unreliable?",
+      "keyPoints": [
+        "Filenames may contain spaces and newlines",
+        "Display formatting is not a record protocol",
+        "Use find -print0 and a NUL-aware consumer"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "How do you distinguish an empty grep result from a failed search?",
+      "keyPoints": [
+        "Status 0 indicates selected lines",
+        "Status 1 means no selected lines",
+        "GNU grep normally uses 2 for errors",
+        "Do not turn every nonzero status into success"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "Why can uniq leave duplicate service names?",
+      "keyPoints": [
+        "It compares adjacent records",
+        "Sort first when original order is not required",
+        "Choose locale and equality rules explicitly"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "When is cut unsuitable for structured data?",
+      "keyPoints": [
+        "cut works with simple delimiter-separated fields",
+        "Quoted CSV may contain embedded delimiters and newlines",
+        "Use a format-aware parser for CSV or JSON"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "What makes a file inventory reliable?",
+      "keyPoints": [
+        "Specify regular files versus directories and links",
+        "Preserve pathname boundaries",
+        "Check producer failures before trusting partial results",
+        "Do not confuse newline counts with filename counts"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "An inventory counts one filename as two files",
+    "description": "A reporting job counts newline-delimited find output and searches with a regex where a literal service label was intended.",
+    "setup": "Use /opt/text-practice/tree and /opt/text-practice/events.txt. The tree includes a filename containing a newline, a directory ending in .log, hidden files, and symlinks.",
+    "steps": [
+      "Compare find output with the actual regular-file inventory",
+      "Explain why counting newline characters in path output overcounts",
+      "Compare grep api.v1 with grep -F api.v1 against events.txt",
+      "Specify a filename transport and search mode that preserve the intended meaning"
+    ],
+    "expectedFinding": "Newline-separated paths do not preserve filename boundaries; the regex dot matches any character, including the x in apixv1.",
+    "lesson": "Choose the record separator and matching language before building the pipeline."
+  },
+  "challengeLab": {
+    "title": "Independent Practice: Inventories and Text Reports",
+    "description": "Create ordinary executable Bash scripts in ~/workspace with #!/bin/bash and LF endings. Use Bash, find, grep, and coreutils rather than Python, sed, or awk. Wrong argument counts produce no stdout, stderr invalid arguments followed by a newline, and exit 2 before processing input. Valid paths are absolute, readable, and exist, and may contain spaces. Do not modify inputs, prompt, or start background work. Text input is ASCII without NUL bytes; final records may lack a newline. Unless explicitly stated otherwise, output records end with a newline, success exits 0, and stderr is empty. Set LC_ALL=C for deterministic ordering. Empty stdin normally produces no output. Follow each task exception below. inventory.sh counts all regular files recursively, including hidden files, and prints files=0 for an empty tree. summary.sh always prints three lines in INFO, WARN, ERROR order, including zero counts. A prefix requires a literal space, not a tab; ignore other records. common.sh treats duplicate lines as one set member, includes a blank line if both files contain one, and prints nothing for an empty intersection. All challenge scripts exit 0 for valid inputs. Valid trees have no inaccessible directories. Use NUL-aware discovery for inventory.sh and sort/comm for common.sh.",
+    "tasks": [
+      "Create executable inventory.sh that accepts one absolute directory and prints files=N for all regular files beneath it without following symlinks, counting filenames containing newlines once",
+      "Create executable summary.sh that accepts no arguments and prints INFO=N, WARN=N, and ERROR=N counts for records beginning with the corresponding uppercase level and one literal space",
+      "Create executable common.sh that accepts two readable absolute filenames and prints distinct lines present in both files in C-locale lexical order"
+    ],
+    "noHints": true
+  }
+}

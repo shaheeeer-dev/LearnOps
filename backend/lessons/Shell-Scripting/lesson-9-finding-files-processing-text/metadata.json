@@ -1,0 +1,27 @@
+{
+  "id": "lesson-9-finding-files-processing-text",
+  "slug": "lesson-9-finding-files-processing-text",
+  "title": "Finding Files & Processing Text",
+  "topic": "Shell Scripting",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 90,
+  "prerequisites": [
+    "lesson-8-pipes-redirection-data-flow"
+  ],
+  "learningObjectives": [
+    "Find files with explicit type, name, depth, and symlink rules",
+    "Pass filenames safely using NUL separators and batched execution",
+    "Distinguish literal grep searches from regular expressions and handle no-match status",
+    "Select fields and count text without losing empty or unterminated records",
+    "Sort, deduplicate, and summarize records deterministically",
+    "Compare sets of lines while respecting sorted-input requirements"
+  ],
+  "labTasks": [
+    "Create executable findlogs.sh that accepts one absolute directory and prints all regular files whose basename ends in .log as sorted NUL-terminated full paths without following symlinks",
+    "Create executable literal.sh that accepts one literal pattern and prints matching stdin lines unchanged using fixed-string matching, returning 0 for matches and 1 for no matches",
+    "Create executable fields.sh that accepts no arguments and selects tab-separated fields one and three from each stdin record, preserving empty fields and passing delimiter-free records through",
+    "Create executable unique.sh that accepts no arguments and prints distinct stdin lines in C-locale lexical order, retaining one blank line when present",
+    "Create executable frequency.sh that accepts no arguments and prints count and name separated by one tab for each distinct service name, sorted by name in C-locale order",
+    "Create executable window.sh that accepts no arguments and copies the first three stdin lines, preserving an unterminated final line"
+  ]
+}

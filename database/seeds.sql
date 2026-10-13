@@ -159,3 +159,12 @@ INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id)
 SELECT child.id, parent.id FROM lessons child JOIN lessons parent ON
   child.slug = 'lesson-8-pipes-redirection-data-flow' AND parent.slug = 'lesson-7-strings-arrays-patterns'
 ON CONFLICT DO NOTHING;
+
+INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes, description)
+VALUES ('d9090909-9090-4090-8090-909090909090', 'lesson-9-finding-files-processing-text', 'Finding Files & Processing Text', 'Shell Scripting', 'Beginner', 90,
+        'Find files safely, search literal text and patterns, select fields, sort and count records, and compare line sets.')
+ON CONFLICT (slug) DO NOTHING;
+INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id)
+SELECT child.id, parent.id FROM lessons child JOIN lessons parent ON
+  child.slug = 'lesson-9-finding-files-processing-text' AND parent.slug = 'lesson-8-pipes-redirection-data-flow'
+ON CONFLICT DO NOTHING;

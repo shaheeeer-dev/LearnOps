@@ -43,7 +43,7 @@ try:
     sql(schema)
     sql(legacy)
     sql("UPDATE lessons SET title='Introduction to Bash', description='Legacy outline' WHERE slug='lesson-1-bash-basics'")
-    sql("DELETE FROM lessons WHERE slug IN ('lesson-2-files-directories-links','lesson-3-reading-editing-finding','lesson-5-advanced-permissions','lesson-7-package-management','lesson-8-processes-terminal-sessions','lesson-9-boot-process-systemd','lesson-10-logs-log-rotation','lesson-2-variables-quoting-expansion','lesson-3-input-output-arguments','lesson-4-conditions-decisions','lesson-5-arithmetic-loops','lesson-6-functions-organization','lesson-7-strings-arrays-patterns','lesson-8-pipes-redirection-data-flow'); "
+    sql("DELETE FROM lessons WHERE slug IN ('lesson-2-files-directories-links','lesson-3-reading-editing-finding','lesson-5-advanced-permissions','lesson-7-package-management','lesson-8-processes-terminal-sessions','lesson-9-boot-process-systemd','lesson-10-logs-log-rotation','lesson-2-variables-quoting-expansion','lesson-3-input-output-arguments','lesson-4-conditions-decisions','lesson-5-arithmetic-loops','lesson-6-functions-organization','lesson-7-strings-arrays-patterns','lesson-8-pipes-redirection-data-flow','lesson-9-finding-files-processing-text'); "
         "INSERT INTO lesson_prerequisites VALUES ('22222222-2222-2222-2222-222222222222','11111111-1111-1111-1111-111111111111'); "
         "INSERT INTO users(id,email) VALUES ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','test@example.invalid'); "
         "INSERT INTO lesson_progress(user_id,lesson_id,status,score) VALUES "
@@ -56,14 +56,14 @@ try:
     assert sql("SELECT l.slug || ':' || p.status || ':' || p.score FROM lesson_progress p JOIN lessons l ON l.id=p.lesson_id") == 'lesson-4-linux-permissions:completed:100'
     assert sql("SELECT count(*) FROM lessons WHERE slug IN ('lesson-2-linux-permissions','lesson-3-users-groups')") == '0'
     query = "SELECT l.slug || '>' || p.slug FROM lesson_prerequisites e JOIN lessons l ON l.id=e.lesson_id JOIN lessons p ON p.id=e.prerequisite_lesson_id ORDER BY l.slug,p.slug"
-    expected = '\n'.join(sorted(['lesson-8-pipes-redirection-data-flow>lesson-7-strings-arrays-patterns', 'lesson-7-strings-arrays-patterns>lesson-6-functions-organization', 'lesson-6-functions-organization>lesson-5-arithmetic-loops', 'lesson-5-arithmetic-loops>lesson-4-conditions-decisions', 'lesson-4-conditions-decisions>lesson-3-input-output-arguments', 'lesson-3-input-output-arguments>lesson-2-variables-quoting-expansion', 'lesson-2-variables-quoting-expansion>lesson-1-bash-basics', 'lesson-2-files-directories-links>lesson-1-linux-basics', 'lesson-3-reading-editing-finding>lesson-2-files-directories-links', 'lesson-4-linux-permissions>lesson-3-reading-editing-finding', 'lesson-5-advanced-permissions>lesson-4-linux-permissions', 'lesson-6-users-groups>lesson-5-advanced-permissions', 'lesson-7-package-management>lesson-6-users-groups', 'lesson-8-processes-terminal-sessions>lesson-7-package-management', 'lesson-9-boot-process-systemd>lesson-8-processes-terminal-sessions', 'lesson-10-logs-log-rotation>lesson-9-boot-process-systemd']))
+    expected = '\n'.join(sorted(['lesson-9-finding-files-processing-text>lesson-8-pipes-redirection-data-flow', 'lesson-8-pipes-redirection-data-flow>lesson-7-strings-arrays-patterns', 'lesson-7-strings-arrays-patterns>lesson-6-functions-organization', 'lesson-6-functions-organization>lesson-5-arithmetic-loops', 'lesson-5-arithmetic-loops>lesson-4-conditions-decisions', 'lesson-4-conditions-decisions>lesson-3-input-output-arguments', 'lesson-3-input-output-arguments>lesson-2-variables-quoting-expansion', 'lesson-2-variables-quoting-expansion>lesson-1-bash-basics', 'lesson-2-files-directories-links>lesson-1-linux-basics', 'lesson-3-reading-editing-finding>lesson-2-files-directories-links', 'lesson-4-linux-permissions>lesson-3-reading-editing-finding', 'lesson-5-advanced-permissions>lesson-4-linux-permissions', 'lesson-6-users-groups>lesson-5-advanced-permissions', 'lesson-7-package-management>lesson-6-users-groups', 'lesson-8-processes-terminal-sessions>lesson-7-package-management', 'lesson-9-boot-process-systemd>lesson-8-processes-terminal-sessions', 'lesson-10-logs-log-rotation>lesson-9-boot-process-systemd']))
     assert sql(query) == expected
     sql('CREATE DATABASE fresh')
     sql(schema, 'fresh')
     sql(seeds, 'fresh')
     sql(migration, 'fresh')
     assert sql(query, 'fresh') == expected
-    assert sql('SELECT count(*) FROM lessons', 'fresh') == '18'
+    assert sql('SELECT count(*) FROM lessons', 'fresh') == '19'
     for database in ['postgres', 'fresh']:
         assert sql("SELECT title || ':' || estimated_time_minutes FROM lessons WHERE slug='lesson-6-users-groups'", database) == 'Users, Groups & Sudo:80'
         assert sql("SELECT id FROM lessons WHERE slug='lesson-6-users-groups'", database) == '33333333-3333-3333-3333-333333333333'
@@ -105,6 +105,9 @@ try:
 
     for database in ['postgres', 'fresh']:
         assert sql("SELECT id || ':' || title FROM lessons WHERE slug='lesson-8-pipes-redirection-data-flow'", database) == 'c8080808-8080-4080-8080-808080808080:Pipes, Redirection & Data Flow'
+
+    for database in ['postgres', 'fresh']:
+        assert sql("SELECT id || ':' || title FROM lessons WHERE slug='lesson-9-finding-files-processing-text'", database) == 'd9090909-9090-4090-8090-909090909090:Finding Files & Processing Text'
 
     # Old lab-written scores must not count as evidence of passing a quiz.
     assert sql("SELECT quiz_passed FROM lesson_progress") == 'f'

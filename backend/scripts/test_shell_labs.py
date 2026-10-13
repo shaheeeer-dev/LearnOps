@@ -584,6 +584,90 @@ exit 0
         lab.expect([1, 2, 3], 'repeat stream challenge stable')
 
 
+def finding_files_text():
+    slug = 'lesson-9-finding-files-processing-text'
+    invalid = "printf '%s\\n' 'invalid arguments' >&2; exit 2"
+    def guard(n):
+        return 'if [[ $# -ne ' + str(n) + ' ]]; then ' + invalid + '; fi\nexport LC_ALL=C\n'
+    solutions = {
+        'findlogs.sh': guard(1) + 'set -o pipefail\nfind -P "$1" -type f -name "*.log" -print0 | sort -z\n',
+        'literal.sh': guard(1) + 'grep -F -- "$1"\n',
+        'fields.sh': guard(0) + 'cut -f1,3\n',
+        'unique.sh': guard(0) + 'sort -u\n',
+        'frequency.sh': guard(0) + '''set -o pipefail
+sort | uniq -c | while read -r count name; do
+    printf '%s\t%s\n' "$count" "$name"
+done
+''',
+        'window.sh': guard(0) + 'head -n 3\n',
+    }
+    with Lab(slug, course='Shell-Scripting') as lab:
+        for i, (name, body) in enumerate(solutions.items(), 1):
+            write(lab, name, '#!/bin/bash\n' + body)
+            lab.expect(list(range(1, i + 1)), 'independent text task ' + str(i))
+        failures = [
+            ('findlogs.sh', solutions['findlogs.sh'].replace('-print0 | sort -z', '-print | sort'), 'filename newlines preserve NUL boundaries'),
+            ('findlogs.sh', solutions['findlogs.sh'].replace('find -P', 'find -L'), 'file search excludes symlinks'),
+            ('findlogs.sh', solutions['findlogs.sh'].replace('-type f ', ''), 'log directories do not count as regular files'),
+            ('literal.sh', solutions['literal.sh'].replace('grep -F', 'grep'), 'search patterns remain literal'),
+            ('literal.sh', solutions['literal.sh'] + 'exit 0\n', 'no-match status remains distinct'),
+            ('fields.sh', solutions['fields.sh'].replace('-f1,3', '-f1,2'), 'selected fields match the contract'),
+            ('fields.sh', solutions['fields.sh'].replace('cut ', 'cut -s '), 'delimiter-free lines are retained'),
+            ('unique.sh', solutions['unique.sh'].replace('sort -u', 'uniq'), 'nonadjacent duplicates are removed'),
+            ('frequency.sh', solutions['frequency.sh'].replace('sort | uniq', 'cat | uniq'), 'frequency groups repeated names across input'),
+            ('window.sh', guard(0) + 'value=$(head -n 3)\nprintf "%s\\n" "$value"\n', 'window preserves final newline state'),
+            ('unique.sh', 'sleep 30\n', 'text validator bounds runtime'),
+        ]
+        for name, body, label in failures:
+            write(lab, name, '#!/bin/bash\n' + body)
+            lab.expect([i for i, key in enumerate(solutions, 1) if key != name], label)
+            write(lab, name, '#!/bin/bash\n' + solutions[name])
+        lab.solve('chmod u-x unique.sh')
+        lab.expect([1, 2, 3, 5, 6], 'text submissions require execute permission')
+        lab.solve('chmod u+x unique.sh')
+        write(lab, 'unique.sh', '#!/bin/bash\nid -u > /home/learner/workspace/text-validator-uid.txt\n' + solutions['unique.sh'])
+        lab.expect([1, 2, 3, 4, 5, 6], 'text scripts execute as learner')
+        lab.solve('test "$(cat text-validator-uid.txt)" = "$(id -u)"; test "$(id -u)" != 0')
+        write(lab, 'unique.sh', '#!/bin/bash\n' + solutions['unique.sh'])
+        lab.solve('mv unique.sh unique-real.sh; ln -s unique-real.sh unique.sh')
+        lab.expect([1, 2, 3, 5, 6], 'text symlink submissions rejected')
+        write(lab, 'unique.sh', '#!/bin/bash\n' + solutions['unique.sh'])
+        lab.expect([1, 2, 3, 4, 5, 6], 'repeat text validation stable')
+    challenges = {
+        'inventory.sh': guard(1) + '''count=0
+while IFS= read -r -d '' path; do count=$((count + 1)); done < <(find -P "$1" -type f -print0)
+printf 'files=%s\n' "$count"
+''',
+        'summary.sh': guard(0) + '''info=0; warn=0; error=0
+while IFS= read -r line || [[ -n "$line" ]]; do
+    case "$line" in
+        'INFO '*) info=$((info + 1)) ;;
+        'WARN '*) warn=$((warn + 1)) ;;
+        'ERROR '*) error=$((error + 1)) ;;
+    esac
+done
+printf 'INFO=%s\nWARN=%s\nERROR=%s\n' "$info" "$warn" "$error"
+''',
+        'common.sh': guard(2) + 'comm -12 <(sort -u -- "$1") <(sort -u -- "$2")\n',
+    }
+    with Lab(slug, challenge=True, course='Shell-Scripting') as lab:
+        for i, (name, body) in enumerate(challenges.items(), 1):
+            write(lab, name, '#!/bin/bash\n' + body)
+            lab.expect(list(range(1, i + 1)), 'text challenge task ' + str(i))
+        failures = [
+            ('inventory.sh', challenges['inventory.sh'].replace("-d '' ", '').replace('-print0', '-print'), 'inventory counts filenames rather than displayed lines'),
+            ('inventory.sh', challenges['inventory.sh'].replace('find -P', 'find -L'), 'inventory does not traverse linked directories'),
+            ('summary.sh', challenges['summary.sh'].replace("'ERROR '*", "'ERROR'*"), 'severity requires a literal separating space'),
+            ('summary.sh', challenges['summary.sh'].replace(' || [[ -n "$line" ]]', ''), 'summary counts unterminated final records'),
+            ('common.sh', challenges['common.sh'].replace('sort -u', 'sort'), 'common values have set semantics'),
+        ]
+        for name, body, label in failures:
+            write(lab, name, '#!/bin/bash\n' + body)
+            lab.expect([i for i, key in enumerate(challenges, 1) if key != name], label)
+            write(lab, name, '#!/bin/bash\n' + challenges[name])
+        lab.expect([1, 2, 3], 'repeat text challenge stable')
+
+
 if __name__ == '__main__':
     with same_uid_activity():
         main()
@@ -594,4 +678,5 @@ if __name__ == '__main__':
         functions_organization()
         strings_arrays_patterns()
         pipes_redirection()
+        finding_files_text()
     print('Shell Scripting lab checks passed with concurrent same-UID activity.')

@@ -1,0 +1,134 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Which find expression selects regular files ending in .log?",
+      "options": [
+        "-type f -name '*.log'",
+        "-type d -name '*.log'",
+        "-name *.log",
+        "-type l"
+      ],
+      "answer": "-type f -name '*.log'",
+      "explanation": "Quote the pattern so find, rather than the shell, interprets it; -type f excludes directories.",
+      "points": 10
+    },
+    {
+      "id": "q2",
+      "question": "Why use find -print0 with xargs -0?",
+      "options": [
+        "To sort names",
+        "To preserve filenames containing whitespace and newlines",
+        "To ignore errors",
+        "To follow symlinks"
+      ],
+      "answer": "To preserve filenames containing whitespace and newlines",
+      "explanation": "NUL cannot occur in a Unix filename, so it unambiguously separates paths.",
+      "points": 10
+    },
+    {
+      "id": "q3",
+      "question": "What does grep -F do?",
+      "options": [
+        "Ignores case",
+        "Matches only whole lines",
+        "Interprets the pattern as a fixed string",
+        "Searches directories only"
+      ],
+      "answer": "Interprets the pattern as a fixed string",
+      "explanation": "Metacharacters such as dots and brackets become ordinary pattern characters.",
+      "points": 10
+    },
+    {
+      "id": "q4",
+      "question": "What does GNU grep status 1 normally mean?",
+      "options": [
+        "Permission denied",
+        "Invalid regular expression",
+        "A matching line was found",
+        "No lines were selected"
+      ],
+      "answer": "No lines were selected",
+      "explanation": "No-match is distinct from an operational error, normally status 2.",
+      "points": 10
+    },
+    {
+      "id": "q5",
+      "question": "Why sort before uniq?",
+      "options": [
+        "uniq only compares adjacent lines",
+        "uniq requires numbers",
+        "sort removes all blank lines",
+        "sort always preserves input order"
+      ],
+      "answer": "uniq only compares adjacent lines",
+      "explanation": "Sorting groups equal lines; uniq alone does not remove separated duplicates.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "Which sort option compares numeric values?",
+      "options": [
+        "-r",
+        "-n",
+        "-z",
+        "-u"
+      ],
+      "answer": "-n",
+      "explanation": "Default lexical order differs from numeric order, such as 10 sorting before 2.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "What does wc -l count?",
+      "options": [
+        "All logical records including an unterminated final record",
+        "Words",
+        "Newline characters",
+        "Bytes"
+      ],
+      "answer": "Newline characters",
+      "explanation": "A final record without a newline does not increase wc -l.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "What does cut -f1,3 use as its default delimiter?",
+      "options": [
+        "Comma",
+        "Any whitespace",
+        "Colon",
+        "Tab"
+      ],
+      "answer": "Tab",
+      "explanation": "cut field mode defaults to a literal tab, not arbitrary runs of spaces.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "What must be true before comm compares two files?",
+      "options": [
+        "Both are sorted under compatible ordering rules",
+        "They have the same line count",
+        "Neither contains duplicates",
+        "Both end in .txt"
+      ],
+      "answer": "Both are sorted under compatible ordering rules",
+      "explanation": "Use the same locale and sorting rules for both inputs and comm.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "What does find -P do?",
+      "options": [
+        "Follows every symlink",
+        "Uses the default policy of not following symlinks",
+        "Deletes broken links",
+        "Limits traversal to one level"
+      ],
+      "answer": "Uses the default policy of not following symlinks",
+      "explanation": "With -P, a symlink itself is inspected and symlinked directories are not traversed.",
+      "points": 10
+    }
+  ]
+}
