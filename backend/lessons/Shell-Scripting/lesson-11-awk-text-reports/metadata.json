@@ -1,0 +1,27 @@
+{
+  "id": "lesson-11-awk-text-reports",
+  "slug": "lesson-11-awk-text-reports",
+  "title": "awk & Text Reports",
+  "topic": "Shell Scripting",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 90,
+  "prerequisites": [
+    "lesson-10-sed-stream-editing"
+  ],
+  "learningObjectives": [
+    "Use awk patterns and actions with BEGIN and END rules",
+    "Choose record and field separators and preserve original records when needed",
+    "Compare numeric fields and format calculated reports precisely",
+    "Aggregate with associative arrays while preserving explicit output order",
+    "Pass shell data safely and write reusable awk functions",
+    "Validate input before publishing results and combine multiple input files correctly"
+  ],
+  "labTasks": [
+    "Create executable fields.sh that accepts no arguments and prints fields one and three of each three-field tab-separated stdin record with a tab between them, preserving empty fields",
+    "Create executable slow.sh that accepts no arguments and prints whole service-duration records whose numeric duration is at least 100, preserving their original text",
+    "Create executable stats.sh that accepts no arguments and prints count, sum, max, and average for integer stdin records using the exact four-line report format in the lesson",
+    "Create executable totals.sh that accepts no arguments and sums tab-separated service amounts, printing service and total separated by a tab in first-seen service order",
+    "Create executable annotate.sh that accepts no arguments and prefixes every stdin record with its one-based record number and default-whitespace field count, separated by tabs, preserving the original record text",
+    "Create executable labels.sh that accepts no arguments and uppercases each whole stdin record then replaces every literal space with an underscore while preserving tabs and other characters"
+  ]
+}

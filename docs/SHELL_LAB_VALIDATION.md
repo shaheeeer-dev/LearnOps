@@ -150,3 +150,9 @@ The restricted container fixtures include hidden files, a directory ending in .l
 Six independent exercises cover global literal-scheme substitution, addressed printing, comment and blank removal, captured field rewrites, repeated marker ranges, and token masking. Three challenge tasks cover assignment normalization, literal dynamic replacements, and adjacent-record deduplication without sorting. No guided walkthrough is included.
 
 Regression cases cover multiple matches, exact anchors, empty values, spaces and tabs, unmatched/repeated range markers, replacement ampersands and backslashes, delimiters, and nonadjacent or blank duplicate records. Valid solutions are checked alongside common mistakes. The validator retains protected snapshots, learner execution, bounded output/time, per-container process limits, same-UID concurrency checks, execute permission and symlink checks, and repeatability. All graded records are newline-terminated ASCII without NUL or CR.
+
+## Lesson 11 — awk & Text Reports
+
+Six independent exercises cover TSV field selection, numeric thresholds, statistics with empty/negative input, first-seen grouped totals, original-record annotation, and string normalization. Three challenge tasks cover whole-input validation with guarded END output, two-file lookup including an empty first file, and grouped request reports. No guided walkthrough is included.
+
+Regression cases reject lost empty fields, threshold boundary mistakes, zero-initialized negative maxima, empty-input division, truthiness-based key tracking, rebuilt record spacing, incomplete substitutions, validation output after exit, numeric-prefix coercion, NR==FNR empty-file bugs, missing/empty/zero confusion, and incorrect grouped calculations. Protected snapshots, learner identity, execution bounds, per-container process limits, same-UID concurrency, executable permissions, submission symlink rejection, and repeatability remain covered.

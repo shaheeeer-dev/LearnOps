@@ -739,6 +739,84 @@ sed "s|^DEST=.*$|DEST=$value|"
         lab.expect([1, 2, 3], 'repeat sed challenge stable')
 
 
+def awk_text_reports():
+    slug = 'lesson-11-awk-text-reports'
+    invalid = "printf '%s\\n' 'invalid arguments' >&2; exit 2"
+    def script(program, count=0, options=''):
+        return ('#!/bin/bash\nif [[ $# -ne ' + str(count) + ' ]]; then ' + invalid +
+                '; fi\nexport LC_ALL=C\nawk ' + options + ' ' + shlex.quote(program) +
+                (' "$1" "$2"' if count == 2 else '') + '\n')
+    tab = "-F '\\t'"
+    programs = {
+        'fields.sh': ('BEGIN { OFS="\t" } { print $1, $3 }', tab),
+        'slow.sh': ('$2 + 0 >= 100 { print $0 }', tab),
+        'stats.sh': (r'''{ v=$1+0; total+=v; if (NR==1 || v>maximum) maximum=v }
+END { printf "count=%d\nsum=%d\nmax=%d\naverage=%.2f\n", NR, total, (NR ? maximum : 0), (NR ? total/NR : 0) }''', ''),
+        'totals.sh': (r'''{ k=$1; if (!(k in sums)) order[++n]=k; sums[k]+=$2+0 }
+END { for(i=1;i<=n;i++) { k=order[i]; printf "%s\t%d\n", k,sums[k] } }''', tab),
+        'annotate.sh': (r'{ printf "%d\t%d\t%s\n", NR,NF,$0 }', ''),
+        'labels.sh': ('{ label=toupper($0); gsub(/ /,"_",label); print label }', ''),
+    }
+    solutions = {name: script(program, options=options) for name, (program, options) in programs.items()}
+    with Lab(slug, course='Shell-Scripting') as lab:
+        for i, (name, body) in enumerate(solutions.items(), 1):
+            write(lab, name, body)
+            lab.expect(list(range(1, i + 1)), 'independent awk task ' + str(i))
+        failures = [
+            ('fields.sh', script(programs['fields.sh'][0]), 'tabs preserve empty fields'),
+            ('slow.sh', solutions['slow.sh'].replace('>= 100', '> 100'), 'duration threshold includes boundary'),
+            ('stats.sh', solutions['stats.sh'].replace('NR==1 || ', ''), 'maximum supports all-negative input'),
+            ('stats.sh', solutions['stats.sh'].replace('(NR ? total/NR : 0)', 'total/NR'), 'empty input avoids division by zero'),
+            ('totals.sh', solutions['totals.sh'].replace('!(k in sums)', '!sums[k]'), 'zero totals do not duplicate keys'),
+            ('annotate.sh', script(r'{ $1=$1; printf "%d\t%d\t%s\n", NR,NF,$0 }'), 'original record spacing is preserved'),
+            ('labels.sh', solutions['labels.sh'].replace('gsub(', 'sub('), 'all literal spaces are replaced'),
+            ('labels.sh', solutions['labels.sh'].replace('/ /', '/[[:space:]]/'), 'tabs are not converted to underscores'),
+            ('labels.sh', '#!/bin/bash\nsleep 30\n', 'awk runtime is bounded'),
+        ]
+        for name, body, label in failures:
+            write(lab, name, body)
+            lab.expect([i for i, key in enumerate(solutions, 1) if key != name], label)
+            write(lab, name, solutions[name])
+        lab.solve('chmod u-x fields.sh')
+        lab.expect([2, 3, 4, 5, 6], 'awk scripts require execute permission')
+        lab.solve('chmod u+x fields.sh')
+        write(lab, 'labels.sh', solutions['labels.sh'].replace('export LC_ALL=C', 'id -u > /home/learner/workspace/awk-validator-uid.txt\nexport LC_ALL=C'))
+        lab.expect([1, 2, 3, 4, 5, 6], 'awk scripts execute as learner')
+        lab.solve('test "$(cat awk-validator-uid.txt)" = "$(id -u)"; test "$(id -u)" != 0')
+        write(lab, 'labels.sh', solutions['labels.sh'])
+        lab.solve('mv labels.sh labels-real.sh; ln -s labels-real.sh labels.sh')
+        lab.expect([1, 2, 3, 4, 5], 'symlink awk submissions rejected')
+        write(lab, 'labels.sh', solutions['labels.sh'])
+        lab.expect([1, 2, 3, 4, 5, 6], 'repeat awk validation stable')
+    checked = r'''NF!=2 || $1 !~ /^[a-z][a-z0-9_-]*$/ || $2 !~ /^[0-9]+$/ || $2+0>100000 {
+    failed=1; print "invalid record" > "/dev/stderr"; exit 2
+}
+{ total+=$2+0 }
+END { if (!failed) printf "total=%d\n", total }'''
+    lookup = r'''FILENAME == ARGV[1] { values[$1]=$2; next }
+{ k=$1; printf "%s=%s\n", k, (k in values ? values[k] : "UNKNOWN") }'''
+    report = r'''{ k=$1; if (!(k in counts)) order[++n]=k; counts[k]++; if($2=="fail") failed[k]++; sums[k]+=$3+0 }
+END { for(i=1;i<=n;i++) { k=order[i]; printf "%s\t%d\t%d\t%.2f\n", k,counts[k],failed[k],sums[k]/counts[k] } }'''
+    challenges = {'checked.sh': script(checked, options=tab), 'lookup.sh': script(lookup, count=2, options=tab), 'report.sh': script(report, options=tab)}
+    with Lab(slug, challenge=True, course='Shell-Scripting') as lab:
+        for i, (name, body) in enumerate(challenges.items(), 1):
+            write(lab, name, body)
+            lab.expect(list(range(1, i + 1)), 'awk challenge task ' + str(i))
+        failures = [
+            ('checked.sh', challenges['checked.sh'].replace('if (!failed) ', ''), 'END does not publish a failed validation'),
+            ('checked.sh', challenges['checked.sh'].replace('$2 !~ /^[0-9]+$/ || ', ''), 'numeric coercion is not validation'),
+            ('lookup.sh', challenges['lookup.sh'].replace('FILENAME == ARGV[1]', 'NR == FNR'), 'empty mapping does not swallow requests'),
+            ('lookup.sh', challenges['lookup.sh'].replace('k in values ?', 'values[k] ?'), 'lookup preserves existing zero and empty values'),
+            ('report.sh', challenges['report.sh'].replace('if($2=="fail") ', ''), 'failed counts exclude successful requests'),
+            ('report.sh', challenges['report.sh'].replace('sums[k]/counts[k]', 'sums[k]'), 'averages divide by per-service count'),
+        ]
+        for name, body, label in failures:
+            write(lab, name, body)
+            lab.expect([i for i, key in enumerate(challenges, 1) if key != name], label)
+            write(lab, name, challenges[name])
+        lab.expect([1, 2, 3], 'repeat awk challenge stable')
+
+
 if __name__ == '__main__':
     with same_uid_activity():
         main()
@@ -751,4 +829,5 @@ if __name__ == '__main__':
         pipes_redirection()
         finding_files_text()
         sed_stream_editing()
+        awk_text_reports()
     print('Shell Scripting lab checks passed with concurrent same-UID activity.')

@@ -1,0 +1,74 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "Why can a TSV parser lose empty columns with default awk splitting?",
+      "keyPoints": [
+        "Default FS treats runs of whitespace specially",
+        "An explicit tab separator preserves adjacent empty fields",
+        "Choose the input grammar before selecting fields"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "How do you produce repeatable grouped output?",
+      "keyPoints": [
+        "Array traversal order is unspecified",
+        "Store first-seen keys in a numeric order array",
+        "Use membership rather than truthiness for zero totals"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "Why can an invalid-input exit still print a report?",
+      "keyPoints": [
+        "END rules still execute after exit",
+        "Keep an error flag",
+        "Guard report output in END",
+        "Avoid printing partial results before validation completes"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "Why can NR==FNR misidentify the second file?",
+      "keyPoints": [
+        "NR counts all records and FNR counts the current file",
+        "An empty first file does not advance NR",
+        "Compare FILENAME with the intended first argument or use an explicit phase marker"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "How should external values be passed to awk?",
+      "keyPoints": [
+        "Keep program source single-quoted",
+        "Use -v for ordinary scalar parameters",
+        "Use ENVIRON for literal environment strings when backslash interpretation matters",
+        "Never concatenate untrusted values into executable source"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "An empty mapping silently drops every request",
+    "description": "A lookup job uses NR==FNR to load a mapping. When that file is empty, request records are mistaken for mapping entries and no output is produced.",
+    "setup": "Inspect /opt/awk-practice/broken-lookup.sh, mapping.tsv, empty.tsv, and requests.txt. The script reads the paths supplied as its two arguments and never modifies them.",
+    "steps": [
+      "Run the supplied lookup with the populated mapping and inspect zero and empty values",
+      "Run it again with empty.tsv as the mapping",
+      "Explain why the total and per-file record counters are equal in the requests file",
+      "Specify explicit file identification and a membership test that distinguish absent keys from empty values"
+    ],
+    "expectedFinding": "An empty first file leaves NR at zero; NR==FNR remains true throughout the second file. Testing values as booleans also misclassifies zero or empty values.",
+    "lesson": "Identify the input phase explicitly and test whether a key exists, not whether its value is truthy."
+  },
+  "challengeLab": {
+    "title": "Independent Practice: Validated Reports and Lookups",
+    "description": "Create ordinary executable Bash scripts in ~/workspace with #!/bin/bash and LF endings. Use awk for processing; Bash may check argument counts. Do not implement transformations with Python, sed, grep, sort, or shell loops. Wrong argument count produces no stdout, stderr invalid arguments followed by a newline, and exit 2 before reading input. Inputs are ASCII without NUL or CR and may have an unterminated final record. Every output record ends with a newline. Valid invocations exit 0 with empty stderr unless a task explicitly specifies invalid-record handling. Use the C locale, do not modify input files, prompt, or start background work. Inputs are bounded to 1000 records with numeric magnitudes at most 100000 unless testing invalid records. checked.sh accepts exactly two tab-separated fields per record. Service names match [a-z][a-z0-9_-]*; amounts match [0-9]+ and must be at most 100000. Blank records, signs, decimals, extra fields, and whitespace inside fields are invalid. Leading zeros are decimal. On any invalid record, emit exactly invalid record with a newline to stderr and exit 2 without any stdout, including when valid records came first. Empty input prints total=0. lookup.sh takes two distinct readable absolute file paths, possibly containing spaces. Mapping records have exactly two tab-separated fields, a unique nonempty lowercase service key and an arbitrary ASCII value which may be empty but contains no tabs. Requests contain one key per record; preserve request order and duplicates. Existing zero and empty values must be printed as stored. report.sh reads exactly three tab-separated fields per record, service, status (ok or fail), and integer duration 0 through 100000. Print service, count, failed count, and average with two decimals, separated by tabs. Empty input prints no records. Only checked.sh must reject malformed records; other challenge inputs satisfy their stated grammars.",
+    "tasks": [
+      "Create executable checked.sh that accepts no arguments, validates every tab-separated service amount, and prints total=N only when the entire input is valid; an invalid record prints invalid record on stderr and exits 2 with no stdout",
+      "Create executable lookup.sh that accepts a mapping filename and a requests filename and prints key=value for each request, using UNKNOWN only for absent keys and supporting an empty mapping file",
+      "Create executable report.sh that accepts no arguments and prints per-service request count, failed count, and average duration in first-seen service order with tab-separated fields"
+    ],
+    "noHints": true
+  }
+}

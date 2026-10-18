@@ -1,0 +1,134 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "What does $0 represent?",
+      "options": [
+        "The whole current record",
+        "The first field",
+        "The script filename",
+        "The record count"
+      ],
+      "answer": "The whole current record",
+      "explanation": "Fields start at $1; $0 retains the complete record until modified.",
+      "points": 10
+    },
+    {
+      "id": "q2",
+      "question": "Which separator preserves empty fields in a simple TSV record?",
+      "options": [
+        "Default whitespace splitting",
+        "An explicit tab field separator",
+        "A comma",
+        "OFS alone"
+      ],
+      "answer": "An explicit tab field separator",
+      "explanation": "FS controls input splitting; explicit tabs do not collapse like default whitespace.",
+      "points": 10
+    },
+    {
+      "id": "q3",
+      "question": "When do BEGIN rules run?",
+      "options": [
+        "After every record",
+        "Only for nonempty input",
+        "Before ordinary input processing",
+        "After END"
+      ],
+      "answer": "Before ordinary input processing",
+      "explanation": "BEGIN can initialize separators and state even for empty input.",
+      "points": 10
+    },
+    {
+      "id": "q4",
+      "question": "What happens to END after exit 2 in a normal record action?",
+      "options": [
+        "It is always skipped",
+        "It is erased",
+        "It runs only if input is empty",
+        "It still runs, so output must be guarded"
+      ],
+      "answer": "It still runs, so output must be guarded",
+      "explanation": "Set a failure flag and prevent END from publishing a success report.",
+      "points": 10
+    },
+    {
+      "id": "q5",
+      "question": "Which expression tests array-key presence including empty values?",
+      "options": [
+        "key in values",
+        "values[key] != \"\"",
+        "values[key] > 0",
+        "length(values[key])"
+      ],
+      "answer": "key in values",
+      "explanation": "Membership distinguishes an absent key from an assigned empty value.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "How should a predictable first-seen output order be obtained?",
+      "options": [
+        "Assume for-in is sorted",
+        "Record keys in a separate numeric sequence",
+        "Sort the entire input automatically",
+        "Use random hash ordering"
+      ],
+      "answer": "Record keys in a separate numeric sequence",
+      "explanation": "Associative array iteration order is not a stable first-seen contract.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "What does printf require that print normally supplies?",
+      "options": [
+        "An array",
+        "A field separator argument",
+        "An explicit newline in the format when desired",
+        "A BEGIN block"
+      ],
+      "answer": "An explicit newline in the format when desired",
+      "explanation": "printf does not append ORS automatically.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "Why does NR==FNR fail to identify a first file that is empty?",
+      "options": [
+        "FNR never resets",
+        "NR counts filenames",
+        "awk cannot read empty files",
+        "NR and FNR are also equal in the second file"
+      ],
+      "answer": "NR and FNR are also equal in the second file",
+      "explanation": "No first-file records have advanced NR before the second file starts.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "Which is appropriate for numeric comparison of a validated duration?",
+      "options": [
+        "$2 + 0 >= 100",
+        "length($2) >= 100",
+        "$2 ~ /100/",
+        "\"$2\" >= \"100\""
+      ],
+      "answer": "$2 + 0 >= 100",
+      "explanation": "Explicit numeric conversion makes the intended comparison clear after validating or constraining the field.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "What does assigning to a field typically do to $0?",
+      "options": [
+        "Leaves every original separator byte untouched",
+        "Rebuilds the record using OFS",
+        "Deletes every other field",
+        "Resets NR"
+      ],
+      "answer": "Rebuilds the record using OFS",
+      "explanation": "Field edits can normalize formatting, so retain $0 when exact original spacing matters.",
+      "points": 10
+    }
+  ]
+}
