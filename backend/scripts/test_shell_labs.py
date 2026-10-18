@@ -668,6 +668,77 @@ printf 'INFO=%s\nWARN=%s\nERROR=%s\n' "$info" "$warn" "$error"
         lab.expect([1, 2, 3], 'repeat text challenge stable')
 
 
+def sed_stream_editing():
+    slug = 'lesson-10-sed-stream-editing'
+    invalid = "printf '%s\\n' 'invalid arguments' >&2; exit 2"
+    def guard(n):
+        return 'if [[ $# -ne ' + str(n) + ' ]]; then ' + invalid + '; fi\nexport LC_ALL=C\n'
+    solutions = {
+        'upgrade.sh': guard(0) + "sed 's|http://|https://|g'\n",
+        'errors.sh': guard(0) + "sed -n '/^ERROR /p'\n",
+        'clean.sh': guard(0) + "sed -e '/^[[:blank:]]*$/d' -e '/^[[:blank:]]*#/d'\n",
+        'ports.sh': guard(0) + r"sed -En 's/^([a-z][a-z0-9_-]*):([0-9]+)$/\1=\2/p'" + '\n',
+        'section.sh': guard(0) + "sed -n '/^BEGIN$/,/^END$/ { /^BEGIN$/d; /^END$/d; p; }'\n",
+        'redact.sh': guard(0) + "sed -E 's/token=[^[:space:]]+/token=[REDACTED]/g'\n",
+    }
+    with Lab(slug, course='Shell-Scripting') as lab:
+        for i, (name, body) in enumerate(solutions.items(), 1):
+            write(lab, name, '#!/bin/bash\n' + body)
+            lab.expect(list(range(1, i + 1)), 'independent sed task ' + str(i))
+        failures = [
+            ('upgrade.sh', solutions['upgrade.sh'].replace('|g', '|'), 'substitution replaces every occurrence'),
+            ('errors.sh', solutions['errors.sh'].replace('sed -n', 'sed'), 'selected records print once'),
+            ('errors.sh', solutions['errors.sh'].replace('^ERROR ', 'ERROR'), 'error selection requires exact prefix and space'),
+            ('clean.sh', solutions['clean.sh'].replace('[[:blank:]]*#', '#'), 'indented comments are removed'),
+            ('ports.sh', solutions['ports.sh'].replace('+)$/', '+)/'), 'port grammar matches the whole record'),
+            ('section.sh', solutions['section.sh'].replace(' /^BEGIN$/d; /^END$/d;', ''), 'section markers are excluded'),
+            ('redact.sh', solutions['redact.sh'].replace(']]+', ']]*'), 'empty token values stay unchanged'),
+            ('redact.sh', solutions['redact.sh'].replace('/g', '/'), 'all tokens are redacted'),
+            ('clean.sh', 'sleep 30\n', 'sed execution is bounded'),
+        ]
+        for name, body, label in failures:
+            write(lab, name, '#!/bin/bash\n' + body)
+            lab.expect([i for i, key in enumerate(solutions, 1) if key != name], label)
+            write(lab, name, '#!/bin/bash\n' + solutions[name])
+        lab.solve('chmod u-x clean.sh')
+        lab.expect([1, 2, 4, 5, 6], 'sed submissions need execute permission')
+        lab.solve('chmod u+x clean.sh')
+        write(lab, 'clean.sh', '#!/bin/bash\nid -u > /home/learner/workspace/sed-validator-uid.txt\n' + solutions['clean.sh'])
+        lab.expect([1, 2, 3, 4, 5, 6], 'sed scripts execute as learner')
+        lab.solve('test "$(cat sed-validator-uid.txt)" = "$(id -u)"; test "$(id -u)" != 0')
+        write(lab, 'clean.sh', '#!/bin/bash\n' + solutions['clean.sh'])
+        lab.solve('mv clean.sh clean-real.sh; ln -s clean-real.sh clean.sh')
+        lab.expect([1, 2, 4, 5, 6], 'symlink sed submissions rejected')
+        write(lab, 'clean.sh', '#!/bin/bash\n' + solutions['clean.sh'])
+        lab.expect([1, 2, 3, 4, 5, 6], 'repeat sed validation stable')
+    challenges = {
+        'normalize.sh': guard(0) + r"sed -En 's|^[[:blank:]]*([A-Z_][A-Z0-9_]*)[[:blank:]]*=[[:blank:]]*([A-Za-z0-9._/-]*)[[:blank:]]*$|\1=\2|p'" + '\n',
+        'setdest.sh': guard(1) + r'''value=$1
+value=${value//\\/\\\\}
+value=${value//&/\\&}
+value=${value//|/\\|}
+sed "s|^DEST=.*$|DEST=$value|"
+''',
+        'adjacent.sh': guard(0) + r"sed -n '$!N; /^\(.*\)\n\1$/!P; D'" + '\n',
+    }
+    with Lab(slug, challenge=True, course='Shell-Scripting') as lab:
+        for i, (name, body) in enumerate(challenges.items(), 1):
+            write(lab, name, '#!/bin/bash\n' + body)
+            lab.expect(list(range(1, i + 1)), 'sed challenge task ' + str(i))
+        failures = [
+            ('normalize.sh', challenges['normalize.sh'].replace('[[:blank:]]*$', '[[:blank:]]*'), 'normalization rejects trailing comments and invalid values'),
+            ('setdest.sh', guard(1) + 'sed "s|^DEST=.*$|DEST=$1|"\n', 'replacement values are literal sed data'),
+            ('setdest.sh', challenges['setdest.sh'].replace('^DEST=', 'DEST='), 'destination key must begin at record start'),
+            ('adjacent.sh', guard(0) + 'sed -n p\n', 'adjacent repeated records collapse'),
+            ('adjacent.sh', guard(0) + "sed '/^$/d'\n", 'blank records remain meaningful'),
+        ]
+        for name, body, label in failures:
+            write(lab, name, '#!/bin/bash\n' + body)
+            lab.expect([i for i, key in enumerate(challenges, 1) if key != name], label)
+            write(lab, name, '#!/bin/bash\n' + challenges[name])
+        lab.expect([1, 2, 3], 'repeat sed challenge stable')
+
+
 if __name__ == '__main__':
     with same_uid_activity():
         main()
@@ -679,4 +750,5 @@ if __name__ == '__main__':
         strings_arrays_patterns()
         pipes_redirection()
         finding_files_text()
+        sed_stream_editing()
     print('Shell Scripting lab checks passed with concurrent same-UID activity.')

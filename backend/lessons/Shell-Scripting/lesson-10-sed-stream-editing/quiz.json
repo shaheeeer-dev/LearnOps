@@ -1,0 +1,134 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "What happens at the end of a normal sed cycle without -n?",
+      "options": [
+        "Pattern space is printed",
+        "Input is always discarded",
+        "The input file is rewritten",
+        "Hold space is printed"
+      ],
+      "answer": "Pattern space is printed",
+      "explanation": "Default printing emits the current pattern space unless a command ends the cycle without it.",
+      "points": 10
+    },
+    {
+      "id": "q2",
+      "question": "Why does sed -n \"/ERROR/p\" print matches once?",
+      "options": [
+        "It deletes all input",
+        "It disables default printing and explicitly prints selected records",
+        "It edits files in place",
+        "It switches to fixed strings"
+      ],
+      "answer": "It disables default printing and explicitly prints selected records",
+      "explanation": "-n controls automatic output, while p performs explicit output.",
+      "points": 10
+    },
+    {
+      "id": "q3",
+      "question": "What does g change in s/old/new/g?",
+      "options": [
+        "It processes all input files",
+        "It enables capture groups",
+        "It replaces every nonoverlapping match in the current pattern space",
+        "It makes the pattern literal"
+      ],
+      "answer": "It replaces every nonoverlapping match in the current pattern space",
+      "explanation": "Without g, substitution normally replaces only the first match per pattern space.",
+      "points": 10
+    },
+    {
+      "id": "q4",
+      "question": "What does an unescaped & mean in replacement text?",
+      "options": [
+        "A literal ampersand in every case",
+        "End of the line",
+        "Start a background job",
+        "The entire matched text"
+      ],
+      "answer": "The entire matched text",
+      "explanation": "Escape & when it should be inserted literally rather than expand the match.",
+      "points": 10
+    },
+    {
+      "id": "q5",
+      "question": "What is the effect of an address range such as 3,5p with -n?",
+      "options": [
+        "Print records 3 through 5 inclusive",
+        "Print only records 3 and 5",
+        "Print every third and fifth record",
+        "Delete records 3 through 5"
+      ],
+      "answer": "Print records 3 through 5 inclusive",
+      "explanation": "Numeric ranges include both endpoints.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "Which option enables extended regular expressions?",
+      "options": [
+        "-n",
+        "-E",
+        "-i",
+        "-f"
+      ],
+      "answer": "-E",
+      "explanation": "-E changes regex syntax; it does not alter replacement back-reference syntax.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "What does d do?",
+      "options": [
+        "Deletes the source file",
+        "Prints pattern space then exits",
+        "Deletes pattern space and starts the next cycle",
+        "Copies pattern space to hold space"
+      ],
+      "answer": "Deletes pattern space and starts the next cycle",
+      "explanation": "d skips default printing for that cycle.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "Why preview before using -i?",
+      "options": [
+        "sed always requires a terminal",
+        "-i only accepts binary files",
+        "Preview makes regexes literal",
+        "An incorrect program can overwrite the original with incorrect or empty output"
+      ],
+      "answer": "An incorrect program can overwrite the original with incorrect or empty output",
+      "explanation": "In-place editing changes the file, so inspect the transformation before applying it.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "What does N do?",
+      "options": [
+        "Appends the next input record to pattern space with an embedded newline",
+        "Copies pattern space to hold space",
+        "Prints only line numbers",
+        "Exits after the current record"
+      ],
+      "answer": "Appends the next input record to pattern space with an embedded newline",
+      "explanation": "N enables multiline operations by extending the current pattern space.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "Why can sed return 0 even when no substitution matched?",
+      "options": [
+        "It treats every regex as optional",
+        "Its success status normally reports execution, not whether a match occurred",
+        "It always returns 0",
+        "It does not inspect input"
+      ],
+      "answer": "Its success status normally reports execution, not whether a match occurred",
+      "explanation": "If a transformation must change a particular record, verify that requirement separately.",
+      "points": 10
+    }
+  ]
+}

@@ -200,6 +200,15 @@ async function migrateSchema(): Promise<void> {
       child.slug = 'lesson-9-finding-files-processing-text' AND parent.slug = 'lesson-8-pipes-redirection-data-flow'
     ON CONFLICT DO NOTHING;
 
+    INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes, description)
+    VALUES ('ea101010-1010-4010-8010-101010101010', 'lesson-10-sed-stream-editing', 'sed & Stream Editing', 'Shell Scripting', 'Beginner', 90,
+            'Select and transform text with sed addresses, substitutions, captures, safe replacement escaping, and multiline stream editing.')
+    ON CONFLICT (slug) DO NOTHING;
+    INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id)
+    SELECT child.id, parent.id FROM lessons child JOIN lessons parent ON
+      child.slug = 'lesson-10-sed-stream-editing' AND parent.slug = 'lesson-9-finding-files-processing-text'
+    ON CONFLICT DO NOTHING;
+
     CREATE OR REPLACE FUNCTION update_updated_at()
     RETURNS TRIGGER AS $$
     BEGIN

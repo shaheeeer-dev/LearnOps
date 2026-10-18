@@ -1,0 +1,27 @@
+{
+  "id": "lesson-10-sed-stream-editing",
+  "slug": "lesson-10-sed-stream-editing",
+  "title": "sed & Stream Editing",
+  "topic": "Shell Scripting",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 90,
+  "prerequisites": [
+    "lesson-9-finding-files-processing-text"
+  ],
+  "learningObjectives": [
+    "Explain the sed input cycle, pattern space, and default printing",
+    "Select and delete records with numeric and regex addresses and ranges",
+    "Use substitutions, flags, delimiters, captures, and back-references",
+    "Separate shell quoting from regex and replacement escaping",
+    "Preview file edits safely and organize multi-command sed programs",
+    "Use multiline pattern space and branching for stateful stream edits"
+  ],
+  "labTasks": [
+    "Create executable upgrade.sh that accepts no arguments and replaces every literal HTTP scheme occurrence with the HTTPS scheme in stdin without changing other text",
+    "Create executable errors.sh that accepts no arguments and prints only stdin records beginning with ERROR followed by a literal space, exactly once each",
+    "Create executable clean.sh that accepts no arguments and removes blank or space-and-tab-only records and records whose first nonblank character is # while preserving every other record unchanged",
+    "Create executable ports.sh that accepts no arguments and converts valid whole service-and-port records separated by a colon into service=digits while discarding all other records and preserving leading zeros",
+    "Create executable section.sh that accepts no arguments and prints the contents of each exact BEGIN-to-END range, excluding exact marker records and ignoring records outside the ranges",
+    "Create executable redact.sh that accepts no arguments and replaces every token= followed by one or more non-whitespace characters with token=[REDACTED], leaving empty token= values unchanged"
+  ]
+}

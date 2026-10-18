@@ -1,0 +1,74 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "Why can sed print a matching line twice?",
+      "keyPoints": [
+        "p prints explicitly",
+        "Default printing still occurs at cycle end",
+        "Use -n with selection scripts or remove redundant p"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "Why does quoting a replacement variable not make it literal to sed?",
+      "keyPoints": [
+        "Shell quoting preserves an argument",
+        "sed still interprets ampersands and backslashes in replacements",
+        "Escape replacement syntax and the chosen delimiter separately"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "What can make sed -i dangerous?",
+      "keyPoints": [
+        "It rewrites files rather than only stdout",
+        "Combining -n with no printing can empty the file",
+        "Preview output and check a diff first",
+        "Backup suffix behavior and symlinks vary between implementations"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "How do N, P, and D differ from n, p, and d?",
+      "keyPoints": [
+        "N appends a record to pattern space",
+        "P prints through the first embedded newline",
+        "D removes through the first embedded newline and restarts without reading when data remains",
+        "Lowercase forms operate on the current cycle or whole pattern space"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "When should a different tool replace a complex sed program?",
+      "keyPoints": [
+        "Use awk for substantial field arithmetic and reports",
+        "Use parsers for JSON or quoted CSV",
+        "Choose clarity when state and branching become hard to review"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "A replacement unexpectedly includes the old value",
+    "description": "A deployment edit sets DEST to a URL containing an ampersand. In a sed replacement, an unescaped ampersand inserts the entire matched text, corrupting the destination.",
+    "setup": "Inspect /opt/sed-practice/config.txt and broken-destination.sh. The supplied script writes a preview to stdout and does not modify the file.",
+    "steps": [
+      "Predict the output when the new destination contains a query string with an ampersand",
+      "Run the supplied preview and compare the resulting DEST record with the intended literal value",
+      "Identify which interpreter handles the shell variable and which handles the replacement ampersand",
+      "Describe how to escape a literal replacement value and verify the preview before applying a file edit"
+    ],
+    "expectedFinding": "Double quotes protect shell argument boundaries but do not stop sed from expanding & as the full regex match.",
+    "lesson": "Each interpreter has its own syntax; preserve literal data at each boundary."
+  },
+  "challengeLab": {
+    "title": "Independent Practice: Configuration Streams and Adjacent Records",
+    "description": "Create ordinary executable Bash scripts in ~/workspace with #!/bin/bash and LF endings. Use sed for text transformation; Bash may validate arguments and escape a replacement value. Do not use Python, awk, grep, sort, or uniq to implement the transformations. Wrong argument count must produce no stdout, stderr invalid arguments followed by a newline, and exit 2 before reading stdin. Inputs are ASCII without NUL or CR. Records in the graded exercises are newline-terminated; empty stdin is valid. For valid arguments, exit 0 and leave stderr empty even if no records are selected. Preserve input order. Do not modify files, prompt, or start background jobs. Assessment runs GNU sed in the C locale. normalize.sh accepts only whole assignments with optional spaces or tabs around a key, equals sign, and value. Keys match [A-Z_][A-Z0-9_]*. Values contain only ASCII letters, digits, dot, underscore, slash, or hyphen, and may be empty. Output KEY=value with no surrounding whitespace; do not keep inline comments or invalid assignments. setdest.sh takes exactly one ASCII argument without CR, LF, or NUL; it may be empty and may contain spaces, ampersands, backslashes, pipes, dollar expressions, or slashes, all of which must remain literal. Do not add DEST when absent. adjacent.sh treats empty records and whitespace as data and retains the first record of each consecutive run. Use sed for all three transformations; use multiline commands for adjacent.sh.",
+    "tasks": [
+      "Create executable normalize.sh that accepts no arguments and normalizes valid uppercase-key assignments into KEY=value while discarding all invalid records, comments, and blanks",
+      "Create executable setdest.sh that accepts one literal value and replaces every whole record beginning with DEST= by DEST= followed by that value, preserving all other records and treating replacement metacharacters literally",
+      "Create executable adjacent.sh that accepts no arguments and collapses each consecutive run of identical records into one record without sorting or removing nonadjacent duplicates"
+    ],
+    "noHints": true
+  }
+}
