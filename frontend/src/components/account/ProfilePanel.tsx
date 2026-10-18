@@ -199,8 +199,16 @@ export function ProfilePanel() {
     }
   }
 
-  function handleConnectGitHub() {
-    window.location.href = getGitHubConnectUrl();
+  async function handleConnectGitHub() {
+    setErrorMessage('');
+    try {
+      window.location.href = await getGitHubConnectUrl();
+    } catch (err: unknown) {
+      setErrorMessage(
+        (err as { response?: { data?: { error?: string } } })?.response?.data?.error ||
+        'Could not connect GitHub. Please sign in again and retry.'
+      );
+    }
   }
 
   async function handleUnlinkGitHub() {

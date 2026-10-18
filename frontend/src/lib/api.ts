@@ -200,10 +200,11 @@ export function getGitHubLoginUrl() {
   return `${base}/api/auth/github`;
 }
 
-export function getGitHubConnectUrl() {
-  const base = API_URL.replace(/\/api$/, '');
-  const token = getStoredToken();
-  return `${base}/api/auth/github?action=link&token=${encodeURIComponent(token || '')}`;
+export async function getGitHubConnectUrl(): Promise<string> {
+  const { data } = await api.post<{ success: boolean; url: string }>(
+    '/auth/github/link', {}, { withCredentials: true }
+  );
+  return data.url;
 }
 
 export async function unlinkGitHub() {

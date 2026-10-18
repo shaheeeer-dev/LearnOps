@@ -1,4 +1,3 @@
-import jwt from 'jsonwebtoken';
 import { randomInt } from 'crypto';
 import { Router, Request, Response, NextFunction } from 'express';
 import axios from 'axios';
@@ -6,6 +5,7 @@ import bcrypt from 'bcryptjs';
 import { v4 as uuidv4 } from 'uuid';
 import { query, queryOne } from '../config/database';
 import { redisSet, redisDel } from '../config/redis';
+import { beginOAuth, consumeOAuth, OAuthIntent } from '../services/oauth-state.service';
 import { generateToken, requireAuth } from '../middleware/auth';
 import { createError } from '../middleware/errorHandler';
 import { sendPasswordChangedEmail, sendVerificationCodeEmail, sendRegistrationVerificationEmail } from '../services/email.service';
@@ -53,36 +53,40 @@ interface NotificationPreferences {
 
 // ─── GitHub OAuth ─────────────────────────────────────────────────────────────
 
-/**
- * GET /api/auth/github
- * Redirects browser to GitHub OAuth consent screen
- * Supports ?action=link&token=... to link GitHub account to existing user
- */
-router.get('/github', (req: Request, res: Response) => {
+async function githubAuthorizationUrl(res: Response, intent: OAuthIntent): Promise<string> {
   const { clientId, callbackUrl } = getGitHubOAuthConfig();
-  const { action, token } = req.query;
-
-  let state = '';
-  if (action === 'link' && typeof token === 'string') {
-    try {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { userId: string };
-      state = `link:${decoded.userId}`;
-    } catch {
-      // Invalid token, fallback to standard auth
-    }
-  }
-
+  const state = await beginOAuth(res, intent);
   const params = new URLSearchParams({
-    client_id: clientId,
-    redirect_uri: callbackUrl,
-    scope: 'user:email public_repo',
+    client_id: clientId, redirect_uri: callbackUrl, scope: 'user:email public_repo', state,
   });
+  return `https://github.com/login/oauth/authorize?${params}`;
+}
 
-  if (state) {
-    params.set('state', state);
+router.get('/github', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    // Linking must originate from an authenticated POST, never an attacker-supplied URL.
+    if (req.query.action !== undefined || req.query.token !== undefined) {
+      throw createError('Start GitHub linking from account settings.', 400, 'INVALID_LINK_REQUEST');
+    }
+    res.redirect(await githubAuthorizationUrl(res, { action: 'login' }));
+  } catch (err) {
+    next(err);
   }
+});
 
-  res.redirect(`https://github.com/login/oauth/authorize?${params}`);
+router.post('/github/link', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { userId, iat } = req.user!;
+    const now = Math.floor(Date.now() / 1000);
+    if (typeof userId !== 'string' || !userId || typeof iat !== 'number' ||
+        !Number.isFinite(iat) || iat > now || now - iat > 5 * 60) {
+      throw createError('Sign in again before linking GitHub.', 401, 'REAUTH_REQUIRED');
+    }
+    const url = await githubAuthorizationUrl(res, { action: 'link', userId, authenticatedAt: iat });
+    res.json({ success: true, url });
+  } catch (err) {
+    next(err);
+  }
 });
 
 /**
@@ -90,7 +94,7 @@ router.get('/github', (req: Request, res: Response) => {
  * GitHub redirects here with `code`. Exchange for access token, upsert user or link account, return JWT.
  */
 router.get('/callback', async (req: Request, res: Response, next: NextFunction) => {
-  const { code, state } = req.query;
+  const { code } = req.query;
 
   if (!code || typeof code !== 'string') {
     return next(createError('Missing OAuth code', 400, 'MISSING_CODE'));
@@ -100,6 +104,9 @@ router.get('/callback', async (req: Request, res: Response, next: NextFunction) 
 
   try {
     const { clientId, clientSecret, callbackUrl } = getGitHubOAuthConfig();
+
+    // Validate browser binding and atomically consume state before any external call.
+    const intent = await consumeOAuth(req, res);
 
     // 1. Exchange code for access token
     const tokenRes = await axios.post<{ access_token: string; error?: string }>(
@@ -125,40 +132,41 @@ router.get('/callback', async (req: Request, res: Response, next: NextFunction) 
     });
     const ghUser = githubUserRes.data;
 
-    // 3. Handle linking to an existing account if state is link:<userId>
-    if (typeof state === 'string' && state.startsWith('link:')) {
-      const targetUserId = state.slice(5);
+    // The link target comes exclusively from our single-use server-side record.
+    if (intent.action === 'link') {
+      const targetUserId = intent.userId;
 
       const targetUser = await queryOne<DbUser>('SELECT id FROM users WHERE id = $1', [targetUserId]);
-      if (targetUser) {
-        // Check if this GitHub ID is already associated with ANOTHER account
-        const existingOwner = await queryOne<{ id: string }>(
-          'SELECT id FROM users WHERE github_id = $1 AND id != $2',
-          [String(ghUser.id), targetUserId]
-        );
+      if (!targetUser) throw createError('Account no longer exists', 401, 'UNAUTHORIZED');
+      // Check if this GitHub ID is already associated with ANOTHER account
+      const existingOwner = await queryOne<{ id: string }>(
+        'SELECT id FROM users WHERE github_id = $1 AND id != $2',
+        [String(ghUser.id), targetUserId]
+      );
 
-        if (existingOwner) {
-          return res.redirect(`${frontendUrl}/settings?tab=profile&error=github_already_linked`);
-        }
-
-        // Link GitHub account to current user
-        const [updatedUser] = await query<DbUser>(
-          `UPDATE users
-           SET github_id = $1, github_username = $2, github_avatar = $3
-           WHERE id = $4
-           RETURNING id, email, github_id, github_username, github_avatar, avatar_url, display_name, bio, linkedin_url, website_url, created_at`,
-          [String(ghUser.id), ghUser.login, ghUser.avatar_url, targetUserId]
-        );
-
-        await redisSet(`gh_token:${updatedUser.id}`, accessToken, 8 * 60 * 60);
-
-        const jwtToken = generateToken({
-          userId: updatedUser.id,
-          githubUsername: updatedUser.github_username ?? undefined,
-        });
-
-        return res.redirect(`${frontendUrl}/auth/callback?token=${jwtToken}&status=github_linked`);
+      if (existingOwner) {
+        return res.redirect(`${frontendUrl}/settings?tab=profile&error=github_already_linked`);
       }
+
+      // Link GitHub account to current user
+      const [updatedUser] = await query<DbUser>(
+        `UPDATE users
+         SET github_id = $1, github_username = $2, github_avatar = $3
+         WHERE id = $4
+         RETURNING id, email, github_id, github_username, github_avatar, avatar_url, display_name, bio, linkedin_url, website_url, created_at`,
+        [String(ghUser.id), ghUser.login, ghUser.avatar_url, targetUserId]
+      );
+
+      await redisSet(`gh_token:${updatedUser.id}`, accessToken, 8 * 60 * 60);
+
+      const jwtToken = generateToken({
+        userId: updatedUser.id,
+        // Linking must not reset the recent-authentication window.
+        iat: intent.authenticatedAt,
+        githubUsername: updatedUser.github_username ?? undefined,
+      });
+
+      return res.redirect(`${frontendUrl}/auth/callback?token=${jwtToken}&status=github_linked`);
     }
 
     // 4. Default: Upsert user in database (Login / Register via GitHub)

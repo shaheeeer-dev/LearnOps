@@ -34,3 +34,8 @@ export async function redisGet(key: string): Promise<string | null> {
 export async function redisDel(key: string): Promise<void> {
   await redisClient.del(key);
 }
+
+/** Atomically consume a single-use value (Redis 6.2+). */
+export async function redisGetDel(key: string): Promise<string | null> {
+  return redisClient.getDel(key);
+}
