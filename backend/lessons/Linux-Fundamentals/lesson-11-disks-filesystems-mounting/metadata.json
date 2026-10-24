@@ -1,0 +1,27 @@
+{
+  "id": "lesson-11-disks-filesystems-mounting",
+  "slug": "lesson-11-disks-filesystems-mounting",
+  "title": "Disks, Filesystems & Mounting",
+  "topic": "Linux Fundamentals",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 85,
+  "prerequisites": [
+    "lesson-10-logs-log-rotation"
+  ],
+  "learningObjectives": [
+    "Distinguish disks, partitions, filesystems, and mount points",
+    "Inspect block devices and filesystem identities with lsblk and blkid",
+    "Compare GPT and MBR and create a partition table on a disposable disk image",
+    "Create and identify Ext4 and XFS filesystems",
+    "Explain mount, umount, and common mount options",
+    "Prepare UUID-based fstab entries and troubleshoot mount failures"
+  ],
+  "labTasks": [
+    "Save only the filesystem type of /opt/storage-lab/reference.img to ~/workspace/reference-type.txt",
+    "Partition the supplied 96 MiB ~/workspace/disk.img using GPT with exactly one 64 MiB Linux filesystem partition starting at sector 2048 with 512-byte sectors",
+    "Create an Ext4 filesystem labeled LABDATA on the supplied 32 MiB ~/workspace/data.img",
+    "Create the empty directory ~/workspace/mnt/data as the planned mount point",
+    "Create ~/workspace/fstab with exactly one entry using the UUID of data.img, target /home/learner/workspace/mnt/data, type ext4, options defaults,nosuid,nodev, dump 0 and pass 2",
+    "Save only the filesystem type currently containing / to ~/workspace/root-type.txt using findmnt"
+  ]
+}

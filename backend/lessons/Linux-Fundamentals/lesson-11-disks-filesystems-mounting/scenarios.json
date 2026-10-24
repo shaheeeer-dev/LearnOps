@@ -1,0 +1,73 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "How do partitioning, formatting, and mounting differ?",
+      "keyPoints": [
+        "Partitioning defines regions",
+        "Formatting creates filesystem metadata",
+        "Mounting exposes the filesystem at a directory"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "How do you identify the correct disk before changing it?",
+      "keyPoints": [
+        "Inspect size, relationships, filesystem and current mounts",
+        "Confirm the target against the intended volume",
+        "Never infer safety only from a device name"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "Why might a correct-looking fstab entry fail?",
+      "keyPoints": [
+        "Wrong or duplicated UUID",
+        "Wrong type or missing target",
+        "Unavailable device or insufficient privileges"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "How would you handle a busy unmount?",
+      "keyPoints": [
+        "Leave the mounted directory",
+        "Find processes using it",
+        "Stop work gracefully before retrying"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "What can this browser lab verify about mounting?",
+      "keyPoints": [
+        "Real image partition and filesystem metadata",
+        "A mount plan matching the image UUID",
+        "No new live mount or reboot persistence is demonstrated"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "A mount plan points to an old filesystem",
+    "description": "A disposable volume was reformatted. A saved fstab entry still refers to its old UUID and wrong filesystem type.",
+    "setup": "In the challenge, format archive.img as XFS and inspect the deliberately incorrect ~/workspace/fstab.",
+    "steps": [
+      "blkid -p ~/workspace/archive.img \u2014 inspect its actual UUID and type",
+      "cat ~/workspace/fstab \u2014 compare source, target, type, options and final fields",
+      "Edit the saved plan to match the current image and the challenge requirements",
+      "mkdir -p ~/workspace/mnt/archive \u2014 prepare the target",
+      "findmnt --fstab --tab-file ~/workspace/fstab \u2014 inspect the parsed plan without mounting"
+    ],
+    "expectedFinding": "The entry must use the new filesystem UUID and xfs type; the path must exist and the intended read-only options must be present.",
+    "lesson": "An offline plan can be checked without mounting. On a real host, verify and test a targeted mount before rebooting."
+  },
+  "challengeLab": {
+    "title": "Independent Practice: Archive Volume Plan",
+    "description": "Use only the supplied images under ~/workspace. Create a legacy MBR partition table, format a separate XFS image, and repair its saved mount plan. No sudo, loop devices, live mounts, or edits to /etc/fstab are required.",
+    "tasks": [
+      "Partition the supplied 96 MiB ~/workspace/disk.img using an MBR DOS table with exactly one 32 MiB Linux partition starting at sector 2048 with 512-byte sectors",
+      "Create an XFS filesystem labeled ARCHIVE on the supplied 400 MiB ~/workspace/archive.img",
+      "Repair ~/workspace/fstab to contain exactly one entry using the UUID of archive.img, target /home/learner/workspace/mnt/archive, type xfs, options ro,nosuid,nodev, dump 0 and pass 0; create that empty target directory"
+    ],
+    "noHints": true
+  }
+}

@@ -31,6 +31,7 @@ it.each([
   ['lesson-8-processes-terminal-sessions', ['no-new-privileges:true']],
   ['lesson-9-boot-process-systemd', ['no-new-privileges:true']],
   ['lesson-10-logs-log-rotation', ['no-new-privileges:true']],
+  ['lesson-11-disks-filesystems-mounting', ['no-new-privileges:true']],
   ['lesson-1-bash-basics', ['no-new-privileges:true']],
   ['lesson-2-variables-quoting-expansion', ['no-new-privileges:true']],
   ['lesson-3-input-output-arguments', ['no-new-privileges:true']],

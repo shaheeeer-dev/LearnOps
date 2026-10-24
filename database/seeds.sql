@@ -195,3 +195,8 @@ INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id)
 SELECT child.id, parent.id FROM lessons child JOIN lessons parent ON
   child.slug = 'lesson-12-command-line-tools' AND parent.slug = 'lesson-11-awk-text-reports'
 ON CONFLICT DO NOTHING;
+
+INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes, description) VALUES
+('ed111111-1111-4111-8111-111111111111', 'lesson-11-disks-filesystems-mounting', 'Disks, Filesystems & Mounting', 'Linux Fundamentals', 'Beginner', 85, 'Inspect block devices, partition disk images, create Ext4 and XFS filesystems, and prepare UUID-based mount plans.')
+ON CONFLICT (slug) DO NOTHING;
+INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id) VALUES ('ed111111-1111-4111-8111-111111111111', 'b1010101-1010-4010-8010-101010101010') ON CONFLICT DO NOTHING;

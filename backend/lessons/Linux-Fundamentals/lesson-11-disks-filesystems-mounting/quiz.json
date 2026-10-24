@@ -1,0 +1,134 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Which sequence describes a typical storage layout?",
+      "options": [
+        "Disk \u2192 partition \u2192 filesystem \u2192 mount point",
+        "Mount point \u2192 disk \u2192 process",
+        "Filesystem \u2192 user \u2192 disk",
+        "Partition \u2192 mount point \u2192 RAM"
+      ],
+      "answer": "Disk \u2192 partition \u2192 filesystem \u2192 mount point",
+      "explanation": "A partition describes disk space, a filesystem organizes it, and mounting exposes it through a directory.",
+      "points": 10
+    },
+    {
+      "id": "q2",
+      "question": "Which command shows block-device relationships and filesystem UUIDs?",
+      "options": [
+        "chmod -R /dev",
+        "lsblk -o NAME,TYPE,FSTYPE,UUID,MOUNTPOINTS",
+        "mount -a",
+        "cat /etc/passwd"
+      ],
+      "answer": "lsblk -o NAME,TYPE,FSTYPE,UUID,MOUNTPOINTS",
+      "explanation": "lsblk lists devices and their relationships; selecting columns makes the output explicit.",
+      "points": 10
+    },
+    {
+      "id": "q3",
+      "question": "Does creating a partition automatically format it?",
+      "options": [
+        "Yes, as Ext4",
+        "Yes, as XFS",
+        "No, partitioning and formatting are separate",
+        "Only on GPT"
+      ],
+      "answer": "No, partitioning and formatting are separate",
+      "explanation": "A partition table describes regions; mkfs creates a filesystem.",
+      "points": 10
+    },
+    {
+      "id": "q4",
+      "question": "Which statement about MBR is accurate?",
+      "options": [
+        "It always requires UEFI",
+        "It supports only read-only storage",
+        "It is identical to GPT",
+        "With 512-byte sectors, its addressing limit is about 2 TiB"
+      ],
+      "answer": "With 512-byte sectors, its addressing limit is about 2 TiB",
+      "explanation": "MBR has legacy addressing and primary-partition limits; GPT supports larger layouts.",
+      "points": 10
+    },
+    {
+      "id": "q5",
+      "question": "Which filesystem supports growth but not shrinking?",
+      "options": [
+        "XFS",
+        "Ext4 only",
+        "All filesystems shrink online",
+        "Neither Ext4 nor XFS grows"
+      ],
+      "answer": "XFS",
+      "explanation": "XFS can grow but does not support shrinking.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "What happens to existing files under a mount point when another filesystem is mounted there?",
+      "options": [
+        "They are erased",
+        "They are hidden until unmounting",
+        "They move to the new filesystem",
+        "They become backups"
+      ],
+      "answer": "They are hidden until unmounting",
+      "explanation": "Mounting overlays the directory without deleting its original contents.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "Which command normally detaches a filesystem?",
+      "options": [
+        "unmount",
+        "mount -d",
+        "umount",
+        "rmdir"
+      ],
+      "answer": "umount",
+      "explanation": "The Linux command is spelled umount.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "Why use a filesystem UUID in fstab?",
+      "options": [
+        "It creates the mount directory",
+        "It grants permission to mount",
+        "It prevents all filesystem corruption",
+        "It avoids dependence on changing device names"
+      ],
+      "answer": "It avoids dependence on changing device names",
+      "explanation": "UUIDs identify filesystems independently of /dev/sdX names, though clones may duplicate them.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "What is the purpose of nosuid?",
+      "options": [
+        "Ignore setuid/setgid identity changes and file capabilities on that mount",
+        "Make every file read-only",
+        "Hide all directories",
+        "Skip all backups"
+      ],
+      "answer": "Ignore setuid/setgid identity changes and file capabilities on that mount",
+      "explanation": "nosuid restricts privilege-changing executable behavior; it is not the same as ro.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "A mount fails after reformatting a volume. What should you check first?",
+      "options": [
+        "Run mkfs again",
+        "Compare its current blkid UUID and type with fstab",
+        "Delete the mount directory",
+        "Use chmod 777 on every file"
+      ],
+      "answer": "Compare its current blkid UUID and type with fstab",
+      "explanation": "Reformatting can change the filesystem UUID and type; inspect before making destructive changes.",
+      "points": 10
+    }
+  ]
+}

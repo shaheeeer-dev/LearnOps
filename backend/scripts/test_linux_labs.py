@@ -655,6 +655,58 @@ POLICY
         lab.expect([1, 2, 3, 4], 'challenge restored and stable on repeated validation')
 
 
+def disks_filesystems_mounting():
+    def partition(lab, label, size):
+        lab.solve("printf 'label: " + label + "\\nunit: sectors\\n\\nstart=2048, size=" + str(size) + "MiB, type=L\\n' > layout.txt; sfdisk disk.img < layout.txt")
+    def plan(lab, challenge=False):
+        img, target, kind, options, check = ('archive.img','archive','xfs','nodev,ro,nosuid','0') if challenge else ('data.img','data','ext4','nodev,defaults,nosuid','2')
+        lab.solve('printf "# Storage plan\\nUUID=%s /home/learner/workspace/mnt/' + target + ' ' + kind + ' ' + options + ' 0 ' + check + '\\n" "$(blkid -p -s UUID -o value ' + img + ')" > fstab')
+
+    with Lab('lesson-11-disks-filesystems-mounting') as lab:
+        lab.solve('touch reference-type.txt root-type.txt fstab')
+        lab.expect([], 'empty answer files do not pass')
+        lab.solve('blkid -p -s TYPE -o value /opt/storage-lab/reference.img > reference-type.txt; findmnt -n -o FSTYPE --target / > root-type.txt')
+        lab.expect([1, 6], 'real image probe and current mount inspection')
+        partition(lab,'dos',64)
+        lab.expect([1, 6], 'MBR does not satisfy GPT requirement')
+        partition(lab,'gpt',32)
+        lab.expect([1, 6], 'wrong partition size rejected')
+        partition(lab,'gpt',64)
+        lab.solve('mkfs.ext4 -q -L WRONG data.img; mkdir -p mnt/data')
+        lab.expect([1, 2, 4, 6], 'valid filesystem with wrong label rejected')
+        lab.solve('mkfs.ext4 -q -F -L LABDATA data.img')
+        lab.expect([1, 2, 3, 4, 6], 'filesystem and mount directory do not imply a mount plan')
+        plan(lab)
+        lab.expect([1, 2, 3, 4, 5, 6], 'complete solution; comments and reordered options accepted')
+        lab.expect([1, 2, 3, 4, 5, 6], 'repeated validation is read-only')
+        lab.solve('findmnt --fstab --tab-file fstab; cp fstab fstab.good; cat fstab.good >> fstab')
+        lab.expect([1, 2, 3, 4, 6], 'duplicate entries rejected')
+        lab.solve('cp fstab.good fstab; mkfs.ext4 -q -F -L LABDATA data.img')
+        lab.expect([1, 2, 3, 4, 6], 'reformatting invalidates a stale UUID plan')
+        plan(lab)
+        lab.solve('touch mnt/data/hidden.txt')
+        lab.expect([1, 2, 3, 6], 'nonempty mount target fails directory and plan tasks')
+        lab.solve('rm mnt/data/hidden.txt; mv data.img saved.img; ln -s saved.img data.img; rm reference-type.txt; ln -s /etc/hostname reference-type.txt')
+        lab.expect([2, 4, 6], 'symlink images and answer files rejected')
+
+    with Lab('lesson-11-disks-filesystems-mounting', challenge=True) as lab:
+        partition(lab,'gpt',32)
+        lab.solve('mkfs.ext4 -q -L ARCHIVE archive.img; mkdir -p mnt/archive')
+        lab.expect([], 'standard-style table and wrong filesystem fail challenge')
+        partition(lab,'dos',32)
+        lab.solve('mkfs.xfs -f -L ARCHIVE archive.img')
+        lab.expect([1, 2], 'real XFS creation and MBR partitioning')
+        plan(lab,True)
+        lab.expect([1, 2, 3], 'complete repaired archive mount plan')
+        lab.solve("sed -i 's/nodev,ro,nosuid/nodev,rw,nosuid/' fstab")
+        lab.expect([1, 2], 'read-write options cannot satisfy read-only archive policy')
+        plan(lab,True)
+        lab.solve("sed -i 's/ 0 0$/ 0 2/' fstab")
+        lab.expect([1, 2], 'Ext4 check field cannot satisfy XFS plan')
+        plan(lab,True)
+        lab.expect([1, 2, 3], 'restored challenge solution')
+
+
 if __name__ == '__main__':
     basics()
     files_and_links()
@@ -666,4 +718,5 @@ if __name__ == '__main__':
     processes()
     systemd_boot()
     logs_rotation()
+    disks_filesystems_mounting()
     print('All published Linux lab lifecycle tests passed.')
