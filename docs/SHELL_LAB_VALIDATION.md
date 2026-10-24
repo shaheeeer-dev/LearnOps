@@ -156,3 +156,9 @@ Regression cases cover multiple matches, exact anchors, empty values, spaces and
 Six independent exercises cover TSV field selection, numeric thresholds, statistics with empty/negative input, first-seen grouped totals, original-record annotation, and string normalization. Three challenge tasks cover whole-input validation with guarded END output, two-file lookup including an empty first file, and grouped request reports. No guided walkthrough is included.
 
 Regression cases reject lost empty fields, threshold boundary mistakes, zero-initialized negative maxima, empty-input division, truthiness-based key tracking, rebuilt record spacing, incomplete substitutions, validation output after exit, numeric-prefix coercion, NR==FNR empty-file bugs, missing/empty/zero confusion, and incorrect grouped calculations. Protected snapshots, learner identity, execution bounds, per-container process limits, same-UID concurrency, executable permissions, submission symlink rejection, and repeatability remain covered.
+
+## Lesson 12 — Building Command-Line Tools
+
+Six independent exercises cover getopts flags and values, preserved operands, help/version contracts, bounded repetitions, and stdin/file byte copying. Three challenge tasks cover complete plan validation, subcommand dispatch, and required nonrepeatable options. No guided walkthrough is included.
+
+Cases include clusters, attached values, -- as a delimiter or option value, option-looking operands after the first operand, empty and spaced values, unknown options, missing arguments, rejected numeric forms, invalid overridden values, exact diagnostic streams, empty files, and unterminated byte streams. Regression checks reject common parser errors, partial plans, duplicate required options, and newline loss. Execution remains bounded and runs as learner with protected snapshots and per-container process limits; same-UID concurrency, execute permission, symlink rejection, and repeatability are covered.

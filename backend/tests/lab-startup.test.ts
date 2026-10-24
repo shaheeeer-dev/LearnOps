@@ -42,6 +42,7 @@ it.each([
   ['lesson-9-finding-files-processing-text', ['no-new-privileges:true']],
   ['lesson-10-sed-stream-editing', ['no-new-privileges:true']],
   ['lesson-11-awk-text-reports', ['no-new-privileges:true']],
+  ['lesson-12-command-line-tools', ['no-new-privileges:true']],
 ])('starts %s with its required sudo policy and restricted container', async (lessonSlug, securityOpt) => {
   await dockerService.createLabContainer({ sessionId: 'session-id', userId: 'learner', lessonSlug: lessonSlug as string });
   expect(docker.createContainer).toHaveBeenCalledWith(expect.objectContaining({

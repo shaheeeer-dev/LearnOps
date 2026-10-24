@@ -1,0 +1,134 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "What does a colon after an option letter in getopts mean?",
+      "options": [
+        "A value is required",
+        "The option is optional",
+        "Long options are enabled",
+        "Parsing stops"
+      ],
+      "answer": "A value is required",
+      "explanation": "The letter consumes an option argument.",
+      "points": 10
+    },
+    {
+      "id": "q2",
+      "question": "What does a leading colon in the option string do?",
+      "options": [
+        "Enables recursion",
+        "Enables silent parser errors for the script to handle",
+        "Adds automatic help",
+        "Allows optional values"
+      ],
+      "answer": "Enables silent parser errors for the script to handle",
+      "explanation": "The script can emit consistent errors without extra builtin diagnostics.",
+      "points": 10
+    },
+    {
+      "id": "q3",
+      "question": "How are parsed options removed from positional parameters?",
+      "options": [
+        "shift 1 always",
+        "eval \"$@\"",
+        "shift \"$((OPTIND - 1))\"",
+        "Remove all arguments"
+      ],
+      "answer": "shift \"$((OPTIND - 1))\"",
+      "explanation": "OPTIND points to the first argument not consumed.",
+      "points": 10
+    },
+    {
+      "id": "q4",
+      "question": "Which forwarding form preserves empty and spaced arguments?",
+      "options": [
+        "$*",
+        "unquoted $@",
+        "A command string",
+        "\"$@\""
+      ],
+      "answer": "\"$@\"",
+      "explanation": "Quoted @ preserves each argument boundary.",
+      "points": 10
+    },
+    {
+      "id": "q5",
+      "question": "When does Bash getopts normally stop?",
+      "options": [
+        "At the first non-option or -- delimiter",
+        "Only at the last word",
+        "After one option",
+        "At a quoted value"
+      ],
+      "answer": "At the first non-option or -- delimiter",
+      "explanation": "It does not permute later options ahead of operands.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "Does getopts validate numeric ranges?",
+      "options": [
+        "Always",
+        "No; semantic validation belongs to the script",
+        "Only for -n",
+        "Only for -r"
+      ],
+      "answer": "No; semantic validation belongs to the script",
+      "explanation": "It parses strings, not application-specific domains.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "Which repeated-option behavior must every CLI use?",
+      "options": [
+        "First wins",
+        "Last wins",
+        "None; define the policy",
+        "Always reject"
+      ],
+      "answer": "None; define the policy",
+      "explanation": "Overwriting, accumulating, and rejecting are distinct valid policies.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "Why use local OPTIND=1 in a reusable parser function?",
+      "options": [
+        "To clear output",
+        "To enable stdin",
+        "To set global state",
+        "To start each independent parse afresh"
+      ],
+      "answer": "To start each independent parse afresh",
+      "explanation": "Parser state otherwise persists in the shell.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "Where should explicitly requested help normally go?",
+      "options": [
+        "Stdout with success",
+        "Stderr with failure",
+        "A log file only",
+        "The input file"
+      ],
+      "answer": "Stdout with success",
+      "explanation": "Requested information is a successful response.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "What can -p -- mean when -p requires a value?",
+      "options": [
+        "Always end options",
+        "Assign -- as the value of -p",
+        "Discard -p",
+        "Automatically succeed"
+      ],
+      "answer": "Assign -- as the value of -p",
+      "explanation": "A required option argument is consumed as data even if it resembles a delimiter.",
+      "points": 10
+    }
+  ]
+}

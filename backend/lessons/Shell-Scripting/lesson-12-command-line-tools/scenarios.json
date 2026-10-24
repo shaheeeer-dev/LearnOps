@@ -1,0 +1,72 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "Why preserve an argument vector instead of joining it into a command string?",
+      "keyPoints": [
+        "Spaces and empty arguments retain their boundaries",
+        "Wildcards remain literal data",
+        "Quoted arrays avoid eval"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "What does OPTIND tell a script?",
+      "keyPoints": [
+        "Index of the next argument",
+        "Shift by OPTIND minus one after parsing",
+        "Reset or localize it for each independent function parse"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "Can -- be an option value?",
+      "keyPoints": [
+        "An option requiring a value can consume it",
+        "Only a delimiter encountered during option scanning ends options",
+        "Validate meaning separately from syntax"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "How do you avoid partial output for invalid arguments?",
+      "keyPoints": [
+        "Parse options",
+        "Validate every value and operand",
+        "Render results only after validation succeeds"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "What distinguishes requested help from misuse?",
+      "keyPoints": [
+        "Help normally goes to stdout with success",
+        "Invocation errors go to stderr with nonzero status",
+        "Define how help interacts with other arguments"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "A wrapper changes its arguments",
+    "description": "A wrapper loops over unquoted $@, splitting spaced values, losing empty ones, and expanding wildcard text into filenames.",
+    "setup": "Inspect /opt/cli-practice/broken-wrapper.sh. Run it from /opt/cli-practice with a quoted spaced value, an empty argument, and a quoted *.log. Two log files make expansion visible.",
+    "steps": [
+      "Predict the argument count and values",
+      "Compare the wrapper output with those values",
+      "Identify splitting and filename expansion",
+      "Explain how quoted arrays and getopts preserve the original interface"
+    ],
+    "expectedFinding": "Unquoted expansion changes the argument vector before the script can interpret it.",
+    "lesson": "Keep values separate from parsing and command syntax."
+  },
+  "challengeLab": {
+    "title": "Independent Practice: Plans and Subcommands",
+    "description": "Create ordinary executable Bash scripts in ~/workspace with #!/bin/bash and LF endings. Use getopts for short options. All invocation errors produce no stdout, exactly invalid arguments followed by a newline on stderr, and exit 2. Validate before output or reading stdin. Success exits 0 with empty stderr. Arguments are ASCII without NUL, CR, or LF. Report records end with a newline. Options precede operands; parsing stops at the first non-option or --. Support clustered flags and attached option values. Repeated flags are idempotent, and repeated value options use the last value unless explicitly forbidden. Validate every supplied value even if a later option overrides it. No prompts, file modifications, or background work. plan.sh accepts -e dev|prod, -r 1|2|3, and -v, defaulting to dev, 1, and 0. Require at least one service matching [a-z][a-z0-9_-]*. Output environment=VALUE, replicas=N, verbose=N, then service=NAME per operand in order, preserving duplicates. dispatch.sh supports status followed by exactly one arbitrary NAME, including empty or dash-leading, and plan followed by getopts -e dev|prod (default dev) and exactly one arbitrary NAME. status prints status=<NAME>; plan prints plan=ENV then name=<NAME>. No global options or implicit help. required.sh accepts one nonempty -o destination, rejects any second -o, and requires at least one arbitrary operand. Print destination=VALUE then item=<VALUE> for each operand. Destination is only text; do not create it. Replica values are exactly one digit. All short-option parsing follows the shared rules.",
+    "tasks": [
+      "Create executable plan.sh that parses environment, replicas, and verbose options, validates every service before output, and prints the specified plan without deploying anything",
+      "Create executable dispatch.sh supporting status NAME and plan with an optional -e environment and exactly one NAME using separate subcommand grammars",
+      "Create executable required.sh that requires exactly one nonempty -o destination and at least one operand, rejects repeated -o, and prints the destination and items without writing files"
+    ],
+    "noHints": true
+  }
+}

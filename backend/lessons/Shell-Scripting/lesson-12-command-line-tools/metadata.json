@@ -1,0 +1,27 @@
+{
+  "id": "lesson-12-command-line-tools",
+  "slug": "lesson-12-command-line-tools",
+  "title": "Building Command-Line Tools",
+  "topic": "Shell Scripting",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 90,
+  "prerequisites": [
+    "lesson-11-awk-text-reports"
+  ],
+  "learningObjectives": [
+    "Design options, operands, defaults, help, and status contracts",
+    "Parse short options and handle missing arguments with getopts",
+    "Preserve spaced, empty, and dash-leading operands",
+    "Validate a complete invocation before producing results",
+    "Organize subcommands and required or repeated option policies",
+    "Support stdin and file inputs without evaluating user data"
+  ],
+  "labTasks": [
+    "Create executable flags.sh that parses -v and -n with getopts, rejects operands, and prints verbose=N then dry_run=N with zero defaults",
+    "Create executable options.sh that parses -e environment and -r replicas with getopts, validates every supplied value, rejects operands, and prints environment=VALUE then replicas=N",
+    "Create executable operands.sh that parses -p prefix with getopts and prints prefix=<operand> for each required operand while preserving argument boundaries",
+    "Create executable help.sh that accepts exactly one of -h, --help, or --version and prints the exact informational output specified in the lesson",
+    "Create executable repeat.sh that parses -n count with getopts and prints its exactly one text operand count times, validating the count from 1 through 3",
+    "Create executable input.sh that parses -f source with getopts and no operands, copying stdin for - or a readable regular file otherwise without changing bytes"
+  ]
+}

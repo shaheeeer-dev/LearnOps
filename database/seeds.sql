@@ -186,3 +186,12 @@ INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id)
 SELECT child.id, parent.id FROM lessons child JOIN lessons parent ON
   child.slug = 'lesson-11-awk-text-reports' AND parent.slug = 'lesson-10-sed-stream-editing'
 ON CONFLICT DO NOTHING;
+
+INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes, description)
+VALUES ('ec121212-1212-4121-8121-121212121212', 'lesson-12-command-line-tools', 'Building Command-Line Tools', 'Shell Scripting', 'Beginner', 90,
+        'Build Bash command-line interfaces with getopts, help, validated options, preserved operands, subcommands, and stdin or file inputs.')
+ON CONFLICT (slug) DO NOTHING;
+INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id)
+SELECT child.id, parent.id FROM lessons child JOIN lessons parent ON
+  child.slug = 'lesson-12-command-line-tools' AND parent.slug = 'lesson-11-awk-text-reports'
+ON CONFLICT DO NOTHING;

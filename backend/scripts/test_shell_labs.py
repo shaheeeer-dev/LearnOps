@@ -817,6 +817,89 @@ END { for(i=1;i<=n;i++) { k=order[i]; printf "%s\t%d\t%d\t%.2f\n", k,counts[k],f
         lab.expect([1, 2, 3], 'repeat awk challenge stable')
 
 
+def command_line_tools():
+    slug = 'lesson-12-command-line-tools'
+    header = "#!/bin/bash\ninvalid() { printf '%s\\n' 'invalid arguments' >&2; exit 2; }\n"
+    def parser(init, spec, branches, finish):
+        return header + init + '\nOPTIND=1\nwhile getopts ' + shlex.quote(':' + spec) + ' option; do\ncase "$option" in\n' + branches + '\n*) invalid ;;\nesac\ndone\nshift "$((OPTIND - 1))"\n' + finish + '\n'
+    solutions = {
+        'flags.sh': parser('verbose=0; dry=0', 'vn', 'v) verbose=1 ;;\nn) dry=1 ;;', '[[ $# -eq 0 ]] || invalid\nprintf "verbose=%s\\ndry_run=%s\\n" "$verbose" "$dry"'),
+        'options.sh': parser('environment=dev; replicas=1', 'e:r:', 'e) case "$OPTARG" in dev|stage|prod) environment=$OPTARG ;; *) invalid ;; esac ;;\nr) [[ "$OPTARG" =~ ^[1-5]$ ]] || invalid; replicas=$OPTARG ;;', '[[ $# -eq 0 ]] || invalid\nprintf "environment=%s\\nreplicas=%s\\n" "$environment" "$replicas"'),
+        'operands.sh': parser('prefix=item', 'p:', 'p) prefix=$OPTARG ;;', '[[ $# -ge 1 ]] || invalid\nfor item in "$@"; do printf "%s=<%s>\\n" "$prefix" "$item"; done'),
+        'help.sh': header + '''[[ $# -eq 1 ]] || invalid
+case "$1" in
+-h|--help) printf '%s\\n' 'Usage: tool [OPTIONS] ITEM' ;;
+--version) printf '%s\\n' 'tool 1.0' ;;
+*) invalid ;;
+esac
+''',
+        'repeat.sh': parser('count=1', 'n:', 'n) [[ "$OPTARG" =~ ^[1-3]$ ]] || invalid; count=$OPTARG ;;', '[[ $# -eq 1 ]] || invalid\nfor ((i=0;i<count;i++)); do printf "%s\\n" "$1"; done'),
+        'input.sh': parser('source=-', 'f:', 'f) [[ -n "$OPTARG" ]] || invalid; source=$OPTARG ;;', '''[[ $# -eq 0 ]] || invalid
+if [[ "$source" == - ]]; then cat; exit $?; fi
+if [[ ! -f "$source" || ! -r "$source" ]]; then printf '%s\\n' 'cannot read input' >&2; exit 1; fi
+if cat -- "$source" 2>/dev/null; then exit 0; else printf '%s\\n' 'cannot read input' >&2; exit 1; fi'''),
+    }
+    with Lab(slug, course='Shell-Scripting') as lab:
+        for i, (name, body) in enumerate(solutions.items(), 1):
+            write(lab, name, body)
+            lab.expect(list(range(1, i + 1)), 'independent CLI task ' + str(i))
+        failures = [
+            ('flags.sh', solutions['flags.sh'].replace('verbose=1 ;;', 'verbose=$((verbose+1)) ;;'), 'repeated flags are idempotent'),
+            ('flags.sh', solutions['flags.sh'].replace('[[ $# -eq 0 ]] || invalid', ':'), 'unexpected operands rejected'),
+            ('options.sh', solutions['options.sh'].replace('^[1-5]$', '^[0-9]+$'), 'replica values are bounded without leading zeros'),
+            ('options.sh', solutions['options.sh'].replace("getopts :e:r:", "getopts e:r:"), 'parser diagnostics remain controlled'),
+            ('operands.sh', solutions['operands.sh'].replace('in "$@"', 'in $@'), 'empty and spaced operands preserved'),
+            ('operands.sh', solutions['operands.sh'].replace('shift "$((OPTIND - 1))"', ':'), 'consumed options removed before operands'),
+            ('help.sh', solutions['help.sh'].replace('[[ $# -eq 1 ]] || invalid', '[[ $# -ge 1 ]] || invalid'), 'help policy rejects extra arguments'),
+            ('repeat.sh', solutions['repeat.sh'].replace('^[1-3]$', '^[0-9]+$'), 'every supplied count validated'),
+            ('input.sh', solutions['input.sh'].replace('then cat; exit $?;', 'then value=$(cat); printf "%s\\n" "$value"; exit 0;'), 'stdin bytes and trailing newlines preserved'),
+            ('flags.sh', '#!/bin/bash\nsleep 30\n', 'CLI execution is bounded'),
+        ]
+        for name, body, label in failures:
+            write(lab, name, body)
+            lab.expect([i for i, key in enumerate(solutions, 1) if key != name], label)
+            write(lab, name, solutions[name])
+        write(lab, 'flags.sh', solutions['flags.sh'].replace('verbose=0;', 'id -u > /home/learner/workspace/cli-validator-uid.txt\nverbose=0;'))
+        lab.expect([1, 2, 3, 4, 5, 6], 'CLI submissions execute as learner')
+        lab.solve('test "$(cat cli-validator-uid.txt)" = "$(id -u)"; test "$(id -u)" != 0')
+        write(lab, 'flags.sh', solutions['flags.sh'])
+        lab.solve('chmod u-x flags.sh')
+        lab.expect([2, 3, 4, 5, 6], 'CLI scripts require execute permission')
+        lab.solve('chmod u+x flags.sh; mv flags.sh real-flags.sh; ln -s real-flags.sh flags.sh')
+        lab.expect([2, 3, 4, 5, 6], 'CLI submission symlinks rejected')
+        write(lab, 'flags.sh', solutions['flags.sh'])
+        lab.expect([1, 2, 3, 4, 5, 6], 'repeat CLI validation stable')
+    plan = parser('environment=dev; replicas=1; verbose=0', 'e:r:v', 'e) case "$OPTARG" in dev|prod) environment=$OPTARG ;; *) invalid ;; esac ;;\nr) [[ "$OPTARG" =~ ^[1-3]$ ]] || invalid; replicas=$OPTARG ;;\nv) verbose=1 ;;', '''[[ $# -ge 1 ]] || invalid
+for item in "$@"; do [[ "$item" =~ ^[a-z][a-z0-9_-]*$ ]] || invalid; done
+printf 'environment=%s\\nreplicas=%s\\nverbose=%s\\n' "$environment" "$replicas" "$verbose"
+for item in "$@"; do printf 'service=%s\\n' "$item"; done''')
+    plan_branch = parser('environment=dev', 'e:', 'e) case "$OPTARG" in dev|prod) environment=$OPTARG ;; *) invalid ;; esac ;;', '[[ $# -eq 1 ]] || invalid\nprintf "plan=%s\\nname=<%s>\\n" "$environment" "$1"').removeprefix(header)
+    dispatch = header + '''[[ $# -ge 1 ]] || invalid
+command=$1; shift
+case "$command" in
+status) [[ $# -eq 1 ]] || invalid; printf 'status=<%s>\\n' "$1" ;;
+plan)
+''' + plan_branch + '\n;;\n*) invalid ;;\nesac\n'
+    required = parser('seen=0; destination=', 'o:', 'o) [[ $seen -eq 0 && -n "$OPTARG" ]] || invalid; seen=1; destination=$OPTARG ;;', '[[ $seen -eq 1 && $# -ge 1 ]] || invalid\nprintf "destination=%s\\n" "$destination"\nfor item in "$@"; do printf "item=<%s>\\n" "$item"; done')
+    challenges = {'plan.sh': plan, 'dispatch.sh': dispatch, 'required.sh': required}
+    with Lab(slug, challenge=True, course='Shell-Scripting') as lab:
+        for i, (name, body) in enumerate(challenges.items(), 1):
+            write(lab, name, body)
+            lab.expect(list(range(1, i + 1)), 'CLI challenge task ' + str(i))
+        failures = [
+            ('plan.sh', plan.replace('for item in "$@"; do [[', 'printf "partial\\n"\nfor item in "$@"; do [['), 'invalid service produces no partial plan'),
+            ('plan.sh', plan.replace('dev|prod)', 'dev|stage|prod)'), 'plan environment allowlist enforced'),
+            ('dispatch.sh', dispatch.replace('command=$1; shift', 'command=$1'), 'dispatch consumes subcommand before parsing'),
+            ('required.sh', required.replace('$seen -eq 0 && ', ''), 'duplicate required option rejected'),
+            ('required.sh', required.replace('$seen -eq 1 && ', ''), 'required option presence enforced'),
+        ]
+        for name, body, label in failures:
+            write(lab, name, body)
+            lab.expect([i for i, key in enumerate(challenges, 1) if key != name], label)
+            write(lab, name, challenges[name])
+        lab.expect([1, 2, 3], 'repeat CLI challenge stable')
+
+
 if __name__ == '__main__':
     with same_uid_activity():
         main()
@@ -830,4 +913,5 @@ if __name__ == '__main__':
         finding_files_text()
         sed_stream_editing()
         awk_text_reports()
+        command_line_tools()
     print('Shell Scripting lab checks passed with concurrent same-UID activity.')
