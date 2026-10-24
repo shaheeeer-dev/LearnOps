@@ -2,9 +2,11 @@
 # Run against a disposable CI/local Compose stack, after services are healthy.
 set -eu
 for service in postgres redis; do
-  port=5432
-  [ "$service" != redis ] || port=6379
-  published=$(docker compose port "$service" "$port" 2>/dev/null || true)
+  container=$(docker compose ps -q "$service")
+  [ -n "$container" ] || { echo "$service is not running" >&2; exit 1; }
+  # Inspect actual host bindings: exposed container ports alone are not public.
+  # Compose's `port` output varies by version for ports without a binding.
+  published=$(docker inspect --format '{{range $port, $bindings := .NetworkSettings.Ports}}{{range $bindings}}{{println .HostIp .HostPort}}{{end}}{{end}}' "$container")
   [ -z "$published" ] || { echo "$service unexpectedly publishes a host port" >&2; exit 1; }
 done
 docker compose exec -T redis sh -eu -c '
