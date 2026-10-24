@@ -3,7 +3,8 @@ WORKDIR /app
 COPY package*.json ./
 # Install build dependencies needed for native modules (node-gyp)
 RUN apk add --no-cache python3 make g++ gcc libc-dev linux-headers
-RUN npm ci
+# Use the matching headers bundled in the Node image for native modules.
+RUN npm_config_nodedir=/usr/local npm ci
 COPY . .
 RUN npm run build
 
