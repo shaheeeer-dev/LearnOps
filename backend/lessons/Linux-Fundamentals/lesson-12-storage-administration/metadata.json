@@ -1,0 +1,28 @@
+{
+  "id": "lesson-12-storage-administration",
+  "slug": "lesson-12-storage-administration",
+  "title": "Storage Administration",
+  "topic": "Linux Fundamentals",
+  "difficulty": "Beginner",
+  "estimatedTimeMinutes": 95,
+  "prerequisites": [
+    "lesson-11-disks-filesystems-mounting"
+  ],
+  "learningObjectives": [
+    "Compare filesystem and directory disk usage with df and du",
+    "Diagnose inode exhaustion, quota limits, and deleted-open files",
+    "Explain LVM physical volumes, volume groups, and logical volumes",
+    "Plan LV growth and extend an offline filesystem without losing data",
+    "Prepare a swap image and explain activation constraints",
+    "Interpret quota limits, RAID redundancy, filesystem checks, and disk-health evidence"
+  ],
+  "labTasks": [
+    "Save the summary output of du -s -B1 /opt/storage-admin/dataset to ~/workspace/usage.txt without modifying the dataset",
+    "Read /opt/storage-admin/reports/capacity.txt and save exactly one case=cause line for each case to ~/workspace/diagnosis.txt using causes blocks, inodes, or quota",
+    "Identify the learner-owned process holding the deleted ~/workspace/orphan.log, save only its PID to ~/workspace/holder-pid.txt, and stop that process to release its open file",
+    "Read /opt/storage-admin/reports/lvm.txt and save two separate sudo commands to ~/workspace/growth-plan.txt to extend the specified LV by the requested amount and then grow its filesystem; do not execute the plan",
+    "Grow ~/workspace/volume.img and its existing Ext4 filesystem from 32 to exactly 64 MiB, preserving the filesystem UUID and /keep.txt contents",
+    "Initialize the supplied 16 MiB ~/workspace/swap.img as swap labeled LABSWAP with mode 600, keeping it fully allocated and learner-owned; do not activate it",
+    "Read /opt/storage-admin/reports/health.txt and save only the disk identifier needing urgent investigation to ~/workspace/health-answer.txt"
+  ]
+}

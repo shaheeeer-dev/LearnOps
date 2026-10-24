@@ -1,0 +1,134 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Why can df and du report different usage?",
+      "options": [
+        "They always measure different disks",
+        "df includes allocation that a directory walk may not see, such as deleted-open files",
+        "du always includes all filesystem metadata",
+        "df counts only regular files"
+      ],
+      "answer": "df includes allocation that a directory walk may not see, such as deleted-open files",
+      "explanation": "df reports filesystem allocation; du walks reachable directory entries and may miss open, unlinked files.",
+      "points": 10
+    },
+    {
+      "id": "q2",
+      "question": "A filesystem has free blocks but IFree is zero. What is exhausted?",
+      "options": [
+        "Swap",
+        "VG extents",
+        "Inodes",
+        "RAM"
+      ],
+      "answer": "Inodes",
+      "explanation": "New files need inodes as well as data blocks.",
+      "points": 10
+    },
+    {
+      "id": "q3",
+      "question": "Which command helps find deleted files still held open?",
+      "options": [
+        "rm -rf /var/log",
+        "df -h",
+        "ls -a",
+        "lsof +L1"
+      ],
+      "answer": "lsof +L1",
+      "explanation": "A link count below one identifies open, unlinked files visible to the caller.",
+      "points": 10
+    },
+    {
+      "id": "q4",
+      "question": "Which order describes conventional LVM storage?",
+      "options": [
+        "PV \u2192 VG \u2192 LV \u2192 filesystem",
+        "Filesystem \u2192 VG \u2192 PV \u2192 LV",
+        "LV \u2192 PV \u2192 VG \u2192 filesystem",
+        "Quota \u2192 RAID \u2192 inode \u2192 VG"
+      ],
+      "answer": "PV \u2192 VG \u2192 LV \u2192 filesystem",
+      "explanation": "Physical volumes supply a volume group; logical volumes allocate its space.",
+      "points": 10
+    },
+    {
+      "id": "q5",
+      "question": "What does lvextend -L +256M request?",
+      "options": [
+        "Set the total LV size to 256 MiB",
+        "Add 256 MiB to its current size",
+        "Shrink it by 256 MiB",
+        "Grow only the filesystem"
+      ],
+      "answer": "Add 256 MiB to its current size",
+      "explanation": "The plus sign requests a relative increase; the filesystem still needs growth.",
+      "points": 10
+    },
+    {
+      "id": "q6",
+      "question": "After enlarging an LV containing mounted XFS, which tool grows the filesystem?",
+      "options": [
+        "mkswap",
+        "mkfs.ext4",
+        "xfs_growfs",
+        "pvcreate"
+      ],
+      "answer": "xfs_growfs",
+      "explanation": "xfs_growfs operates on the mounted XFS filesystem; formatting would destroy the existing layout.",
+      "points": 10
+    },
+    {
+      "id": "q7",
+      "question": "Does mkswap alone activate swap?",
+      "options": [
+        "Yes, on every host",
+        "Yes, if its label is SWAP",
+        "Only if the file is sparse",
+        "No, swapon activates it"
+      ],
+      "answer": "No, swapon activates it",
+      "explanation": "mkswap writes metadata; activation is a separate operation requiring support and privilege.",
+      "points": 10
+    },
+    {
+      "id": "q8",
+      "question": "A user reaches a hard space quota while df shows free space. Can they keep allocating beyond the limit?",
+      "options": [
+        "No, the quota can block allocation",
+        "Yes, quotas are only informational",
+        "Yes, when the filesystem is Ext4",
+        "Only after changing the filename"
+      ],
+      "answer": "No, the quota can block allocation",
+      "explanation": "A quota is an independent limit on allocation.",
+      "points": 10
+    },
+    {
+      "id": "q9",
+      "question": "Which statement about RAID is correct?",
+      "options": [
+        "RAID 0 survives one disk failure",
+        "RAID redundancy does not replace backups",
+        "RAID 1 prevents accidental deletion",
+        "RAID 10 survives any two failures"
+      ],
+      "answer": "RAID redundancy does not replace backups",
+      "explanation": "Redundancy does not protect against every failure, including deletion or application corruption.",
+      "points": 10
+    },
+    {
+      "id": "q10",
+      "question": "What is the difference between filesystem checks and disk-health checks?",
+      "options": [
+        "They are interchangeable",
+        "e2fsck repairs failing disk hardware",
+        "Filesystem checks assess metadata consistency; health tools report device evidence",
+        "SMART PASSED guarantees future reliability"
+      ],
+      "answer": "Filesystem checks assess metadata consistency; health tools report device evidence",
+      "explanation": "Consistency and device reliability are separate; neither check guarantees the other.",
+      "points": 10
+    }
+  ]
+}

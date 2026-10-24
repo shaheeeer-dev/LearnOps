@@ -707,6 +707,45 @@ def disks_filesystems_mounting():
         lab.expect([1, 2, 3], 'restored challenge solution')
 
 
+def storage_administration():
+    with Lab('lesson-12-storage-administration') as lab:
+        lab.solve('df -h .; df -i .; du -s -B1 /opt/storage-admin/dataset > usage.txt')
+        lab.expect([1], 'real allocated-space summary')
+        lab.solve("printf 'case-a=blocks\\ncase-b=blocks\\ncase-c=blocks\\n' > diagnosis.txt; printf disk-a > health-answer.txt")
+        lab.expect([1], 'block-only diagnosis and overall SMART status are insufficient')
+        lab.solve("printf 'case-c=quota\\ncase-a=blocks\\ncase-b=inodes\\n' > diagnosis.txt; printf disk-b > health-answer.txt")
+        lab.expect([1, 2, 7], 'evidence diagnoses accept reordered case lines')
+        lab.solve('lsof -nP +L1; lsof -t +L1 > holder-pid.txt')
+        lab.expect([1, 2, 7], 'recording the PID without closing the process does not release space')
+        lab.solve('kill -TERM "$(cat holder-pid.txt)"')
+        lab.expect([1, 2, 3, 7], 'terminating the identified holder releases the deleted file')
+        lab.solve("printf 'sudo lvextend -L 256M /dev/vgdata/lvapp\\nsudo resize2fs /dev/vgdata/lvapp\\n' > growth-plan.txt")
+        lab.expect([1, 2, 3, 7], 'absolute LV size is not the requested increase')
+        lab.solve("printf 'sudo lvextend -L +256M /dev/vgdata/lvapp\\nsudo resize2fs /dev/vgdata/lvapp\\n' > growth-plan.txt; truncate -s 64M volume.img")
+        lab.expect([1, 2, 3, 4, 7], 'enlarged backing image alone does not grow the filesystem')
+        lab.solve('e2fsck -fn volume.img; resize2fs volume.img; mkswap -L LABSWAP swap.img')
+        lab.expect([1, 2, 3, 4, 5, 7], 'real filesystem growth preserves the data; swap still needs private permissions')
+        lab.solve('chmod 600 swap.img')
+        lab.expect([1, 2, 3, 4, 5, 6, 7], 'complete standard solution')
+        lab.expect([1, 2, 3, 4, 5, 6, 7], 'validation preserves completed state')
+        lab.solve('cp volume.img volume.saved; mkfs.ext4 -q -F volume.img')
+        lab.expect([1, 2, 3, 4, 6, 7], 'reformatting is not accepted as growing existing data')
+        lab.solve('cp volume.saved volume.img; mv swap.img swap.saved; ln -s swap.saved swap.img; echo extra >> usage.txt')
+        lab.expect([2, 3, 4, 5, 7], 'symlink swap and extra report data rejected')
+
+    with Lab('lesson-12-storage-administration', challenge=True) as lab:
+        lab.solve('truncate -s 96M volume.img; e2fsck -fn volume.img; resize2fs volume.img; chmod 600 swap.img; mkswap -L LABSWAP swap.img')
+        lab.expect([1], 'challenge growth works but standard swap label is incorrect')
+        lab.solve("mkswap -L REVIEWSWAP swap.img; printf 'sudo lvextend -L +512M /dev/vgarchive/lvstore\\nsudo resize2fs /dev/vgarchive/lvstore\\n' > growth-plan.txt")
+        lab.expect([1, 2], 'Ext4 tool cannot satisfy the XFS growth plan')
+        lab.solve("printf '# Planned changes only\\nsudo lvextend --size +512M /dev/vgarchive/lvstore\\nsudo xfs_growfs /srv/archive\\n' > growth-plan.txt; printf 'quota=available\\nraid=healthy\\nhealth=disk-a\\n' > incident-answer.txt")
+        lab.expect([1, 2, 3], 'long option and comments accepted; incorrect incident diagnosis rejected')
+        lab.solve("printf 'raid=degraded\\nhealth=disk-c\\nquota=hard-limit\\n' > incident-answer.txt")
+        lab.expect([1, 2, 3, 4], 'complete challenge solution')
+        lab.solve("printf 'overwrite\\n' > bad.txt; debugfs -w -R 'rm /keep.txt' volume.img; debugfs -w -R 'write bad.txt /keep.txt' volume.img")
+        lab.expect([2, 3, 4], 'same UUID and size with changed original contents rejected')
+
+
 if __name__ == '__main__':
     basics()
     files_and_links()
@@ -719,4 +758,5 @@ if __name__ == '__main__':
     systemd_boot()
     logs_rotation()
     disks_filesystems_mounting()
+    storage_administration()
     print('All published Linux lab lifecycle tests passed.')

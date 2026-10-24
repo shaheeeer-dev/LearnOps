@@ -1,0 +1,73 @@
+{
+  "interviewQuestions": [
+    {
+      "id": "iq1",
+      "question": "How would you investigate a disk-full alert?",
+      "keyPoints": [
+        "Compare block and inode usage",
+        "Check quotas and directory allocation",
+        "Investigate deleted-open files and mount boundaries"
+      ]
+    },
+    {
+      "id": "iq2",
+      "question": "Why might removing a log not release space?",
+      "keyPoints": [
+        "An open descriptor may retain its inode",
+        "Use lsof +L1 to identify the process",
+        "Use an appropriate reopen or graceful restart procedure"
+      ]
+    },
+    {
+      "id": "iq3",
+      "question": "What must grow when an LVM filesystem is full?",
+      "keyPoints": [
+        "Confirm available VG capacity",
+        "Extend the LV",
+        "Grow and verify the correct filesystem"
+      ]
+    },
+    {
+      "id": "iq4",
+      "question": "How do swap and RAM differ operationally?",
+      "keyPoints": [
+        "Swap can back inactive memory pages",
+        "Heavy swapping is slow",
+        "Disabling swap requires sufficient memory capacity"
+      ]
+    },
+    {
+      "id": "iq5",
+      "question": "Does healthy RAID prove the filesystem and disks are healthy?",
+      "keyPoints": [
+        "RAID describes array redundancy",
+        "Filesystem metadata can still be damaged",
+        "Device health needs separate evidence and RAID is not a backup"
+      ]
+    }
+  ],
+  "realWorldScenario": {
+    "title": "Deleted log, unchanged space usage",
+    "description": "An application log was deleted, but its process still holds an open descriptor. Directory usage no longer includes the name while the allocated space remains in use.",
+    "setup": "The standard lab starts one disposable learner-owned holder process for ~/workspace/orphan.log; this is a real unlinked open file.",
+    "steps": [
+      "lsof -nP +L1 \u2014 identify the learner process and deleted pathname",
+      "Record the observed PID in ~/workspace/holder-pid.txt",
+      "kill -TERM ACTUAL_PID \u2014 terminate only the supplied practice process",
+      "Run lsof again and verify the deleted file is no longer held open"
+    ],
+    "expectedFinding": "Closing the final reference releases the deleted file. Creating or deleting another pathname does not close the original descriptor.",
+    "lesson": "For production services, prefer their documented log-reopen or graceful-restart procedure after checking impact."
+  },
+  "challengeLab": {
+    "title": "Independent Practice: Capacity and Recovery",
+    "description": "Work in ~/workspace. Preserve the existing image contents while growing it, prepare the swap signature without activation, and use the synthetic reports to plan XFS growth and interpret quotas, degraded RAID, and health warnings. No live device, LVM, quota, RAID, or swap changes are required.",
+    "tasks": [
+      "Grow ~/workspace/volume.img and its existing Ext4 filesystem from 48 to exactly 96 MiB, preserving the filesystem UUID and /keep.txt contents",
+      "Initialize the supplied 32 MiB ~/workspace/swap.img as swap labeled REVIEWSWAP with mode 600, keeping it fully allocated and learner-owned; do not activate it",
+      "Read /opt/storage-admin/reports/lvm.txt and save two separate sudo commands to ~/workspace/growth-plan.txt to extend the specified LV and then grow its XFS filesystem; do not execute the plan",
+      "Read /opt/storage-admin/reports/incident.txt and save exactly three key=value lines to ~/workspace/incident-answer.txt for quota, raid, and health; use hard-limit or available, degraded or healthy, and the disk identifier needing investigation"
+    ],
+    "noHints": true
+  }
+}

@@ -235,6 +235,14 @@ async function migrateSchema(): Promise<void> {
       child.slug = 'lesson-11-disks-filesystems-mounting' AND parent.slug = 'lesson-10-logs-log-rotation'
     ON CONFLICT DO NOTHING;
 
+    INSERT INTO lessons (id, slug, title, topic, difficulty, estimated_time_minutes, description) VALUES
+    ('ee121212-1212-4121-8121-121212121212', 'lesson-12-storage-administration', 'Storage Administration', 'Linux Fundamentals', 'Beginner', 95, 'Diagnose storage usage, grow filesystems safely, understand LVM and swap, and interpret quotas, RAID, and disk health.')
+    ON CONFLICT (slug) DO NOTHING;
+    INSERT INTO lesson_prerequisites (lesson_id, prerequisite_lesson_id)
+    SELECT child.id, parent.id FROM lessons child JOIN lessons parent ON
+      child.slug = 'lesson-12-storage-administration' AND parent.slug = 'lesson-11-disks-filesystems-mounting'
+    ON CONFLICT DO NOTHING;
+
     CREATE OR REPLACE FUNCTION update_updated_at()
     RETURNS TRIGGER AS $$
     BEGIN

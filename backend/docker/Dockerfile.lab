@@ -40,6 +40,7 @@ RUN apt-get update && apt-get install -y --reinstall --no-install-recommends \
     apt-utils \
     procps \
     psmisc \
+    lsof \
     tmux \
     systemd \
     systemd-journal-remote \
