@@ -8,13 +8,14 @@ The recommended setup runs the API, frontend, PostgreSQL and Redis in Docker Com
 
 ### 1. Configure
 
-Copy `.env.example` to `.env`. Generate **three independent values** by running `openssl rand -hex 32` separately for each of:
+Copy `.env.example` to `.env`. Generate **four independent values** by running `openssl rand -hex 32` separately for each of:
 
+- `JWT_SECRET`
 - `POSTGRES_PASSWORD`
 - `REDIS_PASSWORD`
 - `OAUTH_TOKEN_ENCRYPTION_KEY`
 
-Keep these values secret and restrict `.env` permissions (`chmod 600 .env`). Set a separate random `JWT_SECRET`, and configure GitHub OAuth. For the full Compose stack, set the backend `FRONTEND_URL` in `docker-compose.yml` to `http://localhost:3002` and use that homepage in your GitHub OAuth app. The callback is `http://localhost:3000/api/auth/callback`.
+Keep these values secret and restrict `.env` permissions (`chmod 600 .env`). Configure GitHub OAuth. The full Compose stack defaults to `http://localhost:3002`; use that homepage in your local GitHub OAuth app. The callback is `http://localhost:3000/api/auth/callback`.
 
 ### 2. Start the stack
 
@@ -26,7 +27,7 @@ docker compose ps
 
 Open [localhost:3002](http://localhost:3002). The API health endpoint is [localhost:3000/api/health](http://localhost:3000/api/health). Docker must provide `/var/run/docker.sock` for lab orchestration.
 
-Compose passes its internal database connection fields and Redis credentials to the backend. It does not use the root `DATABASE_URL`. Optional email and image-upload integrations still require their environment variables to be forwarded to the backend container.
+Compose passes its internal database connection fields and Redis credentials to the backend. It does not use the root `DATABASE_URL`. Resend and Cloudinary settings from `.env` are also forwarded to the backend container.
 
 For host-run backend development, use separately configured local data services and set `DATABASE_URL`, `REDIS_URL`, and the corresponding credentials; the private Compose services are not reachable at localhost. Do not add public database/cache port mappings to work around this restriction.
 
@@ -34,7 +35,7 @@ See [data-service security and existing-installation migration](DATA_SERVICE_SEC
 
 ## Configuration
 
-Use [`.env.example`](../.env.example) as the configuration reference. Keep credentials in local environment files or your deployment's secret store.
+Use [`.env.example`](../.env.example) for backend/Compose settings and [the frontend template](../frontend/.env.example) for `frontend/.env.local`. See [deployment settings](DEPLOYMENT.md) for production. Keep credentials in local environment files or your deployment's secret store.
 
 | Setting | Purpose |
 | --- | --- |

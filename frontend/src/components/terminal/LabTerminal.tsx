@@ -5,6 +5,7 @@ import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { io, Socket } from 'socket.io-client';
 
+import { WS_URL } from '@/lib/config';
 import { getStoredToken, stopLab, validateLab } from '@/lib/api';
 import type { ValidationTask } from '@/lib/types';
 
@@ -88,7 +89,7 @@ export function LabTerminal({
     requestAnimationFrame(() => requestAnimationFrame(doFit));
 
     // Socket connection
-    const socket = io(process.env.NEXT_PUBLIC_WS_URL || 'http://localhost:3000', {
+    const socket = io(WS_URL, {
       auth: { token: getStoredToken() },
     });
     socketRef.current = socket;

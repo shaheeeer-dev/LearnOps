@@ -3,8 +3,8 @@ set -euo pipefail
 
 echo "Running smoke tests against local services..."
 
-BACKEND_URL="http://localhost:3000/api/health"
-FRONTEND_URL="http://localhost:3002/"
+BACKEND_URL="${BACKEND_HEALTH_URL:-http://localhost:3000/api/health}"
+FRONTEND_URL="${SMOKE_FRONTEND_URL:-http://localhost:3002/}"
 
 echo "Checking backend: $BACKEND_URL"
 BACKEND_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$BACKEND_URL" || true)

@@ -67,9 +67,9 @@ jobs:
           REDIS_URL: redis://localhost:6379
           JWT_SECRET: test_secret_for_ci_minimum_32_characters_long
           FRONTEND_URL: http://localhost:3001
-          GITHUB_CLIENT_ID: ${{ secrets.GITHUB_CLIENT_ID }}
-          GITHUB_CLIENT_SECRET: ${{ secrets.GITHUB_CLIENT_SECRET }}
-          GITHUB_CALLBACK_URL: ${{ secrets.GITHUB_CALLBACK_URL }}
+          GITHUB_CLIENT_ID: ci-oauth-client
+          GITHUB_CLIENT_SECRET: ci-oauth-secret
+          GITHUB_CALLBACK_URL: http://localhost:3000/api/auth/callback
 
   # ─── Frontend ─────────────────────────────────────────────────────────────────
   frontend:
@@ -146,7 +146,7 @@ jobs:
 
       - name: Generate ephemeral Compose credentials
         run: |
-          for name in POSTGRES_PASSWORD REDIS_PASSWORD OAUTH_TOKEN_ENCRYPTION_KEY; do
+          for name in JWT_SECRET POSTGRES_PASSWORD REDIS_PASSWORD OAUTH_TOKEN_ENCRYPTION_KEY; do
             value=$(openssl rand -hex 32)
             echo "::add-mask::$value"
             echo "$name=$value" >> "$GITHUB_ENV"

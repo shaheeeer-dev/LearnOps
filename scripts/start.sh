@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 echo "==> Building lab container image..."
-docker build -t learnops-lab:latest -f backend/docker/Dockerfile.lab backend/docker
+docker build -t learnops-lab:latest -f backend/docker/Dockerfile.lab .
 
 echo "==> Starting LearnOps stack..."
 docker compose up --build "$@"

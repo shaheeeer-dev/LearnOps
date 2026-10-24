@@ -1,3 +1,4 @@
+import { frontendUrl as configuredFrontendUrl } from '../config/runtime';
 import { randomInt } from 'crypto';
 import { Router, Request, Response, NextFunction } from 'express';
 import axios from 'axios';
@@ -100,7 +101,7 @@ router.get('/callback', async (req: Request, res: Response, next: NextFunction) 
     return next(createError('Missing OAuth code', 400, 'MISSING_CODE'));
   }
 
-  const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3001';
+  const frontendUrl = configuredFrontendUrl();
 
   try {
     const { clientId, clientSecret, callbackUrl } = getGitHubOAuthConfig();

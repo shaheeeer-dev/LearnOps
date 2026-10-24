@@ -7,8 +7,8 @@ RUN npm ci
 
 COPY . .
 
-ARG NEXT_PUBLIC_API_URL=http://localhost:3000/api
-ARG NEXT_PUBLIC_WS_URL=http://localhost:3000
+ARG NEXT_PUBLIC_API_URL=https://api.learnops.dev/api
+ARG NEXT_PUBLIC_WS_URL=https://api.learnops.dev
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_WS_URL=$NEXT_PUBLIC_WS_URL
 

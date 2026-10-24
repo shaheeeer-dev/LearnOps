@@ -1,4 +1,5 @@
 import './config/env';
+import { isOriginAllowed, validateRuntimeConfig } from './config/runtime';
 import express from 'express';
 import http from 'http';
 import cors from 'cors';
@@ -22,24 +23,6 @@ export { logger };
 
 const app = express();
 const server = http.createServer(app);
-
-// ─── CORS Configuration ───────────────────────────────────────────────────────
-const allowedOrigins = [
-  process.env.FRONTEND_URL?.replace(/\/$/, ''),
-  'https://learnops.dev',
-  'https://www.learnops.dev',
-  'http://localhost:3000',
-  'http://localhost:3001',
-].filter(Boolean) as string[];
-
-const isOriginAllowed = (origin: string | undefined): boolean => {
-  if (!origin) return true; // Allow server-to-server, mobile apps, or curl requests
-  const cleanOrigin = origin.replace(/\/$/, '');
-  return (
-    allowedOrigins.includes(cleanOrigin) ||
-    /^https:\/\/learnops.*\.vercel\.app$/.test(cleanOrigin)
-  );
-};
 
 // ─── Socket.io ──────────────────────────────────────────────────────────────
 const io = new SocketIOServer(server, {
@@ -102,6 +85,7 @@ const PORT = Number(process.env.PORT) || 3000;
 
 async function bootstrap() {
   try {
+    validateRuntimeConfig();
     await connectDB();
     await connectRedis();
     server.listen(PORT, '0.0.0.0', () => {

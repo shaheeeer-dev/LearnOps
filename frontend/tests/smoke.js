@@ -1,7 +1,7 @@
 // Simple frontend smoke check using global fetch (Node 18+)
 (async () => {
     try {
-        const res = await fetch('http://localhost:3002/');
+        const res = await fetch(process.env.SMOKE_FRONTEND_URL || 'http://localhost:3002/');
         if (res.status !== 200) {
             console.error('Frontend returned non-200 status:', res.status);
             process.exit(2);
