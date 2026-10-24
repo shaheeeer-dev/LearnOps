@@ -4,82 +4,33 @@
 
 ## Quick start
 
-The recommended development setup runs PostgreSQL and Redis in Docker, with the API and frontend running locally.
+The recommended setup runs the API, frontend, PostgreSQL and Redis in Docker Compose. Database and cache ports are intentionally not published to the host.
 
-**You need:** Node.js 20.9 or newer, npm, Git, and Docker with Compose. Installing the backend's native terminal dependency may also require Python 3 and C/C++ build tools (Xcode Command Line Tools on macOS, or your Linux distribution's build tools).
+### 1. Configure
 
-### 1. Clone and configure
+Copy `.env.example` to `.env`. Generate **three independent values** by running `openssl rand -hex 32` separately for each of:
 
-```bash
-git clone https://github.com/shaheeeer-dev/LearnOps.git
-cd LearnOps
-cp .env.example .env
-```
+- `POSTGRES_PASSWORD`
+- `REDIS_PASSWORD`
+- `OAUTH_TOKEN_ENCRYPTION_KEY`
 
-Edit the root `.env`:
+Keep these values secret and restrict `.env` permissions (`chmod 600 .env`). Set a separate random `JWT_SECRET`, and configure GitHub OAuth. For the full Compose stack, set the backend `FRONTEND_URL` in `docker-compose.yml` to `http://localhost:3002` and use that homepage in your GitHub OAuth app. The callback is `http://localhost:3000/api/auth/callback`.
 
-- Replace `JWT_SECRET` with a random secret of at least 32 characters.
-- Keep the local PostgreSQL, Redis, and frontend URL defaults for this setup.
-- Configure GitHub OAuth to sign in with GitHub, or Resend to register with email. See [configuration](#configuration) below.
-
-The backend reads the **root `.env`**. The frontend's API and WebSocket defaults already point to the local backend.
-
-### 2. Start dependencies and build the lab image
-
-With Docker running:
+### 2. Start the stack
 
 ```bash
-docker compose up -d postgres redis
 docker build -f backend/docker/Dockerfile.lab -t learnops-lab:latest .
+docker compose up -d --build
+docker compose ps
 ```
 
-On the first start of a fresh database volume, Compose loads the schema and seed data from `database/`. Wait for PostgreSQL and Redis to be healthy before starting the API; check with `docker compose ps`.
+Open [localhost:3002](http://localhost:3002). The API health endpoint is [localhost:3000/api/health](http://localhost:3000/api/health). Docker must provide `/var/run/docker.sock` for lab orchestration.
 
-The backend connects to Docker through `/var/run/docker.sock`. On Docker Desktop, enable the default Docker socket if it is not available at that path.
+Compose passes its internal database connection fields and Redis credentials to the backend. It does not use the root `DATABASE_URL`. Optional email and image-upload integrations still require their environment variables to be forwarded to the backend container.
 
-### 3. Install and run
+For host-run backend development, use separately configured local data services and set `DATABASE_URL`, `REDIS_URL`, and the corresponding credentials; the private Compose services are not reachable at localhost. Do not add public database/cache port mappings to work around this restriction.
 
-Install dependencies from the repository root:
-
-```bash
-npm ci --prefix backend
-npm ci --prefix frontend
-```
-
-Start the API in one terminal:
-
-```bash
-cd backend
-npm run dev
-```
-
-Start the frontend in another:
-
-```bash
-cd frontend
-npm run dev
-```
-
-Open **[localhost:3001](http://localhost:3001)**. The API runs on port `3000`; its health endpoint is [`/api/health`](http://localhost:3000/api/health).
-
-<details>
-<summary><strong>Running the entire application with Docker Compose</strong></summary>
-
-The repository also includes frontend and backend containers. Build the lab image using the command above first.
-
-The containerized frontend is exposed on **port 3002**, while the checked-in backend configuration uses `FRONTEND_URL: http://localhost:3001`. Before starting the full stack, change the backend's `FRONTEND_URL` in `docker-compose.yml` to `http://localhost:3002`, and use that homepage URL in your GitHub OAuth app.
-
-```bash
-docker compose up --build
-```
-
-Open [localhost:3002](http://localhost:3002). Stop locally running API/frontend processes first to avoid port conflicts.
-
-Compose forwards the GitHub OAuth variables from the root `.env`. Optional email and image-upload integrations require their variables to be added to the backend service's `environment` section as well; simply adding them to `.env` does not pass them into that container.
-
-This Compose configuration is for local development. The backend mounts the host Docker socket to manage lab containers, which grants it control over the Docker daemon.
-
-</details>
+See [data-service security and existing-installation migration](DATA_SERVICE_SECURITY.md) before updating an existing database volume. This Compose setup remains a development configuration; Docker-daemon access and production HTTPS need separate deployment controls.
 
 ## Configuration
 
@@ -87,7 +38,9 @@ Use [`.env.example`](../.env.example) as the configuration reference. Keep crede
 
 | Setting | Purpose |
 | --- | --- |
-| `DATABASE_URL`, `REDIS_URL` | PostgreSQL and Redis connections |
+| `DATABASE_URL`, `REDIS_URL` | Connections for separately managed services; use TLS for remote connections |
+| `POSTGRES_PASSWORD`, `REDIS_USERNAME`, `REDIS_PASSWORD` | Unique database password and Redis ACL credentials |
+| `OAUTH_TOKEN_ENCRYPTION_KEY` | Independent 64-character hex key for stored GitHub tokens |
 | `JWT_SECRET`, `JWT_EXPIRES_IN` | Session signing and token lifetime |
 | `FRONTEND_URL` | Frontend origin used by the backend; `http://localhost:3001` for local development |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_CALLBACK_URL` | GitHub OAuth; local callback: `http://localhost:3000/api/auth/callback` |

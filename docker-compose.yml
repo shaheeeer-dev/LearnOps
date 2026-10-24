@@ -15,8 +15,17 @@ services:
     environment:
       NODE_ENV: development
       PORT: 3000
-      DATABASE_URL: postgresql://learnops_user:learnops_password@postgres:5432/learnops
+      # Use separate fields so passwords never need URL interpolation/escaping.
+      DATABASE_URL: ""
+      PGHOST: postgres
+      PGPORT: 5432
+      PGUSER: learnops_user
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set a unique POSTGRES_PASSWORD}
+      PGDATABASE: learnops
       REDIS_URL: redis://redis:6379
+      REDIS_USERNAME: learnops
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set a unique REDIS_PASSWORD}
+      OAUTH_TOKEN_ENCRYPTION_KEY: ${OAUTH_TOKEN_ENCRYPTION_KEY:?Set a 64-character random hex encryption key}
       JWT_SECRET: ${JWT_SECRET:-change_this_in_production_minimum_32_chars}
       JWT_EXPIRES_IN: 24h
       FRONTEND_URL: http://localhost:3001
@@ -42,6 +51,7 @@ services:
 
     networks:
       - learnops-network
+      - data-network
 
   # ─── Frontend (Next.js) ───────────────────────────────────────────────────────
   frontend:
@@ -68,11 +78,9 @@ services:
     image: postgres:16-alpine
     container_name: learnops-postgres
     restart: unless-stopped
-    ports:
-      - "5432:5432"
     environment:
       POSTGRES_USER: learnops_user
-      POSTGRES_PASSWORD: learnops_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a unique POSTGRES_PASSWORD}
       POSTGRES_DB: learnops
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -85,23 +93,25 @@ services:
       timeout: 5s
       retries: 10
     networks:
-      - learnops-network
+      - data-network
 
   # ─── Redis ────────────────────────────────────────────────────────────────────
   redis:
     image: redis:7-alpine
     container_name: learnops-redis
     restart: unless-stopped
-    ports:
-      - "6379:6379"
-    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru --save ""
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set a unique REDIS_PASSWORD}
+    volumes:
+      - ./scripts/redis-entrypoint.sh:/usr/local/bin/learnops-redis-entrypoint.sh:ro
+    entrypoint: ["/bin/sh", "/usr/local/bin/learnops-redis-entrypoint.sh"]
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli --user learnops ping | grep -qx PONG"]
       interval: 5s
       timeout: 5s
       retries: 10
     networks:
-      - learnops-network
+      - data-network
 
 # ─── Volumes ──────────────────────────────────────────────────────────────────
 volumes:
@@ -112,3 +122,7 @@ volumes:
 networks:
   learnops-network:
     driver: bridge
+
+  data-network:
+    driver: bridge
+    internal: true

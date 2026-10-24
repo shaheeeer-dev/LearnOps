@@ -172,7 +172,7 @@ router.get('/callback', async (req: Request, res: Response, next: NextFunction) 
     // 4. Default: Upsert user in database (Login / Register via GitHub)
     const user = await upsertGitHubUser(ghUser);
 
-    // Store GitHub token in Redis (encrypted key, 8h TTL)
+    // Redis encrypts GitHub token values with account-bound AES-GCM (8h TTL)
     await redisSet(`gh_token:${user.id}`, accessToken, 8 * 60 * 60);
 
     // Issue JWT

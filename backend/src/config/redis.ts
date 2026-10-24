@@ -1,8 +1,11 @@
 import { createClient } from 'redis';
+import { encryptToken, decryptToken, validateTokenEncryptionKey } from '../services/token-encryption';
 import { logger } from '../config/logger';
 
 export const redisClient = createClient({
   url: process.env.REDIS_URL || 'redis://localhost:6379',
+  ...(process.env.REDIS_USERNAME && { username: process.env.REDIS_USERNAME }),
+  ...(process.env.REDIS_PASSWORD && { password: process.env.REDIS_PASSWORD }),
 });
 
 redisClient.on('error', (err) => {
@@ -10,6 +13,7 @@ redisClient.on('error', (err) => {
 });
 
 export async function connectRedis(): Promise<void> {
+  validateTokenEncryptionKey();
   await redisClient.connect();
   logger.info('✅ Redis connected');
 }
@@ -20,6 +24,7 @@ export async function redisSet(
   value: string,
   ttlSeconds?: number
 ): Promise<void> {
+  if (key.startsWith('gh_token:')) value = encryptToken(value, key);
   if (ttlSeconds) {
     await redisClient.set(key, value, { EX: ttlSeconds });
   } else {
@@ -28,7 +33,8 @@ export async function redisSet(
 }
 
 export async function redisGet(key: string): Promise<string | null> {
-  return redisClient.get(key);
+  const value = await redisClient.get(key);
+  return value !== null && key.startsWith('gh_token:') ? decryptToken(value, key) : value;
 }
 
 export async function redisDel(key: string): Promise<void> {
@@ -37,5 +43,6 @@ export async function redisDel(key: string): Promise<void> {
 
 /** Atomically consume a single-use value (Redis 6.2+). */
 export async function redisGetDel(key: string): Promise<string | null> {
-  return redisClient.getDel(key);
+  const value = await redisClient.getDel(key);
+  return value !== null && key.startsWith('gh_token:') ? decryptToken(value, key) : value;
 }
