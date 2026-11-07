@@ -1,13 +1,11 @@
 import { Server as SocketIOServer, Socket } from 'socket.io';
-import Docker from 'dockerode';
+import { dockerClient as docker } from './docker-client';
 import jwt from 'jsonwebtoken';
 import { logger } from '../config/logger';
 import { dockerService } from './docker.service';
 import { queryOne } from '../config/database';
 
 import { requireLessonAccess } from './lesson-access.service';
-
-const docker = new Docker({ socketPath: '/var/run/docker.sock' });
 
 // Active session streams map (sessionId -> stream)
 const sessions = new Map<string, NodeJS.ReadWriteStream>();

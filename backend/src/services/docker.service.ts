@@ -1,11 +1,10 @@
-import Docker from 'dockerode';
+import type Docker from 'dockerode';
+import { dockerClient as docker } from './docker-client';
 import fs from 'fs/promises';
 import path from 'path';
 import { runDockerCommand } from '../utils/docker-exec';
 import { logger } from '../config/logger';
 import { findLessonDirectory, LESSONS_DIR } from '../utils/lessons';
-
-const docker = new Docker({ socketPath: '/var/run/docker.sock' });
 
 const LAB_IMAGE = process.env.LAB_IMAGE || 'learnops-lab:latest';
 const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes

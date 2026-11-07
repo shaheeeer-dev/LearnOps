@@ -19,9 +19,10 @@ COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/lessons ./lessons
 COPY --from=builder /app/docker/configure-lab-sudo.sh ./docker/configure-lab-sudo.sh
 
-# Non-root user
+# Non-root user; Render secret files are readable by members of GID 1000.
 RUN addgroup --system --gid 1001 nodejs \
-    && adduser --system --uid 1001 backend
+    && adduser --system --uid 1001 backend \
+    && addgroup backend node
 USER backend
 
 EXPOSE 3000

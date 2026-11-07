@@ -1,46 +1,55 @@
 # LearnOps deployment settings
 
-The frontend is on Vercel, the API on Render, PostgreSQL on Supabase, and Redis on Upstash. Root `.env` is for local development; it is not uploaded automatically to these services.
+This guide uses Render for the backend and Vercel for the frontend as examples. Configure production values in your hosting dashboards. The repository's root .env file is for local development and is not uploaded automatically.
 
-## Render → LearnOps → Environment
+Keep existing secret values when updating configuration. Changing the token-encryption key without a migration makes stored GitHub tokens unreadable. Changing JWT_SECRET invalidates existing sessions.
 
-Keep existing secret values when updating configuration. Changing the token encryption key without a migration makes existing stored GitHub tokens unreadable. Changing JWT_SECRET signs out existing sessions.
+## Backend hosting environment
 
-| Variable | Production value |
+Set these values on your backend service. Use your own production domains and provider-issued connection values.
+
+| Variable | Value |
 | --- | --- |
-| `NODE_ENV` | `production` |
-| `FRONTEND_URL` | `https://www.learnops.dev` |
-| `PUBLIC_APP_URL` | `https://www.learnops.dev` |
-| `GITHUB_CALLBACK_URL` | `https://api.learnops.dev/api/auth/callback` |
-| `DATABASE_URL` | Supabase connection URL with the database password; keep private |
-| `REDIS_URL` | `rediss://leading-koi-116060.upstash.io:6379` |
-| `REDIS_USERNAME` | `learnops` (the restricted Upstash ACL user) |
-| `REDIS_PASSWORD` | That ACL user's generated password |
-| `JWT_SECRET` | Your existing unique random secret, at least 32 characters |
-| `JWT_EXPIRES_IN` | `24h` |
-| `OAUTH_TOKEN_ENCRYPTION_KEY` | Your existing independent 64-character hex key |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Production GitHub OAuth app credentials |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Resend API key and verified sender, e.g. `LearnOps <no-reply@learnops.dev>` |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Avatar upload credentials |
-| `CLOUDINARY_UPLOAD_PRESET` | Optional upload preset |
-| `LOG_LEVEL` | `info` |
-| `LAB_IMAGE` | `learnops-lab:latest`; lab orchestration requires a reachable Docker daemon and this image |
-| `CORS_ALLOWED_ORIGINS` | Optional exact additional frontend origins separated by commas |
+| NODE_ENV | production |
+| FRONTEND_URL | https://YOUR_FRONTEND_DOMAIN |
+| PUBLIC_APP_URL | https://YOUR_FRONTEND_DOMAIN |
+| GITHUB_CALLBACK_URL | https://YOUR_API_DOMAIN/api/auth/callback |
+| DATABASE_URL | Managed PostgreSQL connection string; keep secret |
+| REDIS_URL | rediss://YOUR_MANAGED_REDIS_HOST:6379 |
+| REDIS_USERNAME | Managed Redis application username, if required |
+| REDIS_PASSWORD | Managed Redis application password; keep secret |
+| JWT_SECRET | Unique random secret of at least 32 characters |
+| JWT_EXPIRES_IN | 24h |
+| OAUTH_TOKEN_ENCRYPTION_KEY | Independent 64-character hex key |
+| GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET | Production OAuth application credentials |
+| RESEND_API_KEY, EMAIL_FROM | Provider key and a verified sender for YOUR_DOMAIN |
+| CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET | Optional upload credentials |
+| CLOUDINARY_UPLOAD_PRESET | Optional upload preset |
+| LOG_LEVEL | info |
+| LAB_IMAGE | learnops-lab:latest |
+| CORS_ALLOWED_ORIGINS | Optional exact additional frontend origins, separated by commas |
 
-SMTP variables and `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` are unused and unnecessary. Render supplies `PORT`. `POSTGRES_PASSWORD` and `COMPOSE_*` variables are for local Compose, not this hosted setup. Explicit Redis username/password variables override any credentials embedded in REDIS_URL.
+Render supplies PORT. POSTGRES_PASSWORD and COMPOSE_* are used by local Compose, not the hosted backend. Do not commit production connection strings, credentials, tokens, keys, hostnames, or IP addresses.
 
-## Vercel → project → Settings → Environment Variables
+## VPS lab host
 
-Set `NEXT_PUBLIC_API_URL=https://api.learnops.dev/api` and `NEXT_PUBLIC_WS_URL=https://api.learnops.dev`, then redeploy. These values are embedded during the frontend build. Backend credentials must never be added with a `NEXT_PUBLIC_` prefix.
+The backend can create labs on a separate VPS over SSH. Follow the reusable [VPS lab host setup and replacement runbook](VPS_LAB_HOST.md). It uses placeholders for host-specific values; keep the IP address, SSH keys, and host fingerprint in provider settings and secret storage.
 
-Production defaults use these public endpoints if the two variables are absent. Local development defaults continue to use localhost. Vercel preview domains must be explicitly listed in the backend's `CORS_ALLOWED_ORIGINS` if needed; arbitrary preview origins are not allowed.
+## Frontend hosting environment
 
-## Supabase and Upstash
+For the frontend service, set:
 
-The hosted services do not use the local Compose port configuration. Supabase network restrictions must allow Render's outbound ranges shown in its dashboard. The currently configured ranges are `74.220.52.0/24` and `74.220.60.0/24`; verify them there if the service moves regions. Other direct database clients, including migrations run from your computer, need their own allowed address.
+| Variable | Value |
+| --- | --- |
+| NEXT_PUBLIC_API_URL | https://YOUR_API_DOMAIN/api |
+| NEXT_PUBLIC_WS_URL | https://YOUR_API_DOMAIN |
 
-This application uses direct PostgreSQL connections, not the Supabase Data API. Keep the unused Data API disabled. This does not enable row-level security or replace application authorization.
+These values are embedded during the frontend build. Never put backend credentials in a variable beginning with NEXT_PUBLIC_.
 
-Upstash uses TLS and the restricted `learnops` ACL user. Its rules are `on ~gh_token:* ~oauth_state:* -@all +ping +get +set +del +getdel`. Upstash does not support the local Redis `+client|setinfo` ACL modifier. Keep admin credentials separate from the app.
+## Managed database and cache
 
-After redeploying, test sign-in, the learning dashboard, email verification, avatar uploads, and any available terminal features. A successful login alone does not verify every integration.
+Allow the backend's current outbound IP ranges in the managed database firewall when required. Read those ranges from the hosting provider's dashboard when configuring or replacing a service; don't copy live ranges into this repository.
+
+Use TLS for managed Redis connections and an application credential with only the commands and key access the application needs. Keep provider administrator credentials separate from the app. Store all database and cache connection values in the backend hosting platform's secret settings.
+
+After deployment, verify sign-in, the learning dashboard, email verification, avatar uploads, and lab terminal features. A successful login alone does not verify every integration.
