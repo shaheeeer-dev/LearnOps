@@ -413,7 +413,10 @@ export default function ContributingPage() {
                                 </span>
 
                                 <h2 className="mt-5 text-3xl font-bold leading-tight text-zinc-900 sm:text-4xl md:text-5xl">
-                                    There is more to contribute than code.
+                                    There is more to
+                                    <span className="block bg-gradient-to-r from-primary-main to-purple-500 bg-clip-text text-transparent">
+                                        contribute than code.
+                                    </span>
                                 </h2>
 
                                 <p className="mt-5 text-base leading-7 text-zinc-600 sm:text-lg sm:leading-8">
