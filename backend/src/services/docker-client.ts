@@ -16,8 +16,12 @@ function sshHostAddress(host: string): string {
   } catch {
     throw new Error('LAB_DOCKER_HOST must be a valid hostname or IP address');
   }
+  // WHATWG URL leaves pathname empty for non-special schemes such as ssh:.
+  // Accept both that form and '/', while the earlier character check still
+  // rejects a path explicitly supplied in LAB_DOCKER_HOST.
+  const hasNonRootPath = parsed.pathname !== '' && parsed.pathname !== '/';
   if (!parsed.hostname || parsed.port || parsed.username || parsed.password ||
-      parsed.pathname !== '/' || parsed.search || parsed.hash) {
+      hasNonRootPath || parsed.search || parsed.hash) {
     throw new Error('LAB_DOCKER_HOST must be a bare VPS hostname or IP address');
   }
   // docker-modem sets protocol to SSH separately; ssh2 needs a bare hostname here.
