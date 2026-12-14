@@ -647,9 +647,9 @@ function DashboardPreview() {
         const inner = innerRef.current;
         if (!inner) return;
 
-        // Measure the natural height of the dashboard content
+        // Measure the natural height of the dashboard content (including borders)
         const measureHeight = () => {
-            setInnerHeight(inner.scrollHeight);
+            setInnerHeight(inner.offsetHeight);
         };
 
         // Use ResizeObserver to catch any layout changes
@@ -661,14 +661,13 @@ function DashboardPreview() {
     }, []);
 
     // Compute scaled height
-    const scaledHeight = innerHeight * scale;
+    const scaledHeight = Math.ceil(innerHeight * scale);
 
     return (
         <div
             ref={containerRef}
             className="mt-12 sm:mt-20"
             style={{
-                overflow: 'hidden',
                 width: '100%',
                 height: scaledHeight > 0 ? scaledHeight : 'auto',
             }}
@@ -682,7 +681,7 @@ function DashboardPreview() {
                     // Ensure the inner content doesn't wrap or break
                     display: 'block',
                 }}
-                className="rounded-[24px] border border-zinc-200 bg-white shadow-2xl sm:rounded-[32px]"
+                className="overflow-clip rounded-[24px] border border-zinc-200 bg-white shadow-2xl sm:rounded-[32px]"
             >
                 {/* ——— Dashboard content (same as before) ——— */}
                 <div className="grid grid-cols-4">
